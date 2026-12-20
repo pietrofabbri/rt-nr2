@@ -18,6 +18,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,6 +48,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Pubblica su Cloudflare Pages (domini temporanei)
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          pubblica() {  # cartella, progetto: crea il progetto se manca, poi carica la cartella
+            npx --yes wrangler@3 pages project create "$2" --production-branch main >/dev/null 2>&1 || true
+            npx --yes wrangler@3 pages deploy "$1" --project-name "$2" --branch main --commit-dirty=true
+          }
+          pubblica dist voltalacarta-tesi
+      - name: Chiavi Cloudflare mancanti
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice::Domini temporanei non aggiornati - mancano i segreti CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID"
 
   deploy:
     needs: build
