@@ -715,3 +715,18 @@ h2 { line-height: 1.02; }
   .tabella-larga { padding: .25rem 1rem; }
   .tabella--listino { font-size: .95rem; }
 }
+
+/* Contatti, invio e stato dell'ordine */
+input[type="email"], input[type="tel"] { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .6rem .75rem; width: 100%; }
+.campi input[aria-invalid="true"] { border-color: #B3261E; }
+.campi--indirizzo { margin-bottom: 1rem; }
+.campo--largo { grid-column: 1 / -1; }
+.bottone:disabled { opacity: .55; cursor: default; }
+.invio { margin-top: 1rem; }
+.invio p { margin: 0 0 .4rem; }
+.invio progress { width: 100%; accent-color: var(--accent); }
+.percorso { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+.percorso li { margin: 0; padding: .7rem .9rem; border-top: 4px solid var(--line); background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); color: var(--muted); }
+.percorso .percorso__fatto { border-top-color: var(--accent); color: var(--ink); }
+.percorso .percorso__fatto::before { content: "✓ "; color: var(--accent); }
+.percorso [aria-current] { font-weight: 650; }

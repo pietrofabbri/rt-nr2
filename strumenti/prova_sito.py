@@ -141,7 +141,7 @@ def main() -> int:
         # Pagina prezzi: ogni somma copertina più stampa del listino, e nessun altro prezzo in tabella
         tabella = re.search(r'<table class="tabella tabella--listino">.*?</table>', (prod / "prezzi.html").read_text(), re.S).group(0)
         attesi = sorted([p + s for s in stampa for p in {f["prezzo"] for f in dati["finiture"]}])
-        verifica(sorted(map(int, re.findall(r"<strong>(\d+) €</strong>", tabella))) == attesi, "prezzi: tabella diversa dal listino")
+        verifica(sorted(map(int, re.findall(r"<strong>(\d+)\s€</strong>", tabella))) == attesi, "prezzi: tabella diversa dal listino")
 
         # Reindirizzamenti: sintassi, destinazione esistente, un salto solo, nessun giro
         regole = [r.split() for r in (prod / "_redirects").read_text().splitlines() if r and not r.startswith("#")]

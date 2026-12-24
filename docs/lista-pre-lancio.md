@@ -13,16 +13,18 @@ Lancio previsto: **15 gennaio 2027**. Prove fatte il 24 dicembre 2026 sul codice
 
 ## In breve
 
+> Aggiornamento del 24 dicembre, branch `cantiere/flusso-e-contenuti`: le righe cambiate dicono **corretto** o **a metà**. Che cosa manca per ordinare davvero è in [flusso-ordine](flusso-ordine.md).
+
 **Oggi il sito non può sostituire quello attuale: non riceve ordini.** Le pagine funzionano bene, sono veloci e leggibili anche dal telefono. Manca invece tutto ciò che viene dopo il pulsante «Paga e invia il PDF».
 
 ### I blocchi veri, in ordine
 
-1. **Non si può ordinare.** Nella versione di produzione il pulsante «Paga e invia il PDF» non fa nulla: nessun invio, nessun messaggio. Mancano caricamento del PDF, pagamento, registrazione dell'ordine, email e pannello del laboratorio.
-2. **Il sito non chiede chi è il cliente.** Non ci sono campi per nome, email, telefono e indirizzo di consegna. Senza, non si può né spedire né avvisare.
+1. **Non si può ordinare davvero.** Il percorso funziona in locale con servizi finti. Mancano i conti Cloudflare, Stripe e Resend, i collegamenti ai servizi veri e il pannello del laboratorio protetto.
+2. ~~**Il sito non chiede chi è il cliente.**~~ Fatto: i campi ci sono.
 3. **Mancano le pagine legali.** Non ci sono condizioni di vendita, informativa privacy e pagina su recesso e garanzia. Nel piè di pagina manca il numero REA.
 4. **Le foto delle 88 copertine stanno sul sito vecchio.** Quando WordPress si spegne o il dominio cambia, spariscono tutte. Vanno copiate prima.
 5. **Manca il modo di pubblicare in produzione.** L'Action genera solo la versione di prova, chiusa a Google. GitHub Pages non ammette siti di vendita: serve la pubblicazione su Cloudflare, con dominio e DNS.
-6. **Mancano i reindirizzamenti** dai vecchi indirizzi. La tabella è pronta più sotto.
+6. **I reindirizzamenti sono scritti** in `src/_redirects`. Mancano le due pagine legali e l'elenco completo da Search Console.
 7. **Manca la prova di ritorno al sito vecchio.** Il piano è scritto più sotto, ma nessuno l'ha provato.
 
 ### Che cosa decidere
@@ -57,15 +59,15 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Tesi vera e pesante | Un PDF da 100 MB o più, da un telefono non recente | **da provare** | Pietro |
 | Oltre 500 facciate | PDF da 501 facciate | **corretto**: diceva «le abbiamo inserite nel prezzo» e lasciava proseguire senza totale | Claude |
 | Salto diretto al riepilogo | Clic su «6 Riepilogo» senza facciate | **corretto**: mostrava un totale vuoto | Claude |
-| Dati del cliente | Cercare nome, email, telefono, indirizzo | **difetto**: non ci sono | Claude |
-| Pulsante «Paga e invia il PDF» | Clic nella versione di produzione | **difetto**: non succede nulla | Claude |
-| Dati della fattura | Lasciarli vuoti e pagare | **ok** per nome e partita IVA. **difetto**: codice destinatario, PEC e indirizzo non sono richiesti né controllati | Claude |
-| Caricamento del PDF, ordine, email, stato dell'ordine, pannello | Seguire gli otto passi di [architettura-produzione](architettura-produzione.md) | **difetto**: non esistono ancora | Claude |
-| Prezzo ricalcolato dal server | Ordine di prova con prezzo cambiato nel browser: deve valere quello del server | **difetto**: non esiste ancora | Claude |
+| Dati del cliente | Cercare nome, email, telefono, indirizzo | **corretto**: nome, email, telefono facoltativo e indirizzo al passo «Consegna» | Claude |
+| Pulsante «Paga e invia il PDF» | Clic nella versione di produzione | **a metà**: con servizi finti l'ordine arriva in fondo. Senza conti veri il sito dice che gli ordini non sono attivi | Claude |
+| Dati della fattura | Lasciarli vuoti e pagare | **corretto**: tutti i campi sono richiesti e controllati | Claude |
+| Caricamento del PDF, ordine, email, stato dell'ordine, pannello | Seguire gli otto passi di [architettura-produzione](architettura-produzione.md) | **a metà**: provati in locale con servizi finti ([flusso-ordine](flusso-ordine.md)). Mancano i collegamenti veri | Claude |
+| Prezzo ricalcolato dal server | Ordine di prova con prezzo cambiato nel browser: deve valere quello del server | **ok** in locale | Claude |
 | Conti Cloudflare, Stripe e Resend | Aprirli a nome di Volta la carta, con verifica in due passaggi | **da provare** | Titolare |
 | Pagamento di prova | Stripe in modalità test: riuscito, rifiutato, annullato, doppio clic, rimborso | **da provare** quando esiste | Claude, poi Pietro |
 | Ordine vero, dall'inizio alla fine | Pagare una tesi vera, stamparla, spedirla o ritirarla, poi rimborsarla | **da provare**: ultimo controllo prima del via | Pietro |
-| Cancellazione dei PDF dopo 30 giorni | Regola attiva su R2 e prova con una scadenza breve | **difetto**: non esiste ancora | Claude |
+| Cancellazione dei PDF dopo 30 giorni | Regola attiva su R2 e prova con una scadenza breve | **ok** in locale, con l'orologio spostato avanti. Da ripetere su R2 | Claude |
 
 ### Tempi e consegna
 
@@ -86,11 +88,11 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Foto delle copertine | Da dove le carica il configuratore | **difetto**: tutte e 88 da `rilegaretesi.it/wp-content`, a 150 × 150 punti. Copiarle nel progetto, meglio se più grandi | Pietro dà gli originali, Claude le inserisce |
 | Foto del laboratorio | Home nella versione di produzione | **difetto**: resta un riquadro vuoto | Pietro |
 | Anno accademico di esempio | Anteprima della copertina | **da provare**: dice 2025/2026. Va bene per le lauree di inizio 2027? | Pietro |
-| Colori della scritta | Confronto tra le pagine | **difetto** piccolo: «Come funziona» dice «oro o argento», ma i colori sono quattro | Claude |
+| Colori della scritta | Confronto tra le pagine | **corretto** | Claude |
 | Testi su Papa Francesco e Presidente Mattarella | Avere una prova e il consenso a citarli | **da provare** | Titolare |
 | «4,8 su Google» | Guardare la scheda Google il giorno del lancio | **da provare**: il numero è scritto a mano e può invecchiare | Pietro |
 | Telefono, email e orari | Chiamare, scrivere, confrontare con la bottega. Mancano i giorni di apertura | **da provare** | Pietro |
-| Pagina di errore 404 | Aprire un indirizzo inventato | **difetto**: non c'è `404.html`. Senza, Cloudflare Pages mostra la home per ogni indirizzo sbagliato, come se esistesse ([documentazione](https://developers.cloudflare.com/pages/configuration/serving-pages/)) | Claude |
+| Pagina di errore 404 | Aprire un indirizzo inventato | **corretto**. Senza, Cloudflare Pages mostra la home per ogni indirizzo sbagliato, come se esistesse ([documentazione](https://developers.cloudflare.com/pages/configuration/serving-pages/)) | Claude |
 
 ## 3. Telefono, computer e accessibilità
 
@@ -125,14 +127,14 @@ Misure in laboratorio, sito in locale, telefono simulato: rete a 1,6 Mbit/s, pro
 
 | Che cosa | Come si controlla | Esito al 24/12 | Chi |
 | --- | --- | --- | --- |
-| Titoli e descrizioni | Unici e veri su ogni pagina | **ok**. La descrizione della home è lunga (187 caratteri): Google può tagliarla | Claude |
+| Titoli e descrizioni | Unici e veri su ogni pagina | **ok**: 24 pagine, descrizioni sotto i 165 caratteri | Claude |
 | Un solo titolo principale per pagina | Conteggio degli `h1` | **ok** | Claude |
 | Blocco dei motori di ricerca | Costruire con `--produzione` | **ok**: il blocco sparisce. **difetto**: l'Action non usa mai `--produzione` | Claude |
-| `sitemap.xml` | File nella cartella generata | **difetto**: manca, e `robots.txt` non la cita | Claude |
-| Indirizzo ufficiale delle pagine (canonical) | Codice delle pagine | **difetto**: manca. Prima decidere tra `rilegaretesi.it` e `www`, e se tenere `.html` | Claude |
-| Anteprima quando si condivide un link | Etichette `og:` | **difetto** piccolo: mancano | Claude |
+| `sitemap.xml` | File nella cartella generata | **corretto**: si genera con `--produzione` | Claude |
+| Indirizzo ufficiale delle pagine (canonical) | Codice delle pagine | **corretto**, senza `www` e senza `.html` (Cloudflare Pages lo toglie da solo). Confermare la scelta del `www` | Claude |
+| Anteprima quando si condivide un link | Etichette `og:` | **corretto** per titolo e testo. Manca l'immagine: serve una foto | Claude |
 | Dati della bottega per Google | Blocco `LocalBusiness` | **ok** nome, indirizzo, telefono. **difetto** piccolo: mancano CAP, giorni e orari, foto | Pietro dà i dati |
-| Dati del prodotto per Google | Blocco `Product` con prezzo | **difetto**: manca | Claude |
+| Dati del prodotto per Google | Blocco `Product` con prezzo | **corretto**: configuratore e una pagina per finitura, con i prezzi del listino. Mancano le foto | Claude |
 | Pagine tolte dalla ricerca di prova | GitHub Pages e `pages.dev` restano chiusi a Google | **ok** nel codice | Claude |
 | Search Console e Bing | Verificare la proprietà, inviare la sitemap il giorno del lancio | **da provare** | Pietro |
 | Scheda Google della bottega | Il link deve portare al nuovo sito | **da provare** | Pietro |
@@ -145,7 +147,7 @@ Gli indirizzi vecchi vengono da una ricerca web del 24/12 e da [migliorie](migli
 | --- | --- | --- |
 | `/acquisto-tesi/` | `/configura` | pronto |
 | `/prodotto/tesi/` | `/configura` | pronto |
-| `/materiali-copertine/` | `/configura`, poi la galleria delle copertine | pronto |
+| `/materiali-copertine/` | `/copertine/` | pronto |
 | `/faq/` | `/domande` | pronto |
 | `/spedizioni/` | `/spedizioni` | pronto |
 | `/contattaci/` | `/contatti` | pronto |
@@ -154,7 +156,7 @@ Gli indirizzi vecchi vengono da una ricerca web del 24/12 e da [migliorie](migli
 | carrello, cassa e area personale di WooCommerce | `/configura` | indirizzi da verificare |
 | `/wp-content/uploads/…` | nessuno: prima copiare le foto | da fare |
 
-Su Cloudflare si scrivono in un file `_redirects`. Controllo: ogni indirizzo vecchio deve rispondere 301 e arrivare in un solo salto a una pagina che risponde 200.
+Su Cloudflare si scrivono in un file `_redirects`: qui è `src/_redirects`, e `strumenti/prova_sito.py` controlla che ogni destinazione esista. Controllo: ogni indirizzo vecchio deve rispondere 301 e arrivare in un solo salto a una pagina che risponde 200.
 
 Anche `voltalacarta.it` ha vecchie pagine sulle tesi (`/tesi-di-laurea/` e sottopagine). Riguardano l'altro sito: decidere se mandarle qui.
 

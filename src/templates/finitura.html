@@ -5,18 +5,18 @@
 {% set famiglie = [] %}
 {% for fam in dati.famiglie if colori | selectattr("famiglia", "equalto", fam) | list %}{% set _ = famiglie.append(fam) %}{% endfor %}
 {% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
-{% block titolo %}Tesi con copertina {{ finitura.nome|lower }}: {{ colori|length }} colori | rilegaretesi{% endblock %}
+{% block titolo %}Tesi con copertina {{ finitura.nome|al_femminile }}: {{ colori|length }} colori | rilegaretesi{% endblock %}
 {% block descrizione %}Copertina rigida per la tesi, finitura {{ finitura.nome|lower }}, in {{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia più la stampa: con 120 facciate {{ (finitura.prezzo + es120.prezzo)|euro }}.{% endblock %}
 {% block head %}
 <script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Copertine", "/copertine/"), (finitura.nome, percorso)])|tojson }}</script>
-<script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina rigida " ~ finitura.nome|lower, "Tesi di laurea stampata e rilegata a mano con copertina rigida, finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length ~ " colori. Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
+<script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina " ~ finitura.nome|al_femminile, "Tesi di laurea stampata e rilegata a mano con copertina rigida, finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length ~ " colori. Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
 {% endblock %}
 {% block contenuto %}
 <article class="testo testo--largo">
   <nav class="briciole" aria-label="Percorso"><a href="{{ su }}copertine/index.html">Copertine</a> <span aria-hidden="true">›</span> <span aria-current="page">{{ finitura.nome }}</span></nav>
   <div class="finitura">
     <div>
-      <h1>Copertina {{ finitura.nome|lower }}</h1>
+      <h1>Copertina {{ finitura.nome|al_femminile }}</h1>
       <p class="apertura__sotto">{{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia, più la stampa.</p>
       <ul>
         <li>120 facciate, anche a colori: <strong>{{ (finitura.prezzo + es120.prezzo)|euro }}</strong>. <a href="{{ su }}prezzi.html">Tutti i prezzi</a></li>

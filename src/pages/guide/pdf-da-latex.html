@@ -9,9 +9,12 @@
   <p class="apertura__sotto">LaTeX produce già un PDF. Vanno solo controllati carta, margini e pagina d'inizio dei capitoli.</p>
 
   <h2>Fronte e retro</h2>
-  <pre><code>\documentclass[12pt,twoside,openright]{report}
-\usepackage[a4paper,left=2.5cm,right=2.5cm,
-  top=2.5cm,bottom=2.5cm,bindingoffset=0.5cm]{geometry}</code></pre>
+  <pre tabindex="0" role="region" aria-label="Codice LaTeX"><code>\documentclass[12pt,twoside,openright]
+  {report}
+\usepackage[a4paper,
+  left=2.5cm,right=2.5cm,
+  top=2.5cm,bottom=2.5cm,
+  bindingoffset=0.5cm]{geometry}</code></pre>
   <ul>
     <li><code>twoside</code> distingue le pagine pari dalle dispari. Nella classe <code>book</code> è già attivo.</li>
     <li><code>openright</code> fa cominciare i capitoli a destra. In <code>book</code> è già così, in <code>report</code> va scritto.</li>
@@ -21,9 +24,12 @@
   </ul>
 
   <h2>Solo fronte</h2>
-  <pre><code>\documentclass[12pt,oneside,openany]{report}
-\usepackage[a4paper,left=2.5cm,right=2.5cm,
-  top=2.5cm,bottom=2.5cm,bindingoffset=0.5cm]{geometry}</code></pre>
+  <pre tabindex="0" role="region" aria-label="Codice LaTeX, solo fronte"><code>\documentclass[12pt,oneside,openany]
+  {report}
+\usepackage[a4paper,
+  left=2.5cm,right=2.5cm,
+  top=2.5cm,bottom=2.5cm,
+  bindingoffset=0.5cm]{geometry}</code></pre>
   <p>Con <code>oneside</code> lo spazio per la rilegatura resta sempre a sinistra, e <code>openany</code> evita le pagine bianche tra i capitoli.</p>
 
   <p>I 2,5 cm sono un esempio. Se il tuo ateneo dà un modello LaTeX, usa quello e controlla solo queste voci.</p>

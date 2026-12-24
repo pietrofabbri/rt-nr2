@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titolo %}Il tuo ordine | rilegaretesi{% endblock %}
+{% block descrizione %}Lo stato del tuo ordine.{% endblock %}
+{% block head %}<meta name="referrer" content="no-referrer">{% endblock %}
+{% block contenuto %}
+<article class="testo" id="ordine" data-api="{{ dati.ordini.api or '' }}">
+  <h1 id="ordine-titolo">Il tuo ordine</h1>
+  <p class="apertura__sotto" id="ordine-stato" role="status">Cerchiamo l'ordine…</p>
+  <div id="ordine-dettagli" hidden>
+    <p><button type="button" class="bottone" id="ordine-paga" hidden>Vai al pagamento</button></p>
+    <ol class="percorso" id="ordine-percorso"></ol>
+    <p id="ordine-tracking" hidden></p>
+    <h2>Riepilogo</h2>
+    <div class="riepilogo-ordine"><dl id="ordine-riepilogo"></dl></div>
+    <p class="passo__aiuto" id="ordine-pdf"></p>
+  </div>
+  <p>Qualcosa non torna? Chiamaci allo <a href="tel:+390532208932">{{ dati.bottega.telefono }}</a> o scrivi a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a>.</p>
+</article>
+{% endblock %}
+{% block script %}<script src="assets/js/ordine.js" defer></script>{% endblock %}

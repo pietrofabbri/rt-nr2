@@ -35,14 +35,20 @@ NASCOSTE = {"404.html", "ordine.html"}
 
 
 def euro(valore: float) -> str:
-    """29 -> '29 €', 4.5 -> '4,50 €'."""
+    """29 -> '29 €', 4.5 -> '4,50 €'. Lo spazio non si spezza a fine riga."""
     if float(valore).is_integer():
-        return f"{int(valore)} €"
-    return f"{valore:.2f}".replace(".", ",") + " €"
+        return f"{int(valore)}\u00a0€"
+    return f"{valore:.2f}".replace(".", ",") + "\u00a0€"
 
 
 def slug(nome: str) -> str:
     return nome.lower().replace(" ", "-")
+
+
+def al_femminile(nome: str) -> str:
+    """«Opaco» -> «opaca», per dire «copertina opaca». «Effetto pelle» e «Brillante» restano così."""
+    n = nome.lower()
+    return n[:-1] + "a" if n.endswith("o") and " " not in n else n
 
 
 def percorso_pubblico(rel: str) -> str:
@@ -171,7 +177,7 @@ def main() -> None:
         lstrip_blocks=True,
     )
     env.filters["euro"] = euro
-    env.filters["slug"] = slug
+    env.filters["al_femminile"] = al_femminile
     env.globals.update(
         attivita=lambda: attivita(dati),
         prodotto=lambda *x: prodotto(dati, *x),

@@ -283,6 +283,26 @@
       </div>
       <p class="data-consegna" id="data-consegna" aria-live="polite"></p>
     </fieldset>
+
+    <fieldset class="passo">
+      <legend>I tuoi contatti</legend>
+      <p class="passo__aiuto">Ti scriviamo quando l'ordine è pagato e quando la tesi parte o è pronta.</p>
+      <div class="campi">
+        <label>Nome e cognome<input type="text" id="c-nome" autocomplete="name" maxlength="100"></label>
+        <label>Email<input type="email" id="c-email" autocomplete="email" maxlength="200" inputmode="email"></label>
+        <label>Telefono<input type="tel" id="c-telefono" autocomplete="tel" maxlength="30" aria-describedby="c-telefono-aiuto"><span class="campo__aiuto" id="c-telefono-aiuto">Facoltativo. Aiuta il corriere, e noi se c'è un problema con il file.</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="passo" id="indirizzo-consegna">
+      <legend>Indirizzo di consegna</legend>
+      <div class="campi campi--indirizzo">
+        <label class="campo--largo">Via e numero civico<input type="text" id="c-via" autocomplete="street-address" maxlength="150"></label>
+        <label>CAP<input type="text" id="c-cap" autocomplete="postal-code" inputmode="numeric" maxlength="5"></label>
+        <label>Città<input type="text" id="c-citta" autocomplete="address-level2" maxlength="80"></label>
+        <label>Provincia<input type="text" id="c-provincia" autocomplete="address-level1" maxlength="2" placeholder="FE"></label>
+      </div>
+      <p class="passo__aiuto">Per l'estero scrivici: vedi la pagina <a href="spedizioni.html">Spedizioni</a>.</p>
+    </fieldset>
       <div class="tappa__nav">
         <button type="button" class="bottone bottone--secondario" data-indietro>Indietro</button>
         <button type="button" class="bottone" data-avanti>Avanti: Riepilogo</button>
@@ -305,6 +325,8 @@
       </div>
       <p class="passo__aiuto" id="riepilogo">Indica il numero di facciate per vedere il totale.</p>
       <button type="submit" class="bottone bottone--largo" id="ordina">Paga e invia il PDF</button>
+      <div class="invio" id="invio" role="status" hidden><p id="invio-testo"></p><progress id="invio-barra" max="100" value="0" aria-label="Invio del PDF"></progress></div>
+      <p class="tappa__errore" id="invio-errore" role="alert" hidden></p>
       <p class="garanzia">Controlliamo ogni tesi prima di spedirla. Se l'errore è nostro, la rifacciamo gratis.</p>
       {% if staging %}<p class="avviso" id="avviso-staging" hidden>In questa versione di prova gli ordini non sono attivi: niente viene caricato né addebitato.</p>{% endif %}
     </fieldset>

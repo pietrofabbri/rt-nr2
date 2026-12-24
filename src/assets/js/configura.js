@@ -6,6 +6,8 @@
   var dati = null;
   var perCodice = {};
   var esitoPdf = null;
+  var fileTesi = null; // anche quando il file è trascinato, e non scelto dal campo
+  var totaleCentesimi = null;
 
   fetch("assets/catalogo.json")
     .then(function (r) { return r.json(); })
@@ -129,6 +131,7 @@
     $("conto-copie").textContent = copie;
     $("conto-consegna-nome").textContent = cons.value === "ritiro" ? "Ritiro in bottega" : "Spedizione";
     $("conto-consegna").textContent = prezzoConsegna ? Libro.euro(prezzoConsegna) : "gratis";
+    $("indirizzo-consegna").hidden = cons.value !== "corriere";
     aggiornaDate(cons.value);
     mostraEsito();
 
@@ -144,6 +147,7 @@
     }
     var copia = c.prezzo + (decoro ? dati.decoro.prezzo : 0) + (c.hex || hexS ? dati.abbinamento.prezzo_hex : 0) + stampa;
     var totale = copia * copie + prezzoConsegna;
+    totaleCentesimi = Math.round(totale * 100);
     $("conto-stampa").textContent = Libro.euro(stampa);
     $("conto-copia").textContent = Libro.euro(copia);
     $("conto-totale").textContent = Libro.euro(totale);
@@ -197,10 +201,12 @@
     $("esito-file").textContent = file.name + ": controllo in corso…";
     $("esito-controlli").textContent = "";
     esitoPdf = null;
+    fileTesi = file;
     var avvia = function () {
       ControlloPDF.analizza(file, function (i, n) {
         $("esito-file").textContent = file.name + ": pagina " + i + " di " + n + "…";
       }).then(function (e) {
+        if (file !== fileTesi) return; // nel frattempo ne è stato scelto un altro
         esitoPdf = e;
         if (e.errore) {
           $("esito-file").textContent = file.name;
@@ -218,6 +224,7 @@
         }
         aggiorna();
       }).catch(function () {
+        if (file !== fileTesi) return;
         $("esito-file").textContent = file.name;
         riga($("esito-controlli"), "Non riusciamo a leggere questo PDF: potrebbe essere protetto da password o danneggiato. Prova a esportarlo di nuovo, oppure scrivici.", "errore");
       });
@@ -309,23 +316,148 @@
   form.addEventListener("change", aggiorna);
   form.addEventListener("input", function (e) { if (e.target.id !== "pdf" && e.target.id.indexOf("abbina") !== 0) aggiorna(); });
 
+  // ---- Contatti, fattura e invio dell'ordine ---------------------------------------
+  var EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;.]{2,}$/;
+  function valore(id) { return $(id).value.trim(); }
+
+  // Segna il primo campo sbagliato e restituisce il messaggio, o "" se va tutto bene.
+  function primoErrore(controlli) {
+    var trovato = "";
+    controlli.forEach(function (c) {
+      var male = !trovato && !c[1];
+      if (male) { trovato = c[2]; $(c[0]).setAttribute("aria-invalid", "true"); primoErrore.campo = c[0]; }
+      else $(c[0]).removeAttribute("aria-invalid");
+    });
+    return trovato;
+  }
+  function erroreContatti() {
+    var controlli = [
+      ["c-nome", valore("c-nome").length >= 2, "Scrivi nome e cognome."],
+      ["c-email", EMAIL.test(valore("c-email")), "Controlla l'indirizzo email: ti serve per seguire l'ordine."],
+      ["c-telefono", !valore("c-telefono") || (/^\+?[\d\s./()-]+$/.test(valore("c-telefono")) && valore("c-telefono").replace(/\D/g, "").length >= 6), "Controlla il numero di telefono, oppure lascialo vuoto."]
+    ];
+    if (scelto("consegna").value === "corriere") {
+      controlli.push(
+        ["c-via", valore("c-via").length >= 4, "Scrivi via e numero civico."],
+        ["c-cap", /^\d{5}$/.test(valore("c-cap")), "Il CAP ha 5 cifre."],
+        ["c-citta", valore("c-citta").length >= 2, "Scrivi la città."],
+        ["c-provincia", /^[a-z]{2}$/i.test(valore("c-provincia")), "Scrivi la sigla della provincia, per esempio FE."]);
+    }
+    return primoErrore(controlli);
+  }
+  function erroreFattura() {
+    if (!$("vuole-fattura").checked) return "";
+    return primoErrore([
+      ["f-nome", valore("f-nome").length >= 2, "Per la fattura serve la ragione sociale o il nome."],
+      ["f-piva", /^(\d{11}|[a-z0-9]{16})$/i.test(valore("f-piva").replace(/\s/g, "")), "La partita IVA ha 11 cifre, il codice fiscale 16 caratteri."],
+      ["f-sdi", EMAIL.test(valore("f-sdi")) || /^[a-z0-9]{6,7}$/i.test(valore("f-sdi")), "Scrivi il codice destinatario o la PEC."],
+      ["f-indirizzo", valore("f-indirizzo").length >= 6, "Per la fattura serve l'indirizzo completo."]
+    ]);
+  }
+
+  form.addEventListener("input", function (e) { if (e.target.id !== "facciate") e.target.removeAttribute("aria-invalid"); });
+
+  function ordine() {
+    var r = scelto("copertina"), foil = scelto("testo");
+    var o = {
+      configurazione: {
+        tipologia: scelto("tipologia").value,
+        copertina: r ? r.value : null, copertina_esatta: $("hex-copertina").value || null,
+        scritta: foil ? foil.value : null, scritta_esatta: $("hex-scritta").value || null,
+        decoro: $("decoro").checked, note: valore("note"),
+        facciate: parseInt($("facciate").value, 10), lati: scelto("lati").value,
+        copie: parseInt($("copie").value, 10) || 1, consegna: scelto("consegna").value, laurea: $("laurea").value || null
+      },
+      cliente: { nome: valore("c-nome"), email: valore("c-email"), telefono: valore("c-telefono") },
+      totale_centesimi: totaleCentesimi
+    };
+    if (o.configurazione.consegna === "corriere") {
+      o.cliente.indirizzo = { via: valore("c-via"), cap: valore("c-cap"), citta: valore("c-citta"), provincia: valore("c-provincia") };
+    }
+    if ($("vuole-fattura").checked) {
+      o.cliente.fattura = { nome: valore("f-nome"), codice_fiscale: valore("f-piva"), recapito: valore("f-sdi"), indirizzo: valore("f-indirizzo") };
+    }
+    return o;
+  }
+
+  function errore(testo) {
+    $("invio-errore").textContent = testo || "";
+    $("invio-errore").hidden = !testo;
+  }
+  function avanzamento(testo, quota) {
+    $("invio").hidden = !testo;
+    $("invio-testo").textContent = testo || "";
+    $("invio-barra").hidden = quota === undefined;
+    if (quota !== undefined) $("invio-barra").value = quota;
+  }
+  // XMLHttpRequest e non fetch: serve la barra di avanzamento dell'invio.
+  function chiedi(metodo, via, corpo, suInvio) {
+    return new Promise(function (bene, male) {
+      var x = new XMLHttpRequest();
+      x.open(metodo, dati.ordini.api + via);
+      if (suInvio) x.upload.onprogress = function (e) { if (e.lengthComputable) suInvio(Math.round(e.loaded / e.total * 100)); };
+      x.onload = function () {
+        var r = {};
+        try { r = JSON.parse(x.responseText); } catch (e) { /* risposta non leggibile: vale il messaggio generico */ }
+        if (x.status >= 200 && x.status < 300) bene(r);
+        else male(new Error(r.errore || "Qualcosa non ha funzionato. Riprova, oppure chiamaci allo 0532 208932."));
+      };
+      x.onerror = function () { male(new Error("La connessione si è interrotta. Non hai pagato nulla: riprova.")); };
+      x.send(corpo);
+    });
+  }
+
+  // Se un passaggio fallisce si riparte da lì, senza creare un secondo ordine.
+  var inCorso = null;
+  function invia(file) {
+    var corpo = JSON.stringify(ordine());
+    if (!inCorso || inCorso.corpo !== corpo || (inCorso.caricato && inCorso.caricato !== file)) inCorso = null;
+    $("ordina").disabled = $("barra-avanti").disabled = true;
+    errore("");
+    avanzamento("Prepariamo l'ordine…");
+    var creato = inCorso ? Promise.resolve() : chiedi("POST", "/ordini", corpo).then(function (r) { inCorso = { corpo: corpo, gettone: r.gettone }; });
+    creato.then(function () {
+      if (inCorso.caricato) return;
+      return chiedi("PUT", "/ordini/" + inCorso.gettone + "/pdf", file, function (q) {
+        avanzamento(q < 100 ? "Inviamo il PDF: " + q + "%" : "Controlliamo il PDF…", q);
+      }).then(function () { inCorso.caricato = file; });
+    }).then(function () {
+      avanzamento("Apriamo la pagina di pagamento…");
+      return chiedi("POST", "/ordini/" + inCorso.gettone + "/pagamento");
+    }).then(function (r) { location.href = r.url; })
+      .catch(function (e) { fine(); errore(e.message); });
+  }
+  function fine() { avanzamento(""); $("ordina").disabled = $("barra-avanti").disabled = false; }
+  // Chi torna indietro dalla pagina di pagamento ritrova il pulsante attivo.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) fine(); });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var facciate = $("facciate");
-    if (!(parseInt(facciate.value, 10) > 0)) {
-      facciate.setAttribute("aria-invalid", "true");
-      facciate.focus();
-      $("riepilogo").textContent = "Manca il numero di facciate: carica il PDF o scrivilo a mano.";
+    if ($("ordina").disabled || !dati) return;
+    if (tappa !== tappe.length) { avanti(); return; } // Invio premuto in un campo: si va al passo dopo
+    errore("");
+    if (!puoAndareOltre(1)) { vai(1); return; }
+    if (!puoAndareOltre(5)) { vai(5); return; }
+    var male = erroreFattura();
+    if (male) { errore(male); $(primoErrore.campo).focus(); return; }
+    if (!dati.ordini.api) {
+      var avviso = $("avviso-staging");
+      if (avviso) avviso.hidden = false;
+      else errore("Gli ordini dal sito non sono ancora attivi: scrivici a info@rilegaretesi.it o chiamaci allo 0532 208932.");
       return;
     }
-    facciate.removeAttribute("aria-invalid");
-    if ($("vuole-fattura").checked && (!$("f-nome").value.trim() || !$("f-piva").value.trim())) {
-      $("f-nome").focus();
-      $("riepilogo").textContent = "Per la fattura servono almeno ragione sociale e partita IVA o codice fiscale.";
+    var file = fileTesi;
+    if (!file || !esitoPdf || esitoPdf.errore) {
+      vai(1);
+      erroreTappa(1, file && !esitoPdf ? "Stiamo ancora leggendo il PDF: aspetta che il controllo finisca, oppure sceglilo di nuovo." : "Per ordinare serve il PDF della tesi: sceglilo qui sopra.");
       return;
     }
-    var avviso = $("avviso-staging");
-    if (avviso) avviso.hidden = false;
+    if (esitoPdf.facciate !== parseInt($("facciate").value, 10)) {
+      vai(1);
+      erroreTappa(1, "Il tuo PDF ha " + esitoPdf.facciate + " facciate, ma qui ce ne sono " + $("facciate").value + ". Correggi il numero o cambia file.");
+      return;
+    }
+    invia(file);
   });
 
   // ---- Passi: uno alla volta, con riepilogo finale -------------------------------
@@ -357,14 +489,19 @@
       erroreTappa(1, "Oltre " + max + " facciate facciamo un preventivo su misura: scrivici a info@rilegaretesi.it.");
       return false;
     }
+    if (n === 5) {
+      var male = erroreContatti();
+      if (male) { erroreTappa(5, male); return false; }
+    }
     erroreTappa(n, "");
-    $("facciate").removeAttribute("aria-invalid");
+    if (n === 1) $("facciate").removeAttribute("aria-invalid");
     return true;
   }
 
   function vai(n, senzaFocus) {
-    // Al riepilogo si arriva solo con un numero di facciate valido, anche saltando dai passi in alto.
+    // Al riepilogo si arriva solo con facciate e contatti validi, anche saltando dai passi in alto.
     if (n === tappe.length && !puoAndareOltre(1)) n = 1;
+    if (n === tappe.length && !puoAndareOltre(5)) n = 5;
     tappa = n;
     tappe.forEach(function (t, i) { t.hidden = i !== n - 1; });
     form.querySelectorAll(".tappe button").forEach(function (b) {
@@ -382,7 +519,10 @@
     }
   }
 
-  function avanti() { if (puoAndareOltre(tappa)) vai(tappa + 1); }
+  function avanti() {
+    if (puoAndareOltre(tappa)) vai(tappa + 1);
+    else if (tappa === 5) $(primoErrore.campo).focus();
+  }
   form.querySelectorAll("[data-avanti]").forEach(function (b) { b.addEventListener("click", avanti); });
   form.querySelectorAll("[data-indietro]").forEach(function (b) { b.addEventListener("click", function () { vai(tappa - 1); }); });
   form.querySelectorAll(".tappe button").forEach(function (b) { b.addEventListener("click", function () { vai(Number(b.dataset.vai)); }); });
@@ -415,7 +555,7 @@
     var dl = document.createElement("dl");
     var tip = scelto("tipologia");
     rigaRiepilogo(dl, "Rilegatura", tip ? tip.closest(".scelta").querySelector(".scelta__nome").textContent : "", 1);
-    var file = $("pdf").files[0];
+    var file = fileTesi;
     rigaRiepilogo(dl, "La tesi", (file ? file.name + ", " : "") + $("facciate").value + " facciate, " +
       (scelto("lati").value === "fronte-retro" ? "fronte e retro" : "solo fronte"), 1);
     var c = copertinaScelta();
@@ -431,6 +571,10 @@
     var laurea = $("laurea").value;
     rigaRiepilogo(dl, "Consegna", cons.dataset.nome + ", " + $("conto-data").textContent.toLowerCase() +
       (laurea ? "; laurea " + new Date(laurea + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : ""), 5);
+    rigaRiepilogo(dl, "Contatti", valore("c-nome") + ", " + valore("c-email") + (valore("c-telefono") ? ", " + valore("c-telefono") : ""), 5);
+    if (cons.value === "corriere") {
+      rigaRiepilogo(dl, "Indirizzo", valore("c-via") + ", " + valore("c-cap") + " " + valore("c-citta") + " (" + valore("c-provincia").toUpperCase() + ")", 5);
+    }
     rigaRiepilogo(dl, "Totale", $("conto-totale").textContent, null);
     box.appendChild(dl);
   }
