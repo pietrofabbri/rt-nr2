@@ -676,3 +676,57 @@ h2 { line-height: 1.02; }
 .numeri strong { display: block; font-family: var(--display); line-height: 1; color: var(--accent); margin-bottom: .5rem; }
 .numeri span { color: var(--muted); }
 @media (max-width: 560px) { .numeri { grid-template-columns: minmax(0, 1fr); } }
+
+/* Prezzi, galleria delle copertine, guide */
+.testo--largo { max-width: 64rem; }
+.testo--largo > p, .testo--largo > ul:not([class]) { max-width: 46rem; }
+.tabella-larga { overflow-x: auto; background: var(--surface); border-radius: var(--radius-lg); padding: .5rem 1.5rem; margin-bottom: 1.25rem; }
+.tabella--listino thead th { font-weight: 650; vertical-align: bottom; }
+.tabella--listino thead th:not(:first-child) { text-align: right; padding-left: 1rem; padding-right: 0; }
+.tabella--listino td { font-weight: 400; padding-left: 1rem; }
+.tabella--listino td strong { font-weight: 700; }
+.testo--largo > .tabella { max-width: 46rem; }
+.prezzi-esempi { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .75rem; margin-bottom: 1.5rem; }
+.prezzi-esempi h3 { font-size: 1.15rem; margin-bottom: .5rem; }
+.prezzi-esempi p { margin-bottom: .6rem; }
+.prezzi-esempi__conto strong { font-size: 1.35rem; white-space: nowrap; }
+
+.finiture, .galleria { list-style: none; padding: 0 !important; display: grid; gap: .75rem; }
+.finiture { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0 0 2rem; }
+.finiture li, .galleria li { margin: 0; }
+.finiture a { display: flex; flex-direction: column; height: 100%; gap: .2rem; background: var(--surface); border-radius: var(--radius-lg); padding: 1.25rem; text-decoration: none; }
+.finiture a:hover strong, .galleria a:hover .galleria__nome { text-decoration: underline; text-underline-offset: .2em; }
+.finiture strong { font-family: var(--display); font-size: 1.3rem; letter-spacing: -.02em; }
+.finiture__campioni { display: flex; height: 3.2rem; border-radius: var(--radius); overflow: hidden; margin-bottom: .6rem; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.finiture__campioni span { flex: 1; background: var(--cop); }
+.finiture__nota, .finitura__nota, .galleria__scelto { color: var(--muted); font-size: .9rem; }
+.briciole { font-size: .9rem; margin-bottom: 1rem; color: var(--muted); }
+.finitura { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.finitura .libro { --w: min(230px, 60vw); }
+.finitura__nota { text-align: center; margin: 1rem 0 0; }
+.galleria { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.25rem .9rem; }
+.galleria a { display: flex; flex-direction: column; text-decoration: none; font-size: .95rem; line-height: 1.35; }
+.guida__passi li { margin-bottom: .7rem; }
+.guida__fonti { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .95rem; color: var(--muted); }
+.guida__fonti h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.testo pre { background: var(--ink); color: #fff; padding: 1rem 1.1rem; border-radius: var(--radius); overflow-x: auto; font-size: .9rem; line-height: 1.5; }
+@media (max-width: 700px) {
+  .finitura { grid-template-columns: minmax(0, 1fr); }
+  .tabella-larga { padding: .25rem 1rem; }
+  .tabella--listino { font-size: .95rem; }
+}
+
+/* Contatti, invio e stato dell'ordine */
+input[type="email"], input[type="tel"] { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: .6rem .75rem; width: 100%; }
+.campi input[aria-invalid="true"] { border-color: #B3261E; }
+.campi--indirizzo { margin-bottom: 1rem; }
+.campo--largo { grid-column: 1 / -1; }
+.bottone:disabled { opacity: .55; cursor: default; }
+.invio { margin-top: 1rem; }
+.invio p { margin: 0 0 .4rem; }
+.invio progress { width: 100%; accent-color: var(--accent); }
+.percorso { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+.percorso li { margin: 0; padding: .7rem .9rem; border-top: 4px solid var(--line); background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); color: var(--muted); }
+.percorso .percorso__fatto { border-top-color: var(--accent); color: var(--ink); }
+.percorso .percorso__fatto::before { content: "✓ "; color: var(--accent); }
+.percorso [aria-current] { font-weight: 650; }

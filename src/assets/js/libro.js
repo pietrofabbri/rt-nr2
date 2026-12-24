@@ -19,7 +19,7 @@ window.Libro = {
     if (el) el.textContent = valore.trim() || predefinito;
   },
   euro: function (n) {
-    return Number.isInteger(n) ? n + " €" : n.toFixed(2).replace(".", ",") + " €";
+    return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + "\u00a0€"; // lo spazio non si spezza
   },
   classeFinitura: function (nome) {
     return nome.toLowerCase().replace(/ /g, "-");

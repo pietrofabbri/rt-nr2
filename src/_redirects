@@ -1,0 +1,20 @@
+# Dagli indirizzi del vecchio sito WordPress a quelli nuovi. Lo legge Cloudflare Pages.
+# Fonte: tabella in docs/lista-pre-lancio.md. Con e senza barra finale, per arrivare in un salto solo.
+# Prima del lancio va completato con l'elenco vero di Search Console o della sitemap di WordPress.
+/acquisto-tesi /configura 301
+/acquisto-tesi/ /configura 301
+/prodotto/tesi /configura 301
+/prodotto/tesi/ /configura 301
+/materiali-copertine /copertine/ 301
+/materiali-copertine/ /copertine/ 301
+/faq /domande 301
+/faq/ /domande 301
+/spedizioni/ /spedizioni 301
+/contattaci /contatti 301
+/contattaci/ /contatti 301
+
+# In attesa: la pagina nuova non esiste ancora. Togliere il cancelletto quando c'è.
+# /termini-e-condizioni/ (pagina delle condizioni di vendita)
+# /privacy/ (pagina della privacy)
+# Da verificare sul sito vecchio: carrello, cassa e area personale di WooCommerce verso /configura.
+# /wp-content/uploads/… nessun reindirizzamento: prima si copiano le foto nel progetto.

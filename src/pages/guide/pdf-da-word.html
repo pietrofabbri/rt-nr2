@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titolo %}Esportare la tesi in PDF da Word, passo per passo | rilegaretesi{% endblock %}
+{% block descrizione %}Come salvare la tesi in PDF da Word su Windows e su Mac, quali opzioni guardare e che cosa controllare prima della stampa.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Guide", "/guide/"), ("PDF da Word", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da Word</span></nav>
+  <h1>Il PDF da Word</h1>
+  <p class="apertura__sotto">Salva una copia della tesi in formato PDF, poi riaprila e controllala.</p>
+
+  <h2>Su Windows</h2>
+  <ol class="guida__passi">
+    <li>Apri la tesi e scegli File › Salva una copia. Se il file non è mai stato salvato, trovi File › Salva con nome.</li>
+    <li>Premi Sfoglia e scegli la cartella.</li>
+    <li>Nell'elenco dei tipi di file scegli PDF.</li>
+    <li>Premi Salva.</li>
+  </ol>
+  <p>Prima di salvare puoi aprire Altre opzioni › Opzioni. Guarda queste voci:</p>
+  <ul>
+    <li><strong>Intervallo pagine:</strong> deve comprendere tutto il documento.</li>
+    <li><strong>Elementi da pubblicare:</strong> scegli Documento, non Documento con commenti, altrimenti nel PDF finiscono le revisioni.</li>
+    <li><strong>Password:</strong> lasciala spenta. Un PDF protetto non lo possiamo leggere.</li>
+    <li><strong>PDF/A:</strong> per la stampa non lo chiediamo. Se serve per il deposito lo dicono le istruzioni del tuo ateneo.</li>
+  </ul>
+
+  <h2>Su Mac</h2>
+  <ol class="guida__passi">
+    <li>Scegli File › Salva con nome.</li>
+    <li>Dai al file un nome diverso dall'originale, così conservi anche la versione Word.</li>
+    <li>In Formato file scegli PDF.</li>
+    <li>Premi Esporta.</li>
+  </ol>
+
+  <h2>Fronte e retro?</h2>
+  <p>Sistema margini e capitoli prima di esportare: trovi tutto nella guida <a href="fronte-retro.html">Fronte e retro</a>.</p>
+
+  <h2>Controlla il PDF prima di inviarlo</h2>
+  <ol class="guida__passi">
+    <li>Riaprilo e scorrilo tutto: frontespizio, indice, immagini, ultime pagine.</li>
+    <li>Guarda se le pagine bianche che volevi ci sono, e se ne è comparsa qualcuna in più.</li>
+    <li>Caricalo nel configuratore: conta le facciate e segnala pagine bianche, orizzontali o non in A4. Il controllo si fa nel tuo browser, senza inviare il file.</li>
+  </ol>
+
+  <p><a class="bottone" href="../configura.html">Controlla il tuo PDF nel configuratore</a></p>
+  <section class="guida__fonti">
+    <h2>Da dove vengono queste istruzioni</h2>
+    <ul>
+    <li><a href="https://support.microsoft.com/it-it/office/salvare-o-convertire-in-pdf-o-xps-nelle-app-desktop-di-office-d85416c5-7d77-4fd6-a216-6f4bf7c7c110" rel="noopener">Microsoft: salvare o convertire in PDF nelle app desktop di Office</a></li>
+    <li><a href="https://support.microsoft.com/it-it/word/save-or-convert-to-pdf-on-your-mac" rel="noopener">Microsoft: salvare o convertire in PDF nel Mac</a></li>
+    </ul>
+    <p>Aperte il 24 dicembre 2026. I consigli su margini e impaginazione sono quelli della nostra bottega. Se il tuo ateneo ha regole proprie, valgono quelle.</p>
+  </section>
+</article>
+{% endblock %}

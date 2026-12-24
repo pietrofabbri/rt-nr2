@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}Guide: preparare il PDF della tesi per la stampa | rilegaretesi{% endblock %}
+{% block descrizione %}Guide brevi per preparare il file della tesi: fronte e retro, margini, PDF da Word, Google Docs e LaTeX.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Guide", "/guide/")])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  <h1>Guide per il file</h1>
+  <p class="apertura__sotto">Ci serve un solo PDF, in A4, con il frontespizio come prima pagina. Qui trovi come prepararlo.</p>
+  <ul class="finiture">
+    <li><a href="fronte-retro.html"><strong>Fronte e retro</strong><span class="finiture__nota">Margini, rilegatura, capitoli a destra e pagine bianche</span></a></li>
+    <li><a href="pdf-da-word.html"><strong>PDF da Word</strong><span class="finiture__nota">Su Windows e su Mac</span></a></li>
+    <li><a href="pdf-da-google-documenti.html"><strong>PDF da Google Documenti</strong><span class="finiture__nota">Formato A4, margini e download</span></a></li>
+    <li><a href="pdf-da-latex.html"><strong>PDF da LaTeX</strong><span class="finiture__nota">Le opzioni giuste, anche con Overleaf</span></a></li>
+  </ul>
+  <p>Ti blocchi? Scrivici a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a>. Altre risposte nelle <a href="../domande.html">domande frequenti</a>.</p>
+</article>
+{% endblock %}

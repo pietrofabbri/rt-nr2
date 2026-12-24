@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titolo %}Tesi in PDF da Google Docs (Documenti Google) | rilegaretesi{% endblock %}
+{% block descrizione %}Come scaricare la tesi in PDF da Google Docs: formato A4, margini, interruzioni di pagina e controllo finale prima della stampa.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Guide", "/guide/"), ("PDF da Google Documenti", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da Google Documenti</span></nav>
+  <h1>Il PDF da Google Documenti</h1>
+  <p class="apertura__sotto">Prima controlla che la pagina sia in A4, poi scarica il PDF. Fallo dal computer.</p>
+
+  <h2>1. Formato e margini</h2>
+  <ol class="guida__passi">
+    <li>Scegli File › Impostazione pagina.</li>
+    <li>In alto nella finestra seleziona Pagine. Nel formato senza pagine, margini e formato carta non ci sono.</li>
+    <li>Come formato carta scegli A4.</li>
+    <li>Metti il margine destro uguale al sinistro, tra 2 e 3 cm, e premi OK.</li>
+  </ol>
+  <p>Nella guida di Google non abbiamo trovato i margini simmetrici. Per il fronte e retro usa quindi margini laterali uguali: vanno bene su tutte le pagine.</p>
+
+  <h2>2. I capitoli</h2>
+  <p>Per cominciare un capitolo su una pagina nuova usa Inserisci › Interruzione › Interruzione di pagina, non una fila di righe vuote. Se stampi <a href="fronte-retro.html">fronte e retro</a> e il capitolo cade su una pagina pari, aggiungi una seconda interruzione prima: lascia una facciata bianca. Fallo alla fine, quando il testo non cambia più.</p>
+
+  <h2>3. Scarica il PDF</h2>
+  <ol class="guida__passi">
+    <li>Scegli File › Scarica.</li>
+    <li>Scegli il formato PDF.</li>
+  </ol>
+  <p>Se la tesi è molto grande e usi Chrome, Google indica anche un'altra strada: File › Stampa, poi Salva come PDF alla voce Destinazione.</p>
+
+  <h2>Controlla il PDF prima di inviarlo</h2>
+  <ol class="guida__passi">
+    <li>Riaprilo e scorrilo tutto: frontespizio, indice, immagini, ultime pagine.</li>
+    <li>Guarda se le pagine bianche che volevi ci sono, e se ne è comparsa qualcuna in più.</li>
+    <li>Caricalo nel configuratore: conta le facciate e segnala pagine bianche, orizzontali o non in A4. Il controllo si fa nel tuo browser, senza inviare il file.</li>
+  </ol>
+
+  <p><a class="bottone" href="../configura.html">Controlla il tuo PDF nel configuratore</a></p>
+  <section class="guida__fonti">
+    <h2>Da dove vengono queste istruzioni</h2>
+    <ul>
+    <li><a href="https://support.google.com/docs/answer/49114?hl=it&amp;co=GENIE.Platform%3DDesktop" rel="noopener">Google: creare, visualizzare o scaricare un file</a></li>
+    <li><a href="https://support.google.com/docs/answer/10296604?hl=it&amp;co=GENIE.Platform%3DDesktop" rel="noopener">Google: modificare le impostazioni di pagina</a></li>
+    <li><a href="https://support.google.com/docs/answer/11526892?hl=it&amp;co=GENIE.Platform%3DDesktop" rel="noopener">Google: interruzioni di pagina e margini</a></li>
+    </ul>
+    <p>Aperte il 24 dicembre 2026. I consigli su margini e impaginazione sono quelli della nostra bottega. Se il tuo ateneo ha regole proprie, valgono quelle.</p>
+  </section>
+</article>
+{% endblock %}
