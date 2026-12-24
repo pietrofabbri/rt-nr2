@@ -2,7 +2,7 @@
 titolo: "rilegaretesi.it (nuovo sito)"
 stato: attivo
 creato: 2026-10-24
-aggiornato: 2026-10-24
+aggiornato: 2026-12-24
 tag: [progetto]
 sintesi: "Nuovo sito di vendita online delle tesi rilegate di Volta la carta."
 ---
@@ -44,10 +44,13 @@ Il sito in lavorazione è pubblicato su GitHub Pages: <https://pietrofabbri.gith
 | Catalogo e prezzi | `src/data/catalogo.json`, copia del Registro VLC |
 | Una pagina per finitura | nasce da `src/templates/finitura.html` |
 | Indirizzi vecchi verso i nuovi | `src/_redirects` |
-| Ordini (non pubblicati) | `ordini/` |
+| Ordini, pagamenti e laboratorio (non ancora pubblicati) | `ordini/` |
+| Bozze delle pagine legali (non pubblicate) | `src/legali/` |
 | Stile e script | `src/assets/` |
 | Lettura dei PDF nel browser | `src/assets/vendor/pdfjs/`: pdf.js 4.10.38 di Mozilla, licenza Apache 2.0 |
 
-Per provarlo in locale: `pip install jinja2`, poi `python3 strumenti/build.py` e apri `dist/index.html`. Le prove: `python3 strumenti/prova_sito.py` per le pagine, `node --test ordini/prove.test.mjs` per gli ordini. Il percorso d'ordine completo, con servizi finti: `node ordini/locale/server.mjs` ([come funziona](docs/flusso-ordine.md)).
+Per provarlo in locale: `pip install jinja2`, poi `python3 strumenti/build.py` e apri `dist/index.html`. Le prove: `python3 strumenti/prova_sito.py` per le pagine, `node --test ordini/*.test.mjs` per gli ordini. Il percorso d'ordine completo, con servizi finti: `node ordini/locale/server.mjs` ([come funziona](docs/flusso-ordine.md)).
 
 La pubblicazione su GitHub Pages parte da sola a ogni push su `main`.
+
+Il negozio vero, con gli ordini, si pubblica solo a mano su Cloudflare: Action «Pubblica il negozio», spiegata nella [guida al lancio](docs/guida-lancio.md).

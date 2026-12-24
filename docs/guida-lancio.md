@@ -160,11 +160,11 @@ Il dominio si collega al programma solo se i suoi DNS sono su Cloudflare *(da ve
 | Che cosa succede | Che cosa fare |
 | --- | --- |
 | L'ultima modifica ha rotto qualcosa | In Cloudflare: *Workers › rilegaretesi › Deployments*, scegli la versione prima e *Rollback*. Da terminale: `npx wrangler@4.177.0 rollback --name rilegaretesi`. L'archivio degli ordini non torna indietro, ed è giusto così |
-| Vanno fermati gli ordini, ma non il sito | In Cloudflare cancella il segreto `STRIPE_SECRET_KEY`. Il sito resta aperto e dice di scrivere o telefonare. **Finché manca, anche le conferme di pagamento restano ferme**: Stripe riprova da solo per qualche giorno *(da verificare)* e il controllo di ogni ora le recupera quando la rimetti |
+| Vanno fermati gli ordini, ma non il sito | In Cloudflare, dove stanno le chiavi, aggiungi il segreto `ORDINI_CHIUSI` con valore `si`. Il sito resta aperto e dice di telefonare. Conferme di pagamento, stato degli ordini, laboratorio e cancellazione dei PDF continuano. Per riaprire, cancellalo |
 | Va rimesso il sito vecchio | In Cloudflare togli il dominio `rilegaretesi.it` dal programma e la regola di `www`. Rimetti le righe DNS della foto. Riapri gli ordini in WordPress. Di solito bastano pochi minuti |
 | Dati di un cliente visibili ad altri | Prima chiudi gli ordini, poi chiama chi segue la privacy: se va avvisato il Garante, ci sono 72 ore |
 
-Dopo un ritorno al sito vecchio **il programma nuovo resta acceso** su `workers.dev`: i clienti che hanno già pagato vanno serviti dal laboratorio. Lì Access deve avere ancora i due indirizzi `workers.dev`. Il link nelle email già partite non si aprirà: avvisa quei clienti per telefono o email.
+Dopo un ritorno al sito vecchio **il programma nuovo resta acceso** su `workers.dev`: i clienti che hanno già pagato vanno serviti dal laboratorio. Mettigli `ORDINI_CHIUSI`. Access deve avere ancora i due indirizzi `workers.dev`. Il link nelle email già partite non si aprirà: avvisa quei clienti per telefono o email.
 
 Tieni il sito vecchio pronto per 30 giorni, con gli ordini chiusi.
 
@@ -185,7 +185,7 @@ npx wrangler@4.177.0 d1 execute rilegaretesi-2 --remote --file ripristino.sql
 rm copia.json ripristino.sql
 ```
 
-4. Guarda il laboratorio, poi rimetti la chiave di Stripe.
+4. Guarda il laboratorio, poi riapri gli ordini.
 
 Il terminale chiede di entrare in Cloudflare con il browser. In locale il ripristino è provato a ogni modifica. Su Cloudflare va provato una volta con l'ambiente `prova`, prima del lancio: lì lo spazio si chiama `rilegaretesi-prova`.
 

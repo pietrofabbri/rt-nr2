@@ -307,6 +307,8 @@ export async function gestisci(r, s) {
     const url = new URL(r.url), pezzi = url.pathname.split("/").filter(Boolean).slice(1); // senza «api»
     const [cosa, gettone, parte, invio, n] = pezzi, quanti = pezzi.length;
     if (cosa === "salute" && quanti === 1) return json({ bene: await s.archivio.salute() });
+    // Ordini sospesi: non se ne aprono e non se ne pagano di nuovi, ma conferme, stato, laboratorio e pulizia vanno avanti
+    if (s.chiuso && cosa === "ordini" && r.method !== "GET") throw new Errore(503, "In questo momento non prendiamo ordini dal sito. Chiamaci allo 0532 208932.");
     if (cosa === "ordini" && quanti === 1 && r.method === "POST") return await crea(r, s);
     if (cosa === "stripe-hook" && quanti === 1 && r.method === "POST") return await confermaPagamento(r, s);
     if (cosa === "laboratorio") return await laboratorio(r, s, pezzi.slice(1), url.searchParams);
@@ -376,7 +378,11 @@ export async function ogniOra(s) {
     posta: async () => { for (const p of await s.archivio.postaDaInviare(fra(s, -10 * MINUTO), 4)) await spedisciPosta(s, p.numero, p.tipo); },
     // Se la conferma di Stripe si è persa, il pagamento si recupera da qui.
     pagamenti: async () => { for (const p of await s.archivio.daRiconciliare(5)) await registraPagamento(s, await s.pagamenti.leggi(p.sessione_id)); },
-    giornata: async () => { const d = s.adesso(); if (d.getUTCHours() >= 3 && (await s.archivio.primaVoltaOggi("giornata", d.toISOString().slice(0, 10)))) await ogniGiorno(s); },
+    giornata: async () => {
+      const d = s.adesso();
+      if (d.getUTCHours() < 3 || !(await s.archivio.primaVoltaOggi("giornata", d.toISOString().slice(0, 10)))) return;
+      try { await ogniGiorno(s); } catch (e) { await s.archivio.dimenticaOggi("giornata"); throw e; }
+    },
   };
   const errori = [];
   for (const [nome, fai] of Object.entries(passi)) {

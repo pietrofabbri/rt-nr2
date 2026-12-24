@@ -3,6 +3,7 @@
 #
 # Qui non vanno chiavi: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET e RESEND_API_KEY si scrivono solo nel pannello di Cloudflare,
 # insieme ad ACCESS_SQUADRA (nome.cloudflareaccess.com) e ACCESS_APPLICAZIONE (il codice AUD). Pubblicare di nuovo non le cancella.
+# Se le cose vanno male, lì si aggiunge ORDINI_CHIUSI (valore «si»): il sito resta aperto e non prende ordini nuovi.
 # Archivio e file stanno nell'Unione europea (jurisdiction): si sceglie quando nascono e poi non si cambia.
 # Le parole in maiuscolo tra trattini bassi (__COSI__) le riempie l'Action con strumenti/prepara_cloudflare.py.
 

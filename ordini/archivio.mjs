@@ -126,6 +126,9 @@ export class Archivio {
   async primaVoltaOggi(lavoro, giorno) {
     return Boolean(await this.q("INSERT INTO manutenzione (lavoro, giorno) VALUES (?, ?) ON CONFLICT (lavoro) DO UPDATE SET giorno = excluded.giorno WHERE giorno <> excluded.giorno RETURNING lavoro", lavoro, giorno).first());
   }
+  dimenticaOggi(lavoro) { // non è riuscito: il giro dopo riprova
+    return this.q("DELETE FROM manutenzione WHERE lavoro = ?", lavoro).run();
+  }
   async avvisiDal(quando) {
     return this.righe("SELECT numero, nota FROM eventi WHERE tipo = 'attenzione' AND quando >= ? ORDER BY id LIMIT 100", quando);
   }

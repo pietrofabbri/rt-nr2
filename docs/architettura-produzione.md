@@ -2,12 +2,14 @@
 titolo: "Architettura di produzione proposta (Cloudflare + Stripe)"
 stato: proposto
 creato: 2026-10-24
-aggiornato: 2026-10-24
+aggiornato: 2026-12-24
 tag: [architettura, hosting, cloudflare, stripe]
 sintesi: "Proposta: pagine statiche Astro su Cloudflare Workers, PDF su R2, ordini su D1, Stripe Checkout, Resend; costo fisso 0–55 €/anno."
 ---
 
 # Architettura del nuovo rilegaretesi.it
+
+> **24 dicembre 2026.** La parte ordini è costruita, con qualche differenza da questa proposta: pagine generate con Jinja e non Astro, pubblicazione da GitHub Actions a mano, PDF ricevuto a pezzi dal programma invece che con indirizzi firmati, pannello su `/laboratorio`. Come funziona oggi è in [flusso-ordine](flusso-ordine.md).
 
 Proposta per la produzione. Lo staging resta su GitHub Pages (decisione [0001](decisioni/0001-nuovo-sito-separato-staging-su-github-pages.md)); qui si descrive la parte dinamica (pagamenti, PDF, ordini). Va confermata con una decisione.
 

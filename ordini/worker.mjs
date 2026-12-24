@@ -36,6 +36,7 @@ export async function servizi(env) {
     pagamenti: new Stripe(env.STRIPE_SECRET_KEY, { base: env.STRIPE_INDIRIZZO }),
     posta: new Resend(env.RESEND_API_KEY, env.MITTENTE, dati.bottega.email, { base: env.RESEND_INDIRIZZO }),
     laboratorio: protetto(env),
+    chiuso: Boolean(env.ORDINI_CHIUSI), // interruttore: qualunque valore sospende gli ordini nuovi
     contaFinoA: (Number(env.CONTA_FACCIATE_FINO_A_MB) || 0) * 1048576,
     freno: env.FRENO && (async (r) => (await env.FRENO.limit({ key: r.headers.get("CF-Connecting-IP") || "ignoto" })).success),
   };

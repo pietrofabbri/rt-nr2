@@ -152,16 +152,18 @@ try {
   assert.equal((await chiama("GET", `/api/ordini/${p.gettone}`)).dati.stato, "pagato");
 
   // Se si perde l'archivio: la copia dell'ultima notte si rimette in uno nuovo, con i comandi della guida
-  await spegni();
-  const giorno = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date()), copia = join(t, "copia.json");
-  execFileSync(wrangler, ["r2", "object", "get", `rilegaretesi-prova/copie/${giorno}.json`, "--local", "--persist-to", join(t, "stato"), "--jurisdiction", "eu", "--file", copia], { env: ambiente, stdio: "pipe" });
-  writeFileSync(join(t, "ripristino.sql"), execFileSync(process.execPath, [join(radice, "ordini/ripristina.mjs"), copia]));
-  const nuovo = ["--config", config, "--env", "prova", "--local", "--persist-to", join(t, "nuovo")];
-  execFileSync(wrangler, ["d1", "migrations", "apply", "DB", ...nuovo], { env: ambiente, stdio: "pipe" });
-  execFileSync(wrangler, ["d1", "execute", "rilegaretesi-prova", ...nuovo, "--file", join(t, "ripristino.sql")], { env: ambiente, stdio: "pipe" });
-  const righe = execFileSync(wrangler, ["d1", "execute", "rilegaretesi-prova", ...nuovo, "--json", "--command", "SELECT numero, stato, json_extract(cliente, '$.email') AS email FROM ordini ORDER BY numero"], { env: ambiente }).toString();
-  assert.deepEqual(JSON.parse(righe.slice(righe.indexOf("[")))[0].results, [o, p].map((x) => ({ numero: x.numero, stato: "pagato", email: "cliente@example.com" })));
-  await accendi("sk_test_finta");
+  if (new Date().getUTCHours() >= 3) { // prima delle 3, ora universale, la copia non è ancora stata fatta
+    await spegni();
+    const giorno = new Date().toISOString().slice(0, 10), copia = join(t, "copia.json");
+    execFileSync(wrangler, ["r2", "object", "get", `rilegaretesi-prova/copie/${giorno}.json`, "--local", "--persist-to", join(t, "stato"), "--jurisdiction", "eu", "--file", copia], { env: ambiente, stdio: "pipe" });
+    writeFileSync(join(t, "ripristino.sql"), execFileSync(process.execPath, [join(radice, "ordini/ripristina.mjs"), copia]));
+    const nuovo = ["--config", config, "--env", "prova", "--local", "--persist-to", join(t, "nuovo")];
+    execFileSync(wrangler, ["d1", "migrations", "apply", "DB", ...nuovo], { env: ambiente, stdio: "pipe" });
+    execFileSync(wrangler, ["d1", "execute", "rilegaretesi-prova", ...nuovo, "--file", join(t, "ripristino.sql")], { env: ambiente, stdio: "pipe" });
+    const righe = execFileSync(wrangler, ["d1", "execute", "rilegaretesi-prova", ...nuovo, "--json", "--command", "SELECT numero, stato, json_extract(cliente, '$.email') AS email FROM ordini ORDER BY numero"], { env: ambiente }).toString();
+    assert.deepEqual(JSON.parse(righe.slice(righe.indexOf("[")))[0].results, [o, p].map((x) => ({ numero: x.numero, stato: "pagato", email: "cliente@example.com" })));
+    await accendi("sk_test_finta");
+  }
 
   // Troppi ordini di fila: il freno di Cloudflare
   let fermato = false;

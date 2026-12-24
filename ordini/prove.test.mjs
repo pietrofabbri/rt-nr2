@@ -133,6 +133,25 @@ test("stati: solo passaggi sensati per il tipo di consegna", () => {
   assert.deepEqual(percorso({ stato: "in_lavorazione", consegna: "ritiro" }).map((p) => p.fatto), [true, true, false, false]);
 });
 
+test("copia notturna: se non riesce si riprova al giro dopo", async () => {
+  const s = serviziFinti({ dati }), metti = s.file.put;
+  s.adesso = () => new Date("2027-01-20T04:00:00Z");
+  s.file.put = async () => { throw new Error("fermo"); };
+  assert.deepEqual(await ogniOra(s), ["giornata"]);
+  s.file.put = metti;
+  assert.deepEqual(await ogniOra(s), []);
+  assert.ok(s.file.oggetti.has("copie/2027-01-20.json"));
+});
+
+test("ordini sospesi: niente ordini né pagamenti nuovi, il resto continua", async () => {
+  const s = serviziFinti({ dati }), o = await finoAllaCassa(s), altro = (await crea(s)).dati;
+  s.chiuso = true;
+  for (const r of [await crea(s), await comincia(s, altro, 100), await paga(s, o)]) { assert.equal(r.stato, 503); assert.match(r.dati.errore, /non prendiamo ordini/); }
+  await gestisci(await s.pagamenti.evento(o.sessione), s); // chi era già alla cassa ha pagato
+  assert.equal((await stato(s, o)).stato, "pagato");
+  assert.equal((await cambia(s, o, { stato: "in_lavorazione" })).stato, 200);
+});
+
 test("ordine intero con corriere, dall'invio alla consegna", async () => {
   const s = serviziFinti({ dati });
   const o = await finoAllaCassa(s);

@@ -4,28 +4,28 @@ stato: proposto
 creato: 2026-12-24
 aggiornato: 2026-12-24
 tag: [lancio, controlli, seo, normativa, backup]
-sintesi: "Cosa controllare prima di mettere online il nuovo sito il 15/01/2027: blocchi veri in testa, esiti delle prove del 24/12, reindirizzamenti e piano di ritorno."
+sintesi: "Cosa controllare prima del lancio previsto il 15/01/2027: blocchi veri in testa, esiti delle prove del 24/12, reindirizzamenti e piano di ritorno."
 ---
 
 # Lista di controllo pre-lancio
 
-Lancio previsto: **15 gennaio 2027**. Prove fatte il 24 dicembre 2026 sul codice di `main` (commit `5e33007`), con la versione di produzione generata in locale.
+Lancio previsto: **15 gennaio 2027**. Prove fatte il 24 dicembre 2026 con la versione di produzione generata in locale.
 
 ## In breve
 
-> Aggiornamento del 24 dicembre, branch `cantiere/flusso-e-contenuti`: le righe cambiate dicono **corretto** o **a metà**. Che cosa manca per ordinare davvero è in [flusso-ordine](flusso-ordine.md).
+> **Punto rifatto il 24 dicembre** sul branch `cantiere/pronti-al-lancio`. Le righe cambiate dicono **corretto**, **pronto** o **a metà**. I passi da fare a mano sono nella [guida al lancio](guida-lancio.md).
 
-**Oggi il sito non può sostituire quello attuale: non riceve ordini.** Le pagine funzionano bene, sono veloci e leggibili anche dal telefono. Manca invece tutto ciò che viene dopo il pulsante «Paga e invia il PDF».
+**Il codice per vendere è pronto e provato in locale, anche dentro il motore vero di Cloudflare. Nessun servizio reale è stato ancora toccato.** Quello che manca passa da persone: conti, testi legali, dati, foto e dominio.
 
 ### I blocchi veri, in ordine
 
-1. **Non si può ordinare davvero.** Il percorso funziona in locale con servizi finti. Mancano i conti Cloudflare, Stripe e Resend, i collegamenti ai servizi veri e il pannello del laboratorio protetto.
-2. ~~**Il sito non chiede chi è il cliente.**~~ Fatto: i campi ci sono.
-3. **Mancano le pagine legali.** Non ci sono condizioni di vendita, informativa privacy e pagina su recesso e garanzia. Nel piè di pagina manca il numero REA.
-4. **Le foto delle 88 copertine stanno sul sito vecchio.** Quando WordPress si spegne o il dominio cambia, spariscono tutte. Vanno copiate prima.
-5. **Manca il modo di pubblicare in produzione.** L'Action genera solo la versione di prova, chiusa a Google. GitHub Pages non ammette siti di vendita: serve la pubblicazione su Cloudflare, con dominio e DNS.
-6. **I reindirizzamenti sono scritti** in `src/_redirects`. Mancano le due pagine legali e l'elenco completo da Search Console.
-7. **Manca la prova di ritorno al sito vecchio.** Il piano è scritto più sotto, ma nessuno l'ha provato.
+1. **I conti non esistono.** Cloudflare, Stripe e Resend vanno aperti dal titolare. Poi basta seguire la guida, passi 1-6.
+2. **Le pagine legali sono bozze.** Le legge un professionista. Mancano REA, PEC, alcuni tempi e l'avviso europeo ufficiale sulla garanzia.
+3. **Le foto delle 88 copertine stanno ancora sul sito vecchio.** `python3 strumenti/scarica_foto.py` le copia: va lanciato finché WordPress è acceso.
+4. **Prezzi, IVA e tempi di consegna aspettano una conferma.** Il catalogo è del 24 ottobre. Per le zone servite con raccomandata il sito promette ancora il corriere in 24-48 ore.
+5. **Il ritorno al sito vecchio è scritto ma non provato.** Servono la copia di WordPress e quella dei DNS.
+
+Già chiusi: percorso d'ordine, dati del cliente, collegamenti a Stripe, D1, R2 e Resend, pannello protetto, pubblicazione in produzione, reindirizzamenti, copia notturna.
 
 ### Che cosa decidere
 
@@ -41,7 +41,9 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 
 - **ok**: provato oggi, funziona.
 - **difetto**: provato oggi, non va o manca.
-- **corretto**: era un difetto, sistemato su questo branch.
+- **corretto**: era un difetto, sistemato.
+- **pronto**: scritto e provato in locale. Manca solo la prova sul servizio vero.
+- **a metà**: una parte è fatta, il resto è scritto nella riga.
 - **da provare**: da qui non si può provare. Lo fa Pietro, o un'altra persona se indicata.
 
 «Claude» in ultima colonna vuol dire che il lavoro si può affidare a una sessione di Claude. «Titolare» è chi firma per Volta la carta.
@@ -56,18 +58,18 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Prezzi e copertine aggiornati | Confrontare `src/data/catalogo.json` (copia del 24/10/2026) con il Registro VLC | **da provare** | Pietro |
 | PDF finto, protetto o danneggiato | Un file di testo rinominato e un PDF con password | **ok**: messaggi chiari | Claude |
 | Pagine bianche, orizzontali, non A4 | PDF con una pagina per ogni caso | **ok**: segnalate tutte | Claude |
-| Tesi vera e pesante | Un PDF da 100 MB o più, da un telefono non recente | **da provare** | Pietro |
+| Tesi vera e pesante | Un PDF da 100 MB o più, da un telefono non recente | **pronto**: il file parte a pezzi da 8 MB e riprende dopo un'interruzione. **da provare** con un PDF vero da 100 MB | Pietro |
 | Oltre 500 facciate | PDF da 501 facciate | **corretto**: diceva «le abbiamo inserite nel prezzo» e lasciava proseguire senza totale | Claude |
 | Salto diretto al riepilogo | Clic su «6 Riepilogo» senza facciate | **corretto**: mostrava un totale vuoto | Claude |
-| Dati del cliente | Cercare nome, email, telefono, indirizzo | **corretto**: nome, email, telefono facoltativo e indirizzo al passo «Consegna» | Claude |
-| Pulsante «Paga e invia il PDF» | Clic nella versione di produzione | **a metà**: con servizi finti l'ordine arriva in fondo. Senza conti veri il sito dice che gli ordini non sono attivi | Claude |
+| Dati del cliente | Cercare nome, email, telefono, indirizzo | **corretto**: nome, email, telefono facoltativo e indirizzo. Provincia da un elenco, CAP controllato, niente testi tagliati di nascosto | Claude |
+| Pulsante «Paga e invia il PDF» | Clic nella versione di produzione | **pronto**. Senza chiavi il sito dice che gli ordini non sono attivi | Claude |
 | Dati della fattura | Lasciarli vuoti e pagare | **corretto**: tutti i campi sono richiesti e controllati | Claude |
-| Caricamento del PDF, ordine, email, stato dell'ordine, pannello | Seguire gli otto passi di [architettura-produzione](architettura-produzione.md) | **a metà**: provati in locale con servizi finti ([flusso-ordine](flusso-ordine.md)). Mancano i collegamenti veri | Claude |
-| Prezzo ricalcolato dal server | Ordine di prova con prezzo cambiato nel browser: deve valere quello del server | **ok** in locale | Claude |
+| Caricamento del PDF, ordine, email, stato dell'ordine, pannello | Seguire gli otto passi di [architettura-produzione](architettura-produzione.md) | **pronto**: provati nel motore di Cloudflare in locale, con Stripe e Resend finti ([flusso-ordine](flusso-ordine.md)) | Claude |
+| Prezzo ricalcolato dal server | Ordine di prova con prezzo cambiato nel browser: deve valere quello del server | **ok**: totale cambiato, facciate false o codice inventato fermano l'ordine | Claude |
 | Conti Cloudflare, Stripe e Resend | Aprirli a nome di Volta la carta, con verifica in due passaggi | **da provare** | Titolare |
-| Pagamento di prova | Stripe in modalità test: riuscito, rifiutato, annullato, doppio clic, rimborso | **da provare** quando esiste | Claude, poi Pietro |
+| Pagamento di prova | Stripe in modalità test: riuscito, rifiutato, annullato, doppio clic, rimborso | **pronto** in locale: riuscito, annullato, doppio, in ritardo, importo diverso, conferma persa o ripetuta. **da provare** in modalità test ([guida](guida-lancio.md), passo 6) | Claude, poi Pietro |
 | Ordine vero, dall'inizio alla fine | Pagare una tesi vera, stamparla, spedirla o ritirarla, poi rimborsarla | **da provare**: ultimo controllo prima del via | Pietro |
-| Cancellazione dei PDF dopo 30 giorni | Regola attiva su R2 e prova con una scadenza breve | **ok** in locale, con l'orologio spostato avanti. Da ripetere su R2 | Claude |
+| Cancellazione dei PDF dopo 30 giorni | Regola attiva su R2 e prova con una scadenza breve | **corretto**: ora si cancellano anche i file rimasti a metà o sostituiti. Seconda rete: la regola di R2 dopo 31 giorni. **da provare** su R2 | Claude |
 
 ### Tempi e consegna
 
@@ -85,8 +87,8 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | --- | --- | --- | --- |
 | Link interni | Tutti i link delle 7 pagine, ancore comprese | **ok**: nessuno rotto | Claude |
 | Link esterni | Google Maps e voltalacarta.it | **da provare**: non aperti da qui | Pietro |
-| Foto delle copertine | Da dove le carica il configuratore | **difetto**: tutte e 88 da `rilegaretesi.it/wp-content`, a 150 × 150 punti. Copiarle nel progetto, meglio se più grandi | Pietro dà gli originali, Claude le inserisce |
-| Foto del laboratorio | Home nella versione di produzione | **difetto**: resta un riquadro vuoto | Pietro |
+| Foto delle copertine | Da dove le carica il configuratore | **a metà**: `strumenti/scarica_foto.py` le copia e il sito usa le nostre appena ci sono. Va lanciato | Pietro dà gli originali, Claude le inserisce |
+| Foto del laboratorio | Home nella versione di produzione | **corretto** il riquadro vuoto: in produzione non si vede. La foto manca | Pietro |
 | Anno accademico di esempio | Anteprima della copertina | **da provare**: dice 2025/2026. Va bene per le lauree di inizio 2027? | Pietro |
 | Colori della scritta | Confronto tra le pagine | **corretto** | Claude |
 | Testi su Papa Francesco e Presidente Mattarella | Avere una prova e il consenso a citarli | **da provare** | Titolare |
@@ -102,10 +104,10 @@ Prove con Chromium a 320, 375 e 1366 punti di larghezza.
 | --- | --- | --- | --- |
 | Pagine larghe quanto lo schermo | Le 7 pagine alle tre larghezze, più i sei passi a 375 e 1366 | **corretto**: su computer quattro passi risultavano 538 punti più larghi dello schermo | Claude |
 | Errori degli script | Console del browser su tutte le pagine | **ok** nell'uso normale. Se si cambia PDF mentre il primo è in lettura resta un errore interno, senza effetti visibili | Claude |
-| Menu da telefono | Aprire la home a 375 punti | **difetto** piccolo: il menu sparisce. I link sono nel piè di pagina, ma «Prezzi» e «Come funziona» no | Claude |
-| Accessibilità automatica | axe-core su tutte le pagine e su tutti i passi | **ok** sulle pagine. **difetto** piccolo nel riepilogo: i pulsanti «Modifica» stanno in un punto dell'elenco non ammesso | Claude |
+| Menu da telefono | Aprire la home a 375 punti | **corretto**: c'è il pulsante «Menu» | Claude |
+| Accessibilità automatica | axe-core su tutte le pagine e su tutti i passi | **ok**: axe-core su tutte le pagine a tre larghezze e sui passi 5 e 6, errori compresi. Corretti i pulsanti «Modifica» del riepilogo | Claude |
 | Contrasto | axe-core | **ok** dove è misurabile. **da provare** a occhio 13 testi della home su sfumature, soprattutto la copertina finta | Pietro |
-| Uso da tastiera | Passo «Consegna» con il solo tasto Tab | **ok**: il punto attivo si vede. Da ripetere su tutto l'ordine quando è completo | Claude |
+| Uso da tastiera | Passo «Consegna» con il solo tasto Tab | **ok** sul passo «Consegna»: il punto attivo si vede e dopo un errore si arriva al campo sbagliato. Il resto è da ripetere a mano | Claude |
 | Lettore di schermo | VoiceOver o NVDA, dalla home al pagamento | **da provare** | Pietro |
 | iPhone e Android veri | Percorso completo su Safari e Chrome, con rete mobile | **da provare** | Pietro |
 
@@ -129,7 +131,7 @@ Misure in laboratorio, sito in locale, telefono simulato: rete a 1,6 Mbit/s, pro
 | --- | --- | --- | --- |
 | Titoli e descrizioni | Unici e veri su ogni pagina | **ok**: 24 pagine, descrizioni sotto i 165 caratteri | Claude |
 | Un solo titolo principale per pagina | Conteggio degli `h1` | **ok** | Claude |
-| Blocco dei motori di ricerca | Costruire con `--produzione` | **ok**: il blocco sparisce. **difetto**: l'Action non usa mai `--produzione` | Claude |
+| Blocco dei motori di ricerca | Costruire con `--produzione` | **corretto**: l'Action «Pubblica il negozio» usa `--produzione` | Claude |
 | `sitemap.xml` | File nella cartella generata | **corretto**: si genera con `--produzione` | Claude |
 | Indirizzo ufficiale delle pagine (canonical) | Codice delle pagine | **corretto**, senza `www` e senza `.html` (Cloudflare Pages lo toglie da solo). Confermare la scelta del `www` | Claude |
 | Anteprima quando si condivide un link | Etichette `og:` | **corretto** per titolo e testo. Manca l'immagine: serve una foto | Claude |
@@ -151,10 +153,10 @@ Gli indirizzi vecchi vengono da una ricerca web del 24/12 e da [migliorie](migli
 | `/faq/` | `/domande` | pronto |
 | `/spedizioni/` | `/spedizioni` | pronto |
 | `/contattaci/` | `/contatti` | pronto |
-| `/termini-e-condizioni/` | pagina delle condizioni di vendita | **la pagina nuova manca** |
-| `/privacy/` | pagina privacy | **la pagina nuova manca** |
+| `/termini-e-condizioni/` | `/condizioni-di-vendita` | si aggiunge da solo quando la pagina è approvata |
+| `/privacy/` | `/privacy` | si aggiunge da solo quando la pagina è approvata |
 | carrello, cassa e area personale di WooCommerce | `/configura` | indirizzi da verificare |
-| `/wp-content/uploads/…` | nessuno: prima copiare le foto | da fare |
+| `/wp-content/uploads/…` | nessuno: prima copiare le foto | da fare con `strumenti/scarica_foto.py` |
 
 Su Cloudflare si scrivono in un file `_redirects`: qui è `src/_redirects`, e `strumenti/prova_sito.py` controlla che ogni destinazione esista. Controllo: ogni indirizzo vecchio deve rispondere 301 e arrivare in un solo salto a una pagina che risponde 200.
 
@@ -166,23 +168,23 @@ Verificati sui moduli normativi interni di Volta la carta, aggiornati tra ottobr
 
 | Che cosa | Come si controlla | Esito al 24/12 | Chi |
 | --- | --- | --- | --- |
-| Dati dell'impresa in ogni pagina | Ragione sociale, sede, partita IVA, REA, contatti, PEC | **difetto**: ci sono tutti tranne REA e PEC | Titolare dà i dati, Claude li inserisce |
-| Condizioni di vendita | Pagina datata, collegata dal piè di pagina e prima del pagamento | **difetto**: manca | Claude scrive la bozza, avvocato |
-| Recesso | Dire prima dell'acquisto che le tesi sono su misura e quindi escluse (art. 59 Codice del consumo) | **difetto**: c'è solo una riga nelle Domande | Claude, avvocato |
+| Dati dell'impresa in ogni pagina | Ragione sociale, sede, partita IVA, REA, contatti, PEC | **a metà**: ci sono tutti tranne REA e PEC. Scritti nel catalogo compaiono da soli | Titolare dà i dati, Claude li inserisce |
+| Condizioni di vendita | Pagina datata, collegata dal piè di pagina e prima del pagamento | **a metà**: bozza in `src/legali/`. Il sito la pubblica solo se approvata e completa | Claude scrive la bozza, avvocato |
+| Recesso | Dire prima dell'acquisto che le tesi sono su misura e quindi escluse (art. 59 Codice del consumo) | **a metà**: bozza pronta, con la riga prima del pagamento | Claude, avvocato |
 | Pulsante di recesso online | Obbligatorio dal 19/06/2026 dove il recesso spetta | **da provare**: chiedere se serve per un sito che vende solo prodotti su misura | Avvocato |
-| Garanzia legale di 2 anni | Va citata nelle condizioni | **difetto**: manca. La frase «scrivici entro poche ore» può sembrare un limite: scriverla come consiglio | Claude, avvocato |
+| Garanzia legale di 2 anni | Va citata nelle condizioni | **a metà**: bozza pronta. Manca l'avviso europeo ufficiale, che si scarica dal Ministero | Claude, avvocato |
 | Pulsante finale | Deve dire con chiarezza che si paga | **ok** «Paga e invia il PDF». Da telefono la barra dice «Paga» | Avvocato conferma |
 | Prezzi con IVA | Scritta visibile vicino ai prezzi | **difetto**: non si legge mai «IVA inclusa» | Titolare conferma, Claude scrive |
 | Spese di spedizione prima del pagamento | Conto del configuratore | **ok** su computer, dal primo passo. **difetto** piccolo da telefono: in alto c'è solo il totale, i 9 € si leggono al passo «Consegna» | Claude |
-| Informativa privacy | Ordine, PDF della tesi, fornitori, tempi di conservazione | **difetto**: manca | Claude scrive la bozza, consulente |
+| Informativa privacy | Ordine, PDF della tesi, fornitori, tempi di conservazione | **a metà**: bozza pronta. Mancano alcuni tempi e le basi per i trasferimenti fuori dall'Unione | Claude scrive la bozza, consulente |
 | Accordi con i fornitori che trattano dati | Cloudflare, Stripe, Resend, corriere | **da provare** | Titolare |
 | Cookie e tracciamento | Cookie e richieste esterne delle 7 pagine | **ok**: nessun cookie. L'unica chiamata esterna sono le foto del sito vecchio. Senza tracciamento il banner non serve; ricontrollare con Stripe | Claude |
-| Recensioni | Dire da dove viene il voto e se è verificato | **difetto**: c'è il voto, manca la spiegazione | Claude |
+| Recensioni | Dire da dove viene il voto e se è verificato | **corretto**: sotto il voto c'è scritto chi raccoglie i giudizi e che non li controlliamo | Claude |
 | Dati di chi fabbrica il prodotto | Nome, indirizzo ed email vicino al prodotto | **ok** in parte: sono nel piè di pagina. Meglio anche nel configuratore | Claude |
 | Frasi sull'ambiente | Cercare «sostenibile», «eco», «green», «plastic free» | **ok**: nessuna | Claude |
 | Link alla piattaforma europea ODR, oggi chiusa | Cercarlo in tutte le pagine | **ok**: non c'è. Non rimetterlo copiando i vecchi Termini | Claude |
-| Conferma d'ordine | Email con riepilogo e condizioni allegate o collegate | **difetto**: non esiste ancora | Claude |
-| Reclami | Un indirizzo e un tempo di risposta dichiarato | **difetto** piccolo: manca | Titolare |
+| Conferma d'ordine | Email con riepilogo e condizioni allegate o collegate | **pronto**: email con riepilogo. Le condizioni si allegano da sole quando sono approvate | Claude |
+| Reclami | Un indirizzo e un tempo di risposta dichiarato | **a metà**: l'indirizzo è nella bozza delle condizioni, il tempo di risposta va deciso | Titolare |
 | Incassi online, corrispettivi, fatture | Come si registrano gli ordini del sito | **da provare** | Commercialista |
 | Imballaggi | Quali obblighi valgono per le spedizioni | **da provare** | Commercialista |
 
@@ -190,15 +192,15 @@ Verificati sui moduli normativi interni di Volta la carta, aggiornati tra ottobr
 
 | Che cosa | Come si controlla | Esito al 24/12 | Chi |
 | --- | --- | --- | --- |
-| Pubblicazione in produzione | Un'Action separata, con `--produzione`, che parte solo a mano | **difetto**: manca | Claude |
+| Pubblicazione in produzione | Un'Action separata, con `--produzione`, che parte solo a mano | **pronto**: Action «Pubblica il negozio», solo a mano, con parola di conferma | Claude |
 | Accesso al dominio | Entrare dal registrar, verifica in due passaggi, scadenza del rinnovo | **da provare** | Pietro |
 | Posta di `info@rilegaretesi.it` | Prima di spostare i DNS copiare tutti i record della posta. Dopo, inviare e ricevere una prova | **da provare**: se si salta, la posta si ferma | Pietro |
 | Email degli ordini | SPF, DKIM e DMARC del mittente. Prova su Gmail, Outlook e Libero | **da provare** | Claude, Pietro |
 | HTTPS | Certificato valido con e senza `www`, un solo indirizzo finale | **da provare** al passaggio | Claude |
-| Intestazioni di sicurezza | File `_headers` su Cloudflare e controllo dopo la pubblicazione | **difetto**: manca | Claude |
-| Controllo di sicurezza prima del lancio | Lista pre-lancio della documentazione di sicurezza | **da provare** quando esiste la parte ordini | Claude |
+| Intestazioni di sicurezza | File `_headers` su Cloudflare e controllo dopo la pubblicazione | **corretto**: `src/_headers`, provate nel motore di Cloudflare in locale. Da ricontrollare dopo la pubblicazione | Claude |
+| Controllo di sicurezza prima del lancio | Lista pre-lancio della documentazione di sicurezza | **a metà**: rivisto il codice degli ordini. **da provare** sul sito pubblicato | Claude |
 | Funzione colore (`worker/`) | Prove automatiche e uso nel sito | **ok** le 6 prove. Nessuna pagina la usa: decidere se toglierla | Pietro |
-| Avviso se il sito cade | Un controllo automatico che manda un'email | **difetto**: manca | Claude |
+| Avviso se il sito cade | Un controllo automatico che manda un'email | **pronto**: Action «Il sito risponde?», ogni ora. Si accende con la variabile `SITO_ATTIVO` | Claude |
 | Statistiche senza cookie | Cloudflare Web Analytics, citato nella privacy | **da provare** | Claude |
 
 ## 8. Backup e piano di ritorno
@@ -212,14 +214,16 @@ Verificati sui moduli normativi interni di Volta la carta, aggiornati tra ottobr
 | Ordini e fatture del sito vecchio | Esportarli e conservarli in un posto riservato | **da provare** | Titolare |
 | Valori attuali dei DNS | Esportarli tutti e salvarli con la data | **da provare** | Pietro |
 | Tempo di aggiornamento dei DNS | Abbassarlo a 300 secondi almeno due giorni prima | **da provare** | Pietro |
-| Copia notturna degli ordini nuovi | Backup di D1 e un ripristino di prova | **difetto**: non esiste ancora | Claude |
+| Copia notturna degli ordini nuovi | Backup di D1 e un ripristino di prova | **pronto**: copia ogni notte su R2, tenute 14. Ripristino provato in locale. **da provare** su Cloudflare | Claude |
 | Codice del sito | Sta tutto su GitHub. Etichettare la versione del lancio | **da provare** il giorno del lancio | Claude |
 
 ### Se qualcosa va storto
 
 **Quando si torna indietro:** ordini o pagamenti fermi da più di 30 minuti, ordini pagati che non arrivano, posta ferma, dati di un cliente visibili ad altri. Sono soglie proposte: le conferma Pietro.
 
-1. **Fermare gli ordini nuovi.** Se possibile mettere un avviso con il telefono della bottega.
+I comandi sono nella [guida](guida-lancio.md), passo 9.
+
+1. **Fermare gli ordini nuovi** con l'interruttore `ORDINI_CHIUSI`: il sito resta aperto e invita a telefonare.
 2. **Se il guasto viene dall'ultima modifica**, ripubblicare da Cloudflare la versione precedente. È la strada più corta.
 3. **Se il guasto è serio**, rimettere i DNS salvati: torna il sito vecchio. Con il tempo a 300 secondi bastano di solito pochi minuti, per qualcuno di più.
 4. **Se ci sono dati esposti**, non tornare indietro e basta: seguire la procedura per le violazioni. La notifica al Garante, quando dovuta, va fatta entro 72 ore.
@@ -241,12 +245,6 @@ Verificati sui moduli normativi interni di Volta la carta, aggiornati tra ottobr
 
 Se il passaggio si fa lunedì 18, le ultime tre righe slittano di un giorno lavorativo.
 
-## Corretto su questo branch
-
-- Festivo del 4 ottobre 2027 aggiunto al calendario.
-- Titoli nascosti che allargavano la pagina su computer.
-- Oltre 500 facciate, o senza facciate, non si arriva più al pagamento.
-
 ## Che cosa non è stato controllato
 
-Il sito attuale, i servizi reali (Stripe, Cloudflare, Resend, posta) e i DNS non sono stati toccati né aperti. Le prove sono solo su Chromium: Safari e Firefox mancano. I caratteri usati nelle prove sono gli stessi che scarica l'Action.
+Il sito attuale, i servizi reali (Stripe, Cloudflare, Resend, posta) e i DNS non sono stati toccati né aperti. I collegamenti sono scritti sui pacchetti ufficiali dei fornitori, perché i loro siti di documentazione non si potevano aprire. Le prove nel browser sono solo su Chromium: Safari e Firefox mancano.
