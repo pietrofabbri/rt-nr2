@@ -281,8 +281,17 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #B3261E;
 .avviso { margin-top: 1rem; padding: .9rem 1rem; background: var(--mark); border-radius: var(--radius); }
 
 /* Schermi stretti */
+.menu-tel { display: none; }
 @media (max-width: 900px) {
   .menu { display: none; }
+  .menu-tel { display: block; position: relative; order: 3; }
+  .menu-tel summary::-webkit-details-marker { display: none; }
+  .testata__in { gap: .75rem; }
+  .testata__in .bottone { margin-left: auto; padding: .6rem 1rem; font-size: .92rem; white-space: nowrap; }
+  .menu-tel summary { cursor: pointer; list-style: none; padding: .6rem .25rem; font-weight: 600; }
+  .menu-tel nav { position: absolute; right: 0; top: 100%; z-index: 30; width: 14rem; padding: .5rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 32px rgb(0 0 0 / .14); }
+  .menu-tel nav a { display: block; padding: .75rem 1.1rem; color: var(--ink); text-decoration: none; }
+  .menu-tel nav a[aria-current="page"] { font-weight: 700; }
   .testata__in { justify-content: space-between; }
   .apertura { grid-template-columns: 1fr; }
   .passi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -490,13 +499,13 @@ input[type="date"] { font: inherit; color: var(--ink); background: var(--paper);
 .bottone--secondario:hover { background: var(--surface); }
 .tappa__errore { color: #8A2A1E; font-weight: 600; margin: 0 0 1rem; }
 .riepilogo-ordine dl { margin: 0 0 1.5rem; border-top: 1px solid var(--line); }
-.riepilogo-ordine dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: baseline; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+.riepilogo-ordine dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .25rem 1rem; align-items: baseline; padding: .75rem 0; border-bottom: 1px solid var(--line); }
 .riepilogo-ordine dt { color: var(--muted); }
-.riepilogo-ordine dd { margin: 0; overflow-wrap: anywhere; }
+.riepilogo-ordine dd { margin: 0; display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; }
+.riepilogo-ordine dd span { min-width: 0; overflow-wrap: anywhere; }
 .riepilogo-ordine div:last-child dd { font-family: var(--display); font-size: 1.6rem; font-variant-numeric: lining-nums; }
 @media (max-width: 560px) {
-  .riepilogo-ordine dl div { grid-template-columns: minmax(0, 1fr) auto; }
-  .riepilogo-ordine dd { grid-column: 1 / -1; grid-row: 2; }
+  .riepilogo-ordine dl div { grid-template-columns: minmax(0, 1fr); }
   .tappe button { font-size: .8rem; }
 }
 
@@ -567,6 +576,7 @@ h2 { line-height: 1.02; }
 .apertura__fatti { gap: .5rem; margin-top: 2rem; color: var(--ink); font-size: .9rem; font-weight: 550; }
 .apertura__fatti li { padding: .45rem .9rem; background: var(--surface); border-radius: 999px; border: 1px solid var(--line); }
 .apertura__fatti li::before { display: none; }
+.nota { margin-top: 1rem; font-size: .85rem; color: var(--muted); max-width: 46ch; }
 .stelle { color: var(--oro); letter-spacing: .05em; }
 
 .palco {
@@ -732,3 +742,8 @@ input[type="email"], input[type="tel"] { font: inherit; color: var(--ink); backg
 .percorso .percorso__fatto { border-top-color: var(--accent); color: var(--ink); }
 .percorso .percorso__fatto::before { content: "✓ "; color: var(--accent); }
 .percorso [aria-current] { font-weight: 650; }
+
+.bottega__foto p { color: var(--ink); }
+@media (max-width: 900px) { .testata__in { gap: .75rem; } .testata .marchio__firma { white-space: nowrap; } }
+@media (max-width: 400px) { .testata .marchio__firma { display: none; } .testata__in .bottone { padding: .6rem .8rem; } }
+@media (max-width: 350px) { .testata .marchio__nome { font-size: 1.2rem; } .testata__in { gap: .5rem; } .testata__in .bottone { font-size: .82rem; padding: .6rem .7rem; } }

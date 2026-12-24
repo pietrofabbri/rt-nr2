@@ -3,6 +3,7 @@
 //   NODE_PATH=$(npm root -g) node ordini/locale/prova-browser.mjs [cartella per le schermate]
 //
 // Serve Playwright con Chromium. Con CHROMIUM=/percorso si sceglie il browser.
+// Con AXE=/percorso/axe.min.js (pacchetto axe-core) controlla anche l'accessibilità di ogni schermata.
 
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -15,6 +16,7 @@ import { PEZZO } from "../index.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const schermate = process.argv[2];
+const axe = process.env.AXE && readFileSync(process.env.AXE, "utf8");
 if (schermate) mkdirSync(schermate, { recursive: true });
 const p = await avvia(Number(process.env.PORTA) || 8791);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
@@ -39,7 +41,13 @@ async function percorso(nome, opzioni, corriere) {
   g.on("pageerror", (e) => errori.push(e.message));
   g.on("console", (m) => { if (/Content Security Policy/.test(m.text())) errori.push(m.text()); });
   const foto = (passo) => schermate && g.screenshot({ path: join(schermate, `${nome}-${passo}.png`), fullPage: true });
-  const largo = async (dove) => assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome}: ${dove} più larga dello schermo`);
+  const largo = async (dove) => {
+    assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome}: ${dove} più larga dello schermo`);
+    if (!axe) return;
+    await g.evaluate(axe);
+    const { violations } = await g.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }));
+    assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].html}`), [], `${nome}: accessibilità, ${dove}`);
+  };
   const avanti = () => g.locator(".tappa:not([hidden]) [data-avanti]").click();
 
   await g.goto(p.base + "/acquisto-tesi/"); // vecchio indirizzo del sito WordPress

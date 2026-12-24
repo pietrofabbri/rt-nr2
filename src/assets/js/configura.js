@@ -580,7 +580,9 @@
     var dt = document.createElement("dt");
     dt.textContent = etichetta;
     var dd = document.createElement("dd");
-    dd.textContent = valore;
+    var testo = document.createElement("span");
+    testo.textContent = valore;
+    dd.appendChild(testo);
     div.appendChild(dt);
     div.appendChild(dd);
     if (n) {
@@ -588,8 +590,9 @@
       b.type = "button";
       b.className = "collegamento collegamento--piccolo";
       b.textContent = "Modifica";
+      b.setAttribute("aria-label", "Modifica: " + etichetta.toLowerCase());
       b.addEventListener("click", function () { vai(n); });
-      div.appendChild(b);
+      dd.appendChild(b);
     }
     dl.appendChild(div);
   }

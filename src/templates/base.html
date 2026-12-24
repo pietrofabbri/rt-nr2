@@ -25,7 +25,7 @@
 <body>
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 {% if staging %}
-<div class="staging">
+<div class="staging" role="region" aria-label="Versione di prova">
   <p>{% if dati.ordini.api %}Versione di prova: pagamenti finti, nessuna tesi viene stampata o spedita.{% else %}Versione di prova del nuovo sito. Gli ordini non sono ancora attivi.{% endif %}</p>
 </div>
 {% endif %}
@@ -35,14 +35,19 @@
       <span class="marchio__nome">rilegare<span>tesi</span></span>
       <span class="marchio__firma">un marchio Volta la carta</span>
     </a>
-    <nav class="menu" aria-label="Principale">
+    {% set voci %}
       <a href="{{ su }}index.html#come-funziona">Come funziona</a>
       <a href="{{ su }}prezzi.html"{% if pagina == 'prezzi' %} aria-current="page"{% endif %}>Prezzi</a>
       <a href="{{ su }}copertine/index.html"{% if pagina.startswith('copertine') %} aria-current="page"{% endif %}>Copertine</a>
       <a href="{{ su }}rilegatura-tesi-ferrara.html"{% if pagina == 'rilegatura-tesi-ferrara' %} aria-current="page"{% endif %}>Ritiro a Ferrara</a>
       <a href="{{ su }}domande.html"{% if pagina == 'domande' %} aria-current="page"{% endif %}>Domande</a>
       <a href="{{ su }}contatti.html"{% if pagina == 'contatti' %} aria-current="page"{% endif %}>Contatti</a>
-    </nav>
+    {% endset %}
+    <nav class="menu" aria-label="Principale">{{ voci }}</nav>
+    <details class="menu-tel">
+      <summary>Menu</summary>
+      <nav aria-label="Principale">{{ voci }}</nav>
+    </details>
     <a class="bottone bottone--piccolo" href="{{ su }}configura.html"{% if pagina == 'configura' %} aria-current="page"{% endif %}>Configura la tesi</a>
   </div>
 </header>

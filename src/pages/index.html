@@ -20,6 +20,7 @@
       <li>Spesso pronta in giornata</li>
       <li>Ritiro gratis</li>
     </ul>
+    <p class="nota">Voto medio della bottega su {{ dati.recensioni.fonte }}. I giudizi li raccoglie {{ dati.recensioni.fonte }}: noi non controlliamo chi li scrive.</p>
   </div>
 
   <div class="palco" id="palco" style="--tinta: {{ cop.colore }}">
@@ -88,9 +89,9 @@
       <p>Nel centro di Ferrara rileghiamo a mano tesi, libri e lavori importanti: anche un messale per Papa Francesco e un volume per il Presidente Mattarella.</p>
       <a class="collegamento" href="chi-siamo.html">La nostra storia</a>
     </div>
-    <div class="bottega__foto" role="img" aria-label="Spazio per una foto del laboratorio">
-      {% if staging %}<p>Qui andrà una foto del laboratorio</p>{% endif %}
-    </div>
+    {% if staging %}{# al posto di questo riquadro va la foto del laboratorio; finché manca, in produzione non si vede #}
+    <div class="bottega__foto"><p>Qui andrà una foto del laboratorio</p></div>
+    {% endif %}
   </div>
 </section>
 

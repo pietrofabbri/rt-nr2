@@ -188,7 +188,7 @@
         {% for c in dati.copertine if c.disponibile %}
         <label class="tessera" data-finitura="{{ c.finitura }}" data-famiglia="{{ c.famiglia }}"{% if c.piu_scelto %} data-scelto{% endif %}>
           <input type="radio" name="copertina" value="{{ c.codice }}"{% if c.codice == cop.codice %} checked{% endif %}>
-          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ c.foto }}" alt="" loading="lazy" width="150" height="150"></span>
+          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="" loading="lazy" width="150" height="150"></span>
           <span class="tessera__nome">{{ c.nome }}</span>
           <span class="tessera__prezzo">{{ c.prezzo|euro }}</span>
         </label>

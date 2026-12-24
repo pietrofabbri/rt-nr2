@@ -188,6 +188,9 @@ def main() -> None:
     legali = bool(approvate) or a.bozze_legali
     prezzi_finiture = {f["nome"]: f["prezzo"] for f in dati["finiture"]}
     for c in dati["copertine"]:
+        # Le foto copiate da strumenti/scarica_foto.py vincono su quelle del sito vecchio.
+        nostra = next((f for f in (f"assets/img/copertine/{c['codice']}.{e}" for e in ("webp", "jpg", "png")) if (SRC / f).is_file()), None)
+        c["foto_locale"] = nostra
         c["prezzo"] = prezzi_finiture[c["finitura"]]
     attive = [c for c in dati["copertine"] if c["disponibile"]]
     dati["prezzo_min"] = min(c["prezzo"] for c in attive)
@@ -272,7 +275,10 @@ def main() -> None:
         robots = "User-agent: *\nDisallow: /\n"
     (dist / "robots.txt").write_text(robots, encoding="utf-8")
     (dist / "_redirects").write_text(reindirizzamenti(legali), encoding="utf-8")
-    shutil.copy(SRC / "_headers", dist / "_headers")
+    intestazioni = (SRC / "_headers").read_text(encoding="utf-8")
+    if all(c["foto_locale"] for c in attive):  # foto tutte nostre: il sito vecchio non serve più
+        intestazioni = intestazioni.replace(" https://rilegaretesi.it;", ";")
+    (dist / "_headers").write_text(intestazioni, encoding="utf-8")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Sito generato in {dist} ({len(pagine)} pagine)")
 

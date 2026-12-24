@@ -33,6 +33,6 @@ jobs:
           WRANGLER="$RUNNER_TEMP/w/node_modules/.bin/wrangler" node ordini/locale/prova-worker.mjs
       - name: Percorso nel browser, telefono e computer
         run: |
-          npm i --prefix "$RUNNER_TEMP/p" playwright@1.63.0
+          npm i --prefix "$RUNNER_TEMP/p" playwright@1.63.0 axe-core@4
           "$RUNNER_TEMP/p/node_modules/.bin/playwright" install --with-deps chromium
-          NODE_PATH="$RUNNER_TEMP/p/node_modules" node ordini/locale/prova-browser.mjs
+          AXE="$RUNNER_TEMP/p/node_modules/axe-core/axe.min.js" NODE_PATH="$RUNNER_TEMP/p/node_modules" node ordini/locale/prova-browser.mjs
