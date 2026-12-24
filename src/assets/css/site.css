@@ -470,7 +470,7 @@ input[type="date"] { font: inherit; color: var(--ink); background: var(--paper);
 .abbina__selettore { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 
 /* Configuratore a passi */
-.nascosto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nascosto { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tappe ol { list-style: none; display: flex; gap: .4rem; padding: 0; margin: 0 0 1.75rem; overflow-x: auto; scrollbar-width: none; }
 .tappe li { flex: 1 0 auto; }
 .tappe button {
