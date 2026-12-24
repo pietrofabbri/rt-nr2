@@ -73,9 +73,10 @@ def main() -> None:
     sito = os.environ.get("RT_SITO") or "https://rilegaretesi.it"
     if not re.fullmatch(r"https://[a-z0-9.-]+", sito):
         raise SystemExit("RT_SITO deve essere come https://rilegaretesi.it, senza barra finale.")
-    valori = {f"__D1_{ambiente}__": archivio(nome), "__SOTTODOMINIO__": sottodominio(), "__SITO__": sito}
-    spazio(nome)
     testo = CONFIG.read_text(encoding="utf-8")
+    base = re.search(rf'database_name = "([\w-]+)", database_id = "[^"]+"', testo.split(f"[env.{ambiente}]")[1]).group(1)  # si cambia lì, se si ripristina una copia
+    valori = {f"__D1_{ambiente}__": archivio(base), "__SOTTODOMINIO__": sottodominio(), "__SITO__": sito}
+    spazio(nome)
     for segno, valore in valori.items():
         testo = testo.replace(segno, valore)
     CONFIG.write_text(testo, encoding="utf-8")

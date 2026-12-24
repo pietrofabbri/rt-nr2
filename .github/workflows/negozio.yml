@@ -46,6 +46,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Pagine legali e foto
+        if: inputs.ambiente == 'produzione'
+        run: |
+          python -c 'import json,sys; sys.exit(0 if json.load(open("src/data/catalogo.json"))["legali"]["approvate"] else "::error::Le pagine legali non sono approvate: in produzione non si vende senza (docs/guida-lancio.md, passo 7).")'
+          python strumenti/scarica_foto.py --verifica || echo "::warning::Le foto delle copertine dipendono ancora dal sito vecchio."
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
