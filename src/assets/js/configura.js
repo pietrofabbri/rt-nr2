@@ -132,7 +132,7 @@
     aggiornaDate(cons.value);
     mostraEsito();
 
-    if (facciate > 0) { $("facciate").removeAttribute("aria-invalid"); erroreTappa(1, ""); }
+    if (facciate > 0 && facciate <= max) { $("facciate").removeAttribute("aria-invalid"); erroreTappa(1, ""); }
     var stampa = facciate > 0 ? prezzoStampa(facciate) : null;
     var riepilogo = $("riepilogo");
     if (stampa === null) {
@@ -168,7 +168,9 @@
     var lista = $("esito-controlli");
     lista.textContent = "";
     var e = esitoPdf;
-    riga(lista, e.facciate + " facciate: le abbiamo inserite nel prezzo.", "ok");
+    var max = dati.stampa[dati.stampa.length - 1].a;
+    if (e.facciate > max) riga(lista, e.facciate + " facciate: oltre " + max + " facciamo un preventivo su misura.", "attenzione");
+    else riga(lista, e.facciate + " facciate: le abbiamo inserite nel prezzo.", "ok");
     if (e.nonA4.length) riga(lista, (e.nonA4.length === e.facciate ? "Le pagine non sono" : "Le pagine " + elencoPagine(e.nonA4) + " non sono") + " in formato A4: le stampiamo in A4, controlla che il risultato ti vada bene.", "attenzione");
     if (e.orizzontali.length) riga(lista, "Pagine orizzontali: " + elencoPagine(e.orizzontali) + ". Le stampiamo ruotate, come succede nei libri.", "info");
     if (!e.bianchiControllati) {
@@ -349,12 +351,20 @@
       erroreTappa(1, "Carica il PDF della tesi oppure scrivi quante facciate ha: serve per il prezzo.");
       return false;
     }
+    var max = dati ? dati.stampa[dati.stampa.length - 1].a : Infinity;
+    if (n === 1 && parseInt($("facciate").value, 10) > max) {
+      $("facciate").setAttribute("aria-invalid", "true");
+      erroreTappa(1, "Oltre " + max + " facciate facciamo un preventivo su misura: scrivici a info@rilegaretesi.it.");
+      return false;
+    }
     erroreTappa(n, "");
     $("facciate").removeAttribute("aria-invalid");
     return true;
   }
 
   function vai(n, senzaFocus) {
+    // Al riepilogo si arriva solo con un numero di facciate valido, anche saltando dai passi in alto.
+    if (n === tappe.length && !puoAndareOltre(1)) n = 1;
     tappa = n;
     tappe.forEach(function (t, i) { t.hidden = i !== n - 1; });
     form.querySelectorAll(".tappe button").forEach(function (b) {
