@@ -34,7 +34,7 @@ const foto = async (nome) => { if (schermate) writeFileSync(join(schermate, `web
 const via = () => s("GET", "/url");
 
 try {
-  for (let i = 0; i < 50; i++) { try { await comando("GET", "/status"); break; } catch { await aspetta(100); } }
+  for (let i = 0; i < 300; i++) { try { await comando("GET", "/status"); break; } catch { await aspetta(100); } }
   sessione = (await comando("POST", "/session", { capabilities: { alwaysMatch: { "webkitgtk:browserOptions": { args: ["--automation"] } } } })).sessionId;
   await s("POST", "/window/rect", { width: 390, height: 844 });
   const tesi = join(t, "tesi.pdf"), protetto = join(t, "protetto.pdf");

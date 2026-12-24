@@ -45,6 +45,10 @@ try {
       }, larghezza);
       if (await largo()) male(`${dove}: più larga dello schermo, ${await largo()}`);
       if ((await g.locator("h1:visible").count()) !== 1) male(`${dove}: serve un solo titolo principale`);
+      const righe = await g.evaluate(() => { const y = [...document.querySelector(".testata__in").children].filter((x) => x.offsetParent).map((x) => { const b = x.getBoundingClientRect(); return b.top + b.height / 2; }); return Math.max(...y) - Math.min(...y); });
+      if (righe > 12) male(`${dove}: la testata va a capo`);
+      const spezzate = await g.evaluate(() => [...document.querySelectorAll("thead th")].filter((x) => { const r = document.createRange(); const n = x.firstChild; return [...x.textContent.matchAll(/\S+/g)].some((m) => { if (n?.nodeType !== 3 || m.index + m[0].length > n.length) return false; r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); return r.getClientRects().length > 1; }); }).map((x) => x.textContent));
+      for (const x of spezzate) male(`${dove}: parola spezzata nella tabella, «${x}»`);
       const piccoli = await g.evaluate((tel) => !tel ? [] : [...document.querySelectorAll("button, .bottone, summary, input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]), select")].filter((x) => x.offsetParent && !x.closest("p, label")).filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.height < 24 || b.width < 24); }).map((x) => x.outerHTML.slice(0, 80)), larghezza < 500);
       for (const x of piccoli) male(`${dove}: pulsante troppo piccolo per un dito, ${x}`);
       if (axe) {
