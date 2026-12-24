@@ -15,7 +15,10 @@
       dati = d;
       d.copertine.forEach(function (c) { perCodice[c.codice] = c; });
       preseleziona();
+      ritrovaCampi();
       aggiorna();
+      ordiniAperti();
+      riprendi();
     })
     .catch(function () { erroreTappa(tappa, "Non riusciamo a caricare i prezzi. Controlla la connessione e ricarica la pagina, oppure chiamaci allo 0532 208932."); });
 
@@ -28,6 +31,39 @@
       var t = input.closest(".tessera");
       griglia.scrollTop = t.offsetTop - griglia.offsetTop - 8;
     }
+  }
+
+  // Ricaricando la pagina, o tornando indietro, il browser rimette i testi nei campi: l'anteprima e la fattura li seguono.
+  function ritrovaCampi() {
+    form.querySelectorAll("[data-anteprima]").forEach(function (i) { if (i.value) Libro.testo(libro, i.dataset.anteprima, i.value, i.placeholder); });
+    $("campi-fattura").hidden = !$("vuole-fattura").checked;
+  }
+
+  // Ordini sospesi o non ancora attivi: si dice in cima, prima di far scrivere tutto.
+  function ordiniAperti() {
+    if (!dati.ordini.api) return;
+    chiedi("GET", "/ordini").catch(function (e) {
+      if (e.stato !== 503) return;
+      $("chiusi").textContent = e.message;
+      $("chiusi").hidden = false;
+    });
+  }
+
+  // Chi torna dalla cassa senza pagare può trovare la pagina ricaricata, senza più il file: il codice dell'ordine
+  // resta in questa scheda del browser finché non la si chiude, e da lì si riprende.
+  var RICORDO = "rilegaretesi-ordine";
+  function ricorda(gettone) { try { if (gettone) sessionStorage.setItem(RICORDO, gettone); else sessionStorage.removeItem(RICORDO); } catch (e) { /* memoria del browser spenta: si fa senza */ } }
+  function riprendi() {
+    var gettone = null;
+    try { gettone = sessionStorage.getItem(RICORDO); } catch (e) { /* come sopra */ }
+    if (!gettone || !dati.ordini.api) return;
+    chiedi("GET", "/ordini/" + gettone).then(function (o) {
+      if (o.stato !== "da_pagare" || o.pagamento_fermo) { ricorda(null); return; }
+      $("riprendi-numero").textContent = o.numero;
+      $("riprendi-totale").textContent = Libro.euro(o.totale_centesimi / 100);
+      $("riprendi-link").href = "ordine#" + gettone;
+      $("riprendi").hidden = false;
+    }).catch(function (e) { if (e.stato === 404) ricorda(null); });
   }
 
   function scelto(nome) {
@@ -175,7 +211,7 @@
     var e = esitoPdf;
     var max = dati.stampa[dati.stampa.length - 1].a;
     if (e.facciate > max) riga(lista, e.facciate + " facciate: oltre " + max + " facciamo un preventivo su misura.", "attenzione");
-    else riga(lista, e.facciate + " facciate: le abbiamo inserite nel prezzo.", "ok");
+    else riga(lista, (e.facciate === 1 ? "Una facciata: l'abbiamo inserita nel prezzo." : e.facciate + " facciate: le abbiamo inserite nel prezzo."), "ok");
     if (e.nonA4.length) riga(lista, (e.nonA4.length === e.facciate ? "Le pagine non sono" : "Le pagine " + elencoPagine(e.nonA4) + " non sono") + " in formato A4: le stampiamo in A4, controlla che il risultato ti vada bene.", "attenzione");
     if (e.orizzontali.length) riga(lista, "Pagine orizzontali: " + elencoPagine(e.orizzontali) + ". Le stampiamo ruotate, come succede nei libri.", "info");
     if (!e.bianchiControllati) {
@@ -195,25 +231,44 @@
     }
   }
 
+  var ERRORI_PDF = {
+    "vuoto": "Questo file è vuoto. Se la tesi sta su un servizio online, scaricala prima sul dispositivo e scegli di nuovo il file.",
+    "non-pdf": "Questo file non è un PDF. Se hai la tesi in Word, salvala come PDF (File › Salva con nome › PDF) e caricala di nuovo.",
+    "protetto": "Questo PDF è protetto da password e non possiamo stamparlo. Esportalo di nuovo senza password, oppure scrivici.",
+    "danneggiato": "Questo PDF è danneggiato o incompleto. Prova a esportarlo di nuovo, oppure scrivici.",
+    "lettore": "Non riusciamo a caricare il programma che legge i PDF. Controlla la connessione, ricarica la pagina e scegli di nuovo il file.",
+    "illeggibile": "Non riusciamo a leggere questo PDF. Prova a esportarlo di nuovo, oppure scrivici."
+  };
+  function pdfNonBuono(file, errore) {
+    esitoPdf = { errore: errore };
+    $("esito-file").textContent = file.name;
+    $("frontespizio").hidden = true;
+    riga($("esito-controlli"), ERRORI_PDF[errore] || ERRORI_PDF.illeggibile, "errore");
+  }
+
   function scegliFile(file) {
     if (!file) return;
     var box = $("esito");
     box.hidden = false;
     $("esito-file").textContent = file.name + ": controllo in corso…";
     $("esito-controlli").textContent = "";
+    $("sfoglia-box").hidden = true;
+    $("frontespizio").hidden = false;
     esitoPdf = null;
     fileTesi = file;
+    var maxMB = dati && dati.ordini.peso_massimo_pdf_mb;
+    if (maxMB && file.size > maxMB * 1048576) { // meglio saperlo subito che dopo aver scritto tutto
+      ERRORI_PDF.pesante = "Il PDF pesa più di " + maxMB + " MB e dal sito non si può inviare. Prova a esportarlo con le immagini più leggere, oppure scrivici.";
+      pdfNonBuono(file, "pesante");
+      return;
+    }
     var avvia = function () {
       ControlloPDF.analizza(file, function (i, n) {
         $("esito-file").textContent = file.name + ": pagina " + i + " di " + n + "…";
       }).then(function (e) {
         if (file !== fileTesi) return; // nel frattempo ne è stato scelto un altro
         esitoPdf = e;
-        if (e.errore) {
-          $("esito-file").textContent = file.name;
-          riga($("esito-controlli"), "Questo file non è un PDF. Se hai la tesi in Word, salvala come PDF (File › Salva con nome › PDF) e caricala di nuovo.", "errore");
-          return;
-        }
+        if (e.errore) { pdfNonBuono(file, e.errore); return; }
         var peso = file.size >= 1048576 ? (file.size / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB";
         $("esito-file").textContent = file.name + ", " + peso;
         $("facciate").value = e.facciate;
@@ -225,9 +280,7 @@
         }
         aggiorna();
       }).catch(function () {
-        if (file !== fileTesi) return;
-        $("esito-file").textContent = file.name;
-        riga($("esito-controlli"), "Non riusciamo a leggere questo PDF: potrebbe essere protetto da password o danneggiato. Prova a esportarlo di nuovo, oppure scrivici.", "errore");
+        if (file === fileTesi) pdfNonBuono(file, "illeggibile");
       });
     };
     if (window.ControlloPDF) avvia();
@@ -461,6 +514,7 @@
       if (!inCorso.caricato) return inviaPdf(file);
     }).then(function () {
       avanzamento("Apriamo la pagina di pagamento…");
+      ricorda(inCorso.gettone);
       return chiedi("POST", "/ordini/" + inCorso.gettone + "/pagamento");
     }).then(function (r) { inviando = false; location.href = r.url; })
       .catch(function (e) {

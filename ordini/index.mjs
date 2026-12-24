@@ -1,6 +1,7 @@
 // Funzione degli ordini: riceve la configurazione, il PDF e la conferma di pagamento, e tiene gli stati.
 // Non è pubblicata da nessuna Action automatica. In locale gira con servizi finti: vedi docs/flusso-ordine.md.
 //
+//   GET  /api/ordini                          200 se si possono fare ordini, 503 se sono sospesi
 //   POST /api/ordini                          crea l'ordine e ricalcola il prezzo
 //   GET  /api/ordini/<gettone>                stato per il cliente, senza dati personali
 //   POST /api/ordini/<gettone>/pdf            comincia l'invio del PDF: { peso }
@@ -28,12 +29,11 @@ export const GIORNI_PDF = 30;
 export const ORIGINE = "rilegaretesi"; // segna i pagamenti di questo sito, se il conto Stripe ne serve altri
 const GIORNO = 86400000, MINUTO = 60000;
 const MAX_JSON = 20000, MAX_EVENTO = 1000000, MAX_INVII = 8;
-export const MAX_PDF = 200 * 1024 * 1024; // proposta: da confermare
 export const PEZZO = 8 * 1024 * 1024; // R2 vuole pezzi uguali e di almeno 5 MB, tranne l'ultimo
 
 const NIENTE_MEMORIA = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const json = (corpo, stato = 200) => new Response(JSON.stringify(corpo), { status: stato, headers: { "Content-Type": "application/json; charset=utf-8", ...NIENTE_MEMORIA } });
-const linkOrdine = (s, o) => `${s.sito}/ordine#${o.gettone}`;
+const linkOrdine = (s, o, segno = "") => `${s.sito}/ordine${segno}#${o.gettone}`;
 const casuale = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const fra = (s, millisecondi) => new Date(+s.adesso() + millisecondi).toISOString();
 const adesso = (s) => fra(s, 0);
@@ -98,7 +98,8 @@ async function cominciaPdf(r, s, o) {
   await frena(r, s);
   const { peso } = await leggiJson(r);
   if (!Number.isInteger(peso) || peso < 6) throw new Errore(415, "Questo file non è un PDF.", "pdf");
-  if (peso > MAX_PDF) throw new Errore(413, `Il PDF pesa più di ${MAX_PDF / 1048576} MB. Scrivici.`, "pdf");
+  const massimo = s.dati.ordini.peso_massimo_pdf_mb; // lo stesso che il configuratore dice alla scelta del file
+  if (peso > massimo * 1048576) throw new Errore(413, `Il PDF pesa più di ${massimo} MB. Scrivici.`, "pdf");
   if ((await s.archivio.quantiCaricamenti(o.numero)) >= MAX_INVII) throw new Errore(429, "Troppi invii per questo ordine. Chiamaci allo 0532 208932.");
   // Il nome lo sceglie il server: quello del cliente può contenere dati personali.
   const id = casuale(16), chiave = `tesi/${o.numero}-${id}.pdf`;
@@ -181,7 +182,7 @@ async function apriPagamento(r, s, o) {
   const link = linkOrdine(s, o);
   let sessione;
   try {
-    sessione = await s.pagamenti.crea({ numero: o.numero, totale_centesimi: o.totale_centesimi, email: o.cliente.email, successo: link, annulla: link, scade: fra(s, GIORNO - 5 * MINUTO) });
+    sessione = await s.pagamenti.crea({ numero: o.numero, totale_centesimi: o.totale_centesimi, email: o.cliente.email, successo: linkOrdine(s, o, "?pagato"), annulla: link, scade: fra(s, GIORNO - 5 * MINUTO) });
   } catch (e) {
     console.error("pagina di pagamento non aperta", o.numero, e?.message);
     throw new Errore(502, "La pagina di pagamento non risponde. Non hai pagato nulla: riprova tra poco.");
@@ -302,13 +303,16 @@ async function laboratorio(r, s, pezzi, q) {
   throw new Errore(404, "Indirizzo inesistente.");
 }
 
+const chiusi = () => json({ errore: "In questo momento non prendiamo ordini dal sito. Chiamaci allo 0532 208932." }, 503);
+
 export async function gestisci(r, s) {
   try {
     const url = new URL(r.url), pezzi = url.pathname.split("/").filter(Boolean).slice(1); // senza «api»
     const [cosa, gettone, parte, invio, n] = pezzi, quanti = pezzi.length;
     if (cosa === "salute" && quanti === 1) return json({ bene: await s.archivio.salute() });
     // Ordini sospesi: non se ne aprono e non se ne pagano di nuovi, ma conferme, stato, laboratorio e pulizia vanno avanti
-    if (s.chiuso && cosa === "ordini" && r.method !== "GET") throw new Errore(503, "In questo momento non prendiamo ordini dal sito. Chiamaci allo 0532 208932.");
+    if (s.chiuso && cosa === "ordini" && r.method !== "GET") return chiusi();
+    if (cosa === "ordini" && quanti === 1 && r.method === "GET") return s.chiuso ? chiusi() : json({ aperti: true }); // lo chiede il configuratore, per dirlo subito
     if (cosa === "ordini" && quanti === 1 && r.method === "POST") return await crea(r, s);
     if (cosa === "stripe-hook" && quanti === 1 && r.method === "POST") return await confermaPagamento(r, s);
     if (cosa === "laboratorio") return await laboratorio(r, s, pezzi.slice(1), url.searchParams);
@@ -377,7 +381,13 @@ export async function ogniOra(s) {
     pulizia: () => pulizia(s, 5),
     posta: async () => { for (const p of await s.archivio.postaDaInviare(fra(s, -10 * MINUTO), 4)) await spedisciPosta(s, p.numero, p.tipo); },
     // Se la conferma di Stripe si è persa, il pagamento si recupera da qui.
-    pagamenti: async () => { for (const p of await s.archivio.daRiconciliare(5)) await registraPagamento(s, await s.pagamenti.leggi(p.sessione_id)); },
+    pagamenti: async () => {
+      let male = null; // una pagina che Stripe non trova non deve fermare le altre
+      for (const p of await s.archivio.daRiconciliare(5)) {
+        try { await registraPagamento(s, await s.pagamenti.leggi(p.sessione_id)); } catch (e) { console.error("pagamento non controllato", p.numero, e?.message); male = e; }
+      }
+      if (male) throw male;
+    },
     giornata: async () => {
       const d = s.adesso();
       if (d.getUTCHours() < 3 || !(await s.archivio.primaVoltaOggi("giornata", d.toISOString().slice(0, 10)))) return;

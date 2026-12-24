@@ -4,7 +4,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var api = $("ordine").dataset.api;
   var gettone = location.hash.slice(1);
-  var tentativi = 0;
+  var tentativi = 0, errori = 0, mostrato = false;
+  var tornato = /[?&]pagato\b/.test(location.search); // si arriva così solo dalla cassa, a pagamento fatto
   var FRASI = {
     da_caricare: "Manca ancora il PDF: ricomincia dal configuratore.",
     da_pagare: "Il pagamento non risulta ancora. Se hai appena pagato, aspetta qualche secondo.",
@@ -28,11 +29,16 @@
   };
   function mostra(o) {
     var cancellato = o.pdf === "cancellato";
+    var aspetta = tornato && o.stato === "da_pagare" && !o.pagamento_fermo; // Stripe ha incassato, ma la conferma non è ancora arrivata
+    mostrato = true; errori = 0;
     $("ordine-titolo").textContent = "Ordine " + o.numero;
     $("ordine-stato").textContent = FERMO[o.pagamento_fermo] ||
-      (o.stato === "annullato" && cancellato ? "Questo ordine è chiuso e il PDF è stato cancellato. Per ordinare, ricomincia dal configuratore." : FRASI[o.stato]);
+      (o.stato === "annullato" && cancellato ? "Questo ordine è chiuso e il PDF è stato cancellato. Per ordinare, ricomincia dal configuratore."
+        : !aspetta ? FRASI[o.stato]
+        : tentativi < 12 ? "Aspettiamo la conferma del pagamento. Non pagare di nuovo: questa pagina si aggiorna da sola."
+        : "La conferma del pagamento tarda ad arrivare. Se hai pagato non devi fare altro: ti scriviamo appena arriva. Se invece non hai finito, puoi riprendere da qui.");
     $("ordine-dettagli").hidden = false;
-    $("ordine-paga").hidden = o.stato !== "da_pagare" || cancellato || !!o.pagamento_fermo;
+    $("ordine-paga").hidden = o.stato !== "da_pagare" || cancellato || !!o.pagamento_fermo || (aspetta && tentativi < 12);
     var ol = $("ordine-percorso");
     ol.textContent = "";
     ol.hidden = o.stato === "annullato";
@@ -54,8 +60,8 @@
     riga("Totale", (o.totale_centesimi / 100).toLocaleString("it-IT", { minimumFractionDigits: o.totale_centesimi % 100 ? 2 : 0 }) + " €");
     $("ordine-pdf").textContent = cancellato ? "Il tuo PDF è stato cancellato dai nostri archivi."
       : o.pdf_si_cancella ? "Il tuo PDF si cancella da solo il " + data(o.pdf_si_cancella) + "." : "";
-    // La conferma del pagamento può arrivare dopo il ritorno su questa pagina: si guarda per circa due minuti, sempre più di rado.
-    if (o.stato === "da_pagare" && !o.pagamento_fermo && tentativi++ < 12) setTimeout(leggi, 1500 + tentativi * 1000);
+    // La conferma del pagamento può arrivare dopo il ritorno su questa pagina: si guarda spesso per circa due minuti, poi ogni mezzo minuto.
+    if (o.stato === "da_pagare" && !o.pagamento_fermo && tentativi++ < 40) setTimeout(leggi, tentativi <= 12 ? 1500 + tentativi * 1000 : 30000);
   }
   function male(testo) { $("ordine-stato").textContent = testo; }
   function chiedi(metodo, via) {
@@ -63,7 +69,14 @@
       return r.json().catch(function () { return { errore: "Non riusciamo a leggere l'ordine. Riprova tra poco." }; }).then(function (d) { if (!r.ok) throw new Error(d.errore); return d; });
     });
   }
-  function leggi() { chiedi("GET", "").then(mostra).catch(function (e) { male(e.message === "Ordine inesistente." ? "Non troviamo questo ordine. Controlla di aver aperto il link completo." : "Non riusciamo a leggere l'ordine. Riprova tra poco."); }); }
+  function leggi() {
+    chiedi("GET", "").then(mostra).catch(function (e) {
+      if (e.message === "Ordine inesistente.") return male("Non troviamo questo ordine. Controlla di aver aperto il link completo.");
+      if (++errori > 8) return male("Non riusciamo a leggere l'ordine. Ricarica la pagina tra poco.");
+      if (!mostrato) male("Non riusciamo a leggere l'ordine. Riproviamo da soli tra poco.");
+      setTimeout(leggi, errori * 2000); // sul telefono la rete va e viene: quello che c'è già sullo schermo resta
+    });
+  }
 
   if (!api) return male("Gli ordini dal sito non sono ancora attivi.");
   if (!/^[0-9a-f]{48}$/.test(gettone)) return male("Per vedere un ordine apri il link che hai ricevuto per email.");
@@ -72,6 +85,8 @@
     b.disabled = true;
     chiedi("POST", "/pagamento").then(function (r) { location.href = r.url; }).catch(function (e) { b.disabled = false; male(e.message); });
   });
+  // Chi torna indietro dalla cassa può ritrovare la pagina com'era, con il pulsante spento: si riaccende e si rilegge l'ordine.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { $("ordine-paga").disabled = false; leggi(); } });
   window.addEventListener("hashchange", function () { location.reload(); });
   leggi();
 })();

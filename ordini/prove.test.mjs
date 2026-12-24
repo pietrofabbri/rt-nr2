@@ -7,7 +7,7 @@ import { cliente, configurazione, partitaIva, prezzo } from "./regole.mjs";
 import { STATI, percorso, prossimi } from "./stati.mjs";
 import { contaFacciate } from "./pdf.mjs";
 import { firma, firmaValida } from "./stripe-firma.mjs";
-import { COPIE, GIORNI_PDF, MAX_PDF, PEZZO, gestisci, inScadenza, ogniOra, pulizia } from "./index.mjs";
+import { COPIE, GIORNI_PDF, PEZZO, gestisci, inScadenza, ogniOra, pulizia } from "./index.mjs";
 import { FintoD1, serviziFinti } from "./locale/finti.mjs";
 import { Archivio } from "./archivio.mjs";
 import { archivioDaCopia } from "./ripristina.mjs";
@@ -145,7 +145,9 @@ test("copia notturna: se non riesce si riprova al giro dopo", async () => {
 
 test("ordini sospesi: niente ordini né pagamenti nuovi, il resto continua", async () => {
   const s = serviziFinti({ dati }), o = await finoAllaCassa(s), altro = (await crea(s)).dati;
+  assert.deepEqual((await chiama(s, "GET", "/api/ordini")).dati, { aperti: true });
   s.chiuso = true;
+  assert.equal((await chiama(s, "GET", "/api/ordini")).stato, 503);
   for (const r of [await crea(s), await comincia(s, altro, 100), await paga(s, o)]) { assert.equal(r.stato, 503); assert.match(r.dati.errore, /non prendiamo ordini/); }
   await gestisci(await s.pagamenti.evento(o.sessione), s); // chi era già alla cassa ha pagato
   assert.equal((await stato(s, o)).stato, "pagato");
@@ -203,7 +205,7 @@ test("PDF: tipo, peso e pezzi sbagliati", async () => {
   const s = serviziFinti({ dati });
   const { dati: o } = await crea(s);
   for (const peso of [undefined, "120", -1, 0, 1.5]) assert.equal((await comincia(s, o, peso)).stato, 415, String(peso));
-  assert.equal((await comincia(s, o, MAX_PDF + 1)).stato, 413);
+  assert.equal((await comincia(s, o, dati.ordini.peso_massimo_pdf_mb * 1048576 + 1)).stato, 413);
   assert.equal((await manda(s, o, Buffer.from("non sono un pdf"))).stato, 415);
   const { dati: c } = await comincia(s, o, PEZZO + 10);
   assert.equal(c.pezzi, 2);
@@ -423,6 +425,17 @@ test("conferma di Stripe persa: il giro di ogni ora recupera il pagamento", asyn
   assert.deepEqual(await ogniOra(s), []);
   assert.equal((await stato(s, o)).stato, "pagato");
   assert.equal(alCliente(s).length, 1);
+});
+
+test("conferme perse: una pagina che Stripe non trova non blocca le altre", async () => {
+  const s = serviziFinti({ dati }), rotto = await finoAllaCassa(s), buoni = [];
+  for (let i = 0; i < 7; i++) buoni.push(await finoAllaCassa(s)); // più di quanti se ne guardano in un giro
+  for (const o of buoni) s.pagamenti.paga(o.sessione);
+  s.pagamenti.sessioni.delete(rotto.sessione);
+  let giri = 0;
+  const mancano = async () => (await Promise.all(buoni.map((o) => stato(s, o)))).some((o) => o.stato !== "pagato");
+  while (await mancano()) { assert.ok(giri++ < 30, "il recupero si è fermato"); await ogniOra(s); }
+  assert.equal((await stato(s, rotto)).stato, "da_pagare");
 });
 
 test("posta ferma: l'ordine resta pagato, l'avviso resta scritto, e poi l'email parte una volta", async () => {

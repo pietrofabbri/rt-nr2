@@ -7,51 +7,16 @@
 // Non serve nessun account: nulla esce dal computer. Con WRANGLER=/percorso si sceglie il programma.
 
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
-import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { firma } from "../stripe-firma.mjs";
 import { PEZZO } from "../index.mjs";
+import { ambiente, motore, radice, wrangler } from "./motore.mjs";
 
-const radice = fileURLToPath(new URL("../../", import.meta.url));
-const wrangler = process.env.WRANGLER || join(radice, "node_modules/.bin/wrangler");
-const t = mkdtempSync(join(tmpdir(), "negozio-"));
-const PORTA = 8797, FINTI = 8798, sito = `http://localhost:${PORTA}`, SEGRETO = "whsec_prova";
-const ambiente = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1", NO_PROXY: "localhost,127.0.0.1" };
+const m = await motore(), { t, sito, stripe, config, chiama } = m, { sessioni } = stripe, { email } = m.posta;
+const conferma = async (id) => ({ stato: await stripe.conferma(id) });
 
-// Stripe e Resend finti: ricordano che cosa hanno ricevuto
-const sessioni = new Map(), email = [];
-const finti = createServer(async (req, res) => {
-  const pezzi = []; for await (const p of req) pezzi.push(p);
-  const corpo = Buffer.concat(pezzi).toString(), via = req.url;
-  const rispondi = (stato, d) => { res.writeHead(stato, { "Content-Type": "application/json" }); res.end(JSON.stringify(d)); };
-  if (via === "/emails") { email.push({ ...JSON.parse(corpo), chiave: req.headers["idempotency-key"], auth: req.headers.authorization }); return rispondi(200, { id: "x" }); }
-  if (via === "/v1/checkout/sessions") {
-    const c = Object.fromEntries(new URLSearchParams(corpo)), id = `cs_test_${sessioni.size + 1}`;
-    sessioni.set(id, { campi: c, auth: req.headers.authorization, id, status: "open", payment_status: "unpaid", url: `https://checkout.stripe.com/c/pay/${id}`, expires_at: Number(c.expires_at), client_reference_id: c.client_reference_id, amount_total: Number(c["line_items[0][price_data][unit_amount]"]), currency: "eur", metadata: { origine: c["metadata[origine]"] }, payment_intent: null });
-    return rispondi(200, sessioni.get(id));
-  }
-  const m = via.match(/^\/v1\/checkout\/sessions\/([^/]+)(\/expire)?$/), s = m && sessioni.get(m[1]);
-  if (!s) return rispondi(404, { error: { type: "invalid_request_error" } });
-  if (m[2]) { if (s.status !== "open") return rispondi(400, { error: { type: "invalid_request_error" } }); s.status = "expired"; }
-  rispondi(200, s);
-});
-await new Promise((ok) => finti.listen(FINTI, "127.0.0.1", ok));
-
-execFileSync("python3", [join(radice, "strumenti/build.py"), "--produzione", "--uscita", join(t, "dist"), "--api-ordini", "/api"]);
-mkdirSync(join(t, "ordini"));
-const config = join(t, "ordini/wrangler.toml");
-writeFileSync(config, readFileSync(join(radice, "ordini/wrangler.toml"), "utf8")
-  .replace('main = "worker.mjs"', `main = "${join(radice, "ordini/worker.mjs")}"`)
-  .replaceAll('migrations_dir = "migrazioni"', `migrations_dir = "${join(radice, "ordini/migrazioni")}"`)
-  .replaceAll("__D1_prova__", "00000000-0000-0000-0000-000000000001").replaceAll("__D1_produzione__", "00000000-0000-0000-0000-000000000002")
-  .replaceAll("https://rilegaretesi-prova.__SOTTODOMINIO__.workers.dev", sito).replaceAll("__SITO__", "https://rilegaretesi.it"));
-const comune = ["--config", config, "--env", "prova", "--persist-to", join(t, "stato")];
-execFileSync(wrangler, ["d1", "migrations", "apply", "rilegaretesi-prova", "--local", ...comune], { env: ambiente, stdio: "pipe" });
-
+try {
 // Quello che si pubblicherebbe, per i due ambienti: si costruisce, non contiene chiavi e il pannello sta in piedi da solo
 for (const a of ["prova", "produzione"]) {
   execFileSync(wrangler, ["deploy", "--dry-run", "--config", config, "--env", a, "--outdir", join(t, a)], { env: ambiente, stdio: "pipe" });
@@ -60,41 +25,12 @@ for (const a of ["prova", "produzione"]) {
   assert.ok(!/(sk|rk)_(live|test)_\w|whsec_\w|re_\w{8}/.test(programma), "chiave nel programma");
 }
 
-const segreti = (stripe) => writeFileSync(join(t, "segreti"), `STRIPE_SECRET_KEY=${stripe}\nSTRIPE_WEBHOOK_SECRET=${SEGRETO}\nRESEND_API_KEY=re_prova\nSTRIPE_INDIRIZZO=http://localhost:${FINTI}\nRESEND_INDIRIZZO=http://localhost:${FINTI}\n`);
-let registro = "", programma;
-async function accendi(stripe) {
-  segreti(stripe);
-  programma = spawn(wrangler, ["dev", ...comune, "--port", String(PORTA), "--test-scheduled", "--env-file", join(t, "segreti"), "--show-interactive-dev-session=false"], { env: ambiente, detached: true });
-  for (const f of [programma.stdout, programma.stderr]) f.on("data", (d) => { registro += d; });
-  for (let i = 0; i < 120; i++) {
-    try { await fetch(sito + "/robots.txt"); return; } catch { await new Promise((ok) => setTimeout(ok, 500)); }
-  }
-  throw new Error("il programma non parte");
-}
-async function spegni() {
-  if (!programma) return;
-  const finito = new Promise((ok) => programma.once("exit", ok));
-  try { process.kill(-programma.pid, "SIGTERM"); } catch { return; } // solo il gruppo avviato da qui
-  await finito;
-}
-const chiama = async (metodo, via, corpo, testa = {}) => {
-  const r = await fetch(sito + via, { method: metodo, redirect: "manual", headers: testa, body: corpo instanceof Uint8Array ? corpo : corpo && JSON.stringify(corpo) });
-  const testo = await r.text();
-  let dati = null; try { dati = JSON.parse(testo); } catch { /* non è JSON */ }
-  return { stato: r.status, dati, testo, testa: r.headers };
-};
-async function conferma(id, cambi = {}) {
-  const corpo = JSON.stringify({ type: "checkout.session.completed", data: { object: { ...sessioni.get(id), ...cambi } } });
-  return chiama("POST", "/api/stripe-hook", Buffer.from(corpo), { "Stripe-Signature": await firma(corpo, SEGRETO, Math.floor(Date.now() / 1000)) });
-}
-
-try {
   // Una chiave vera nell'ambiente di prova: gli ordini restano chiusi, il sito si vede
-  await accendi("sk_live_finta");
+  await m.accendi({ chiave: "sk_live_finta" });
   assert.equal((await chiama("GET", "/api/salute")).stato, 503);
   assert.equal((await chiama("GET", "/configura")).stato, 200);
-  await spegni();
-  await accendi("sk_test_finta");
+  await m.ferma();
+  await m.accendi();
 
   // Sito: indirizzi, reindirizzamenti, pagina di errore, intestazioni
   assert.deepEqual((await chiama("GET", "/api/salute")).dati, { bene: true });
@@ -134,7 +70,7 @@ try {
   }
   const o = await finoAllaCassa(), s = sessioni.get(o.sessione);
   assert.equal(s.auth, "Bearer sk_test_finta");
-  assert.deepEqual([s.amount_total, s.campi.mode, s.campi["adaptive_pricing[enabled]"], s.campi.success_url], [8200, "payment", "false", `${sito}/ordine#${o.gettone}`]);
+  assert.deepEqual([s.amount_total, s.campi.mode, s.campi["adaptive_pricing[enabled]"], s.campi.success_url], [8200, "payment", "false", `${sito}/ordine?pagato#${o.gettone}`]);
   const ore = (s.expires_at - Date.now() / 1000) / 3600;
   assert.ok(ore > 0.5 && ore < 24, "Stripe accetta scadenze tra 30 minuti e 24 ore");
   assert.equal((await chiama("POST", "/api/stripe-hook", { type: "x" }, { "Stripe-Signature": "t=1,v1=0" })).stato, 400);
@@ -153,7 +89,7 @@ try {
 
   // Se si perde l'archivio: la copia dell'ultima notte si rimette in uno nuovo, con i comandi della guida
   if (new Date().getUTCHours() >= 3) { // prima delle 3, ora universale, la copia non è ancora stata fatta
-    await spegni();
+    await m.ferma();
     const giorno = new Date().toISOString().slice(0, 10), copia = join(t, "copia.json");
     execFileSync(wrangler, ["r2", "object", "get", `rilegaretesi-prova/copie/${giorno}.json`, "--local", "--persist-to", join(t, "stato"), "--jurisdiction", "eu", "--file", copia], { env: ambiente, stdio: "pipe" });
     writeFileSync(join(t, "ripristino.sql"), execFileSync(process.execPath, [join(radice, "ordini/ripristina.mjs"), copia]));
@@ -162,7 +98,7 @@ try {
     execFileSync(wrangler, ["d1", "execute", "rilegaretesi-prova", ...nuovo, "--file", join(t, "ripristino.sql")], { env: ambiente, stdio: "pipe" });
     const righe = execFileSync(wrangler, ["d1", "execute", "rilegaretesi-prova", ...nuovo, "--json", "--command", "SELECT numero, stato, json_extract(cliente, '$.email') AS email FROM ordini ORDER BY numero"], { env: ambiente }).toString();
     assert.deepEqual(JSON.parse(righe.slice(righe.indexOf("[")))[0].results, [o, p].map((x) => ({ numero: x.numero, stato: "pagato", email: "cliente@example.com" })));
-    await accendi("sk_test_finta");
+    await m.accendi();
   }
 
   // Troppi ordini di fila: il freno di Cloudflare
@@ -171,10 +107,8 @@ try {
   assert.ok(fermato, "il freno non scatta");
   console.log("Programma vero, in locale: tutto bene.");
 } catch (e) {
-  console.error(registro.slice(-3000));
+  console.error(m.registro.slice(-3000));
   throw e;
 } finally {
-  await spegni();
-  finti.close();
-  rmSync(t, { recursive: true, force: true });
+  await m.chiudi();
 }

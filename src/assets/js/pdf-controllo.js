@@ -62,9 +62,16 @@ async function titoloProbabile(pagina) {
 }
 
 async function analizza(file, avanzamento) {
+  turno++; // le miniature del file di prima si fermano
+  if (!file.size) return { errore: "vuoto" };
   if (!(await eUnPdf(file))) return { errore: "non-pdf" };
-  const pdfjs = await caricaPdfjs();
-  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  let pdfjs, doc;
+  try { pdfjs = await caricaPdfjs(); } catch { return { errore: "lettore" }; }
+  try {
+    doc = await pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+  } catch (e) {
+    return { errore: { PasswordException: "protetto", InvalidPDFException: "danneggiato" }[e && e.name] || "illeggibile" };
+  }
   const n = doc.numPages;
   const esito = { facciate: n, nonA4: [], orizzontali: [], bianche: [], bianchiControllati: n <= MAX_CONTROLLO_BIANCHE, titolo: "" };
 

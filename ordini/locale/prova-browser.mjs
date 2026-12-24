@@ -117,7 +117,7 @@ async function percorso(nome, opzioni, corriere) {
   await g.click("#ordine-paga");
   await g.waitForURL("**/finta/cassa/**");
   await g.click("text=Paga per finta");
-  await g.waitForURL("**/ordine#*");
+  await g.waitForURL(/\/ordine\?pagato#/);
   await g.waitForFunction(() => document.getElementById("ordine-stato").textContent.startsWith("Pagamento ricevuto"));
   await largo("ordine"); await foto("8-pagato");
   const link = g.url();

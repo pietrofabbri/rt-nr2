@@ -48,9 +48,10 @@ export class Archivio {
   async fermaPagamento(numero, motivo) {
     await this.q("UPDATE ordini SET pagamento_fermo = ? WHERE numero = ? AND stato = 'da_pagare'", motivo, numero).run();
   }
-  // Ordini con una pagina di pagamento aperta da almeno un po': si chiede a Stripe com'è andata.
+  // Ordini con una pagina di pagamento aperta: si chiede a Stripe com'è andata. A caso, perché con pochi posti
+  // per giro quelli fermi da giorni (un bonifico, una pagina sparita) non tengano sempre fuori gli altri.
   async daRiconciliare(limite) {
-    return this.righe("SELECT numero, sessione_id FROM ordini WHERE stato = 'da_pagare' AND sessione_id IS NOT NULL AND pagamento_fermo IS NOT 'controllo' ORDER BY sessione_scade LIMIT ?", limite);
+    return this.righe("SELECT numero, sessione_id FROM ordini WHERE stato = 'da_pagare' AND sessione_id IS NOT NULL AND pagamento_fermo IS NOT 'controllo' ORDER BY RANDOM() LIMIT ?", limite);
   }
 
   // ---- Note ----

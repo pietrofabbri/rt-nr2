@@ -29,6 +29,8 @@
 
   <form class="configura__passi" id="configuratore" novalidate>
     <h1>Configura la tua tesi</h1>
+    <p class="avviso" id="chiusi" role="status" hidden></p>
+    <p class="avviso" id="riprendi" role="status" hidden>Il tuo ordine <span id="riprendi-numero"></span> è pronto e il PDF è già arrivato: manca solo il pagamento di <span id="riprendi-totale"></span>. <a id="riprendi-link" href="ordine.html">Riprendi l'ordine</a></p>
     <nav class="tappe" aria-label="Passi dell'ordine"><ol>
       <li><button type="button" data-vai="1" aria-current="step"><span>1</span> La tesi</button></li>
       <li><button type="button" data-vai="2"><span>2</span> Copertina</button></li>
