@@ -5,6 +5,7 @@
 {% block titolo %}Configura la tua tesi: copertina, stampa e consegna | rilegaretesi{% endblock %}
 {% block descrizione %}Carica il PDF: contiamo le facciate e controlliamo il file. Scegli la copertina tra {{ dati.copertine|length }} colori e vedi subito prezzo e data di spedizione.{% endblock %}
 
+{% block head %}<script type="application/ld+json">{{ prodotto("Tesi di laurea stampata e rilegata a mano", "Stampa e rilegatura a mano della tesi di laurea con copertina rigida. Prezzo di una copia, copertina e stampa, da " ~ (dati.stampa|first).da ~ " a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", "/configura", dati.finiture|map(attribute="prezzo")|list)|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <div class="configura">
   <aside class="configura__anteprima">

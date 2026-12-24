@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% set max = (dati.stampa|last).a %}
+{% set fasce = dati.finiture | groupby("prezzo") %}
+{% macro stampa_per(n) %}{{ (dati.stampa | selectattr("da", "le", n) | selectattr("a", "ge", n) | first).prezzo }}{% endmacro %}
+{% block titolo %}Prezzi: quanto costa stampare e rilegare la tesi | rilegaretesi{% endblock %}
+{% block descrizione %}Listino completo: copertina rigida da {{ dati.prezzo_min|euro }}, stampa da {{ (dati.stampa|first).prezzo|euro }} a copia, colore senza sovrapprezzo. Spedizione {{ dati.spedizione.prezzo|euro }}, ritiro gratis a Ferrara.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Prezzi", "/prezzi")])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  <h1>Prezzi</h1>
+  <p class="apertura__sotto">Una copia costa copertina più stampa. A colori o in bianco e nero è lo stesso prezzo.</p>
+  {% if staging %}<p class="avviso"><strong>Da confermare prima del lancio:</strong> il listino è la copia del Registro VLC del 24/10/2026, e va scritto se i prezzi comprendono l'IVA. Questa nota si vede solo nella versione di prova.</p>{% endif %}
+
+  <h2>Quanto costa una copia</h2>
+  <div class="tabella-larga" tabindex="0" role="region" aria-label="Prezzo di una copia per numero di facciate e finitura">
+  <table class="tabella tabella--listino">
+    <thead><tr><th scope="col">Facciate del PDF</th><th scope="col">Stampa</th>{% for prezzo, gruppo in fasce %}<th scope="col">Con copertina da {{ prezzo|euro }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for s in dati.stampa %}
+      <tr><th scope="row">{{ s.da }}-{{ s.a }}</th><td>{{ s.prezzo|euro }}</td>{% for prezzo, gruppo in fasce %}<td><strong>{{ (prezzo + s.prezzo)|euro }}</strong></td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p>Oltre {{ max }} facciate facciamo un preventivo: scrivici a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a>.</p>
+  <p>Le facciate sono le pagine del PDF, frontespizio e pagine bianche comprese. Solo fronte o fronte e retro, il prezzo non cambia.</p>
+
+  <h2>Le copertine, per prezzo</h2>
+  <ul>
+  {% for prezzo, gruppo in fasce %}
+    <li><strong>{{ prezzo|euro }}</strong>: {% for f in gruppo %}<a href="copertine/{{ f.slug }}.html">{{ f.nome }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</li>
+  {% endfor %}
+  </ul>
+
+  <h2>Che cosa si può aggiungere</h2>
+  <table class="tabella">
+    <tbody>
+      <tr><th scope="row">Cornice decorativa in copertina</th><td>+ {{ dati.decoro.prezzo|euro }} a copia</td></tr>
+      <tr><th scope="row"><a href="configura.html#abbina">Copertina o scritta nel colore esatto del vestito</a></th><td>+ {{ dati.abbinamento.prezzo_hex|euro }} a copia</td></tr>
+      <tr><th scope="row">Pagine a colori</th><td>{{ 0|euro }}</td></tr>
+      <tr><th scope="row">Spedizione con {{ dati.ordini.corriere }}, per ordine</th><td>{{ dati.spedizione.prezzo|euro }}</td></tr>
+      <tr><th scope="row">Ritiro in bottega a Ferrara</th><td>gratis</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Tre esempi</h2>
+  <div class="prezzi-esempi">
+    {% set p1, p2 = fasce[0][0], fasce[-1][0] %}
+    {% set s60, s120, s180 = stampa_per(60)|int, stampa_per(120)|int, stampa_per(180)|int %}
+    <section class="prezzi__blocco">
+      <h3>Una copia, ritiro in bottega</h3>
+      <p>60 facciate, copertina da {{ p1|euro }}.</p>
+      <p class="prezzi-esempi__conto">{{ p1 }} + {{ s60 }} = <strong>{{ (p1 + s60)|euro }}</strong></p>
+    </section>
+    <section class="prezzi__blocco">
+      <h3>Due copie, spedite</h3>
+      <p>120 facciate, copertina da {{ p1|euro }}, spedizione.</p>
+      <p class="prezzi-esempi__conto">2 × ({{ p1 }} + {{ s120 }}) + {{ dati.spedizione.prezzo }} = <strong>{{ (2 * (p1 + s120) + dati.spedizione.prezzo)|euro }}</strong></p>
+    </section>
+    <section class="prezzi__blocco">
+      <h3>Tre copie con cornice, spedite</h3>
+      <p>180 facciate, copertina da {{ p2|euro }}, cornice, spedizione.</p>
+      <p class="prezzi-esempi__conto">3 × ({{ p2 }} + {{ s180 }} + {{ dati.decoro.prezzo }}) + {{ dati.spedizione.prezzo }} = <strong>{{ (3 * (p2 + s180 + dati.decoro.prezzo) + dati.spedizione.prezzo)|euro }}</strong></p>
+    </section>
+  </div>
+  <p>Il configuratore conta le facciate dal tuo PDF e ti mostra il totale prima di pagare.</p>
+  <p><a class="bottone" href="configura.html">Calcola il tuo prezzo</a></p>
+</article>
+{% endblock %}

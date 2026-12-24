@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titolo %}Tesi in LaTeX: A4, fronte e retro, PDF per la stampa | rilegaretesi{% endblock %}
+{% block descrizione %}Le impostazioni LaTeX per stampare e rilegare la tesi: carta A4, twoside, spazio per la rilegatura, capitoli a destra, PDF da Overleaf.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Guide", "/guide/"), ("PDF da LaTeX", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da LaTeX</span></nav>
+  <h1>Il PDF da LaTeX</h1>
+  <p class="apertura__sotto">LaTeX produce già un PDF. Vanno solo controllati carta, margini e pagina d'inizio dei capitoli.</p>
+
+  <h2>Fronte e retro</h2>
+  <pre><code>\documentclass[12pt,twoside,openright]{report}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,
+  top=2.5cm,bottom=2.5cm,bindingoffset=0.5cm]{geometry}</code></pre>
+  <ul>
+    <li><code>twoside</code> distingue le pagine pari dalle dispari. Nella classe <code>book</code> è già attivo.</li>
+    <li><code>openright</code> fa cominciare i capitoli a destra. In <code>book</code> è già così, in <code>report</code> va scritto.</li>
+    <li><code>a4paper</code> imposta il formato della carta.</li>
+    <li><code>bindingoffset</code> lascia spazio in più dal lato della rilegatura. Mezzo centimetro è il nostro consiglio.</li>
+    <li>Con <code>twoside</code>, <code>left</code> è il margine interno e <code>right</code> quello esterno.</li>
+  </ul>
+
+  <h2>Solo fronte</h2>
+  <pre><code>\documentclass[12pt,oneside,openany]{report}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,
+  top=2.5cm,bottom=2.5cm,bindingoffset=0.5cm]{geometry}</code></pre>
+  <p>Con <code>oneside</code> lo spazio per la rilegatura resta sempre a sinistra, e <code>openany</code> evita le pagine bianche tra i capitoli.</p>
+
+  <p>I 2,5 cm sono un esempio. Se il tuo ateneo dà un modello LaTeX, usa quello e controlla solo queste voci.</p>
+
+  <h2>Scaricare il PDF da Overleaf</h2>
+  <p>Premi Recompile, poi l'icona Download PDF lì accanto. In alternativa: File › Download › Download as PDF. Il file .zip del progetto non serve: contiene i sorgenti, non il PDF.</p>
+
+  <h2>Controlla il PDF prima di inviarlo</h2>
+  <ol class="guida__passi">
+    <li>Riaprilo e scorrilo tutto: frontespizio, indice, immagini, ultime pagine.</li>
+    <li>Guarda se le pagine bianche che volevi ci sono, e se ne è comparsa qualcuna in più.</li>
+    <li>Caricalo nel configuratore: conta le facciate e segnala pagine bianche, orizzontali o non in A4. Il controllo si fa nel tuo browser, senza inviare il file.</li>
+  </ol>
+
+  <p><a class="bottone" href="../configura.html">Controlla il tuo PDF nel configuratore</a></p>
+  <section class="guida__fonti">
+    <h2>Da dove vengono queste istruzioni</h2>
+    <ul>
+    <li><a href="https://ctan.math.washington.edu/tex-archive/macros/latex/contrib/geometry/geometry.pdf" rel="noopener">CTAN: manuale del pacchetto geometry (in inglese)</a></li>
+    <li><a href="https://docs.w3cub.com/latex/document-class-options" rel="noopener">Manuale di riferimento LaTeX: opzioni delle classi, copia su DocsHub (in inglese)</a></li>
+    <li><a href="https://www.overleaf.com/learn/latex/How_to_Write_a_Thesis_in_LaTeX_(Part_2)%3A_Page_Layout" rel="noopener">Overleaf: impaginazione di una tesi (in inglese)</a></li>
+    <li><a href="https://docs.overleaf.com/managing-projects-and-files/downloading-a-project" rel="noopener">Overleaf: scaricare un progetto (in inglese)</a></li>
+    </ul>
+    <p>Aperte il 24 dicembre 2026. I consigli su margini e impaginazione sono quelli della nostra bottega. Se il tuo ateneo ha regole proprie, valgono quelle.</p>
+  </section>
+</article>
+{% endblock %}

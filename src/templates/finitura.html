@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "copertina.html" import copertina %}
+{% set colori = dati.copertine | selectattr("finitura", "equalto", finitura.nome) | selectattr("disponibile") | list %}
+{% set prima = (colori | selectattr("piu_scelto") | list + colori) | first %}
+{% set famiglie = [] %}
+{% for fam in dati.famiglie if colori | selectattr("famiglia", "equalto", fam) | list %}{% set _ = famiglie.append(fam) %}{% endfor %}
+{% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
+{% block titolo %}Tesi con copertina {{ finitura.nome|lower }}: {{ colori|length }} colori | rilegaretesi{% endblock %}
+{% block descrizione %}Copertina rigida per la tesi, finitura {{ finitura.nome|lower }}, in {{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia più la stampa: con 120 facciate {{ (finitura.prezzo + es120.prezzo)|euro }}.{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Copertine", "/copertine/"), (finitura.nome, percorso)])|tojson }}</script>
+<script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina rigida " ~ finitura.nome|lower, "Tesi di laurea stampata e rilegata a mano con copertina rigida, finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length ~ " colori. Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
+{% endblock %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  <nav class="briciole" aria-label="Percorso"><a href="{{ su }}copertine/index.html">Copertine</a> <span aria-hidden="true">›</span> <span aria-current="page">{{ finitura.nome }}</span></nav>
+  <div class="finitura">
+    <div>
+      <h1>Copertina {{ finitura.nome|lower }}</h1>
+      <p class="apertura__sotto">{{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia, più la stampa.</p>
+      <ul>
+        <li>120 facciate, anche a colori: <strong>{{ (finitura.prezzo + es120.prezzo)|euro }}</strong>. <a href="{{ su }}prezzi.html">Tutti i prezzi</a></li>
+        <li>Scritta a caldo in {{ dati.colori_testo|map(attribute="nome")|map("lower")|join(", ") }}.</li>
+        <li>Toni: {{ famiglie|map("lower")|join("; ") }}.</li>
+      </ul>
+      <p><a class="bottone" href="{{ su }}configura.html?copertina={{ prima.codice }}">Configura con {{ prima.nome }}</a></p>
+    </div>
+    <div>
+      {{ copertina(prima, id="libro-finitura") }}
+      <p class="finitura__nota">Disegno indicativo. I colori sullo schermo dipendono dal monitor.</p>
+    </div>
+  </div>
+
+  <h2>I colori</h2>
+  <p>Tocca un colore per aprirlo nel configuratore.</p>
+  {% if staging %}<p class="avviso"><strong>Foto provvisorie:</strong> arrivano dal sito attuale e sono piccole. Servono gli originali. Dove la foto manca resta il colore del catalogo. Questa nota si vede solo nella versione di prova.</p>{% endif %}
+  <ul class="galleria">
+  {% for c in colori %}
+    <li><a href="{{ su }}configura.html?copertina={{ c.codice }}">
+      <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ c.foto }}" alt="Tesi con copertina {{ c.nome|lower }}" loading="lazy" width="150" height="150" onerror="this.remove()"></span>
+      <span class="galleria__nome">{{ c.nome }}</span>
+      {% if c.piu_scelto %}<span class="galleria__scelto">tra i più scelti</span>{% endif %}
+    </a></li>
+  {% endfor %}
+  </ul>
+
+  <h2>Le altre finiture</h2>
+  <p>{% for f in dati.finiture if f.copertine and f.nome != finitura.nome %}<a href="{{ f.slug }}.html">{{ f.nome }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+</article>
+{% endblock %}

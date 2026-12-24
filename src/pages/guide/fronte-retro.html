@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titolo %}Tesi fronte e retro: margini, pagine bianche, capitoli | rilegaretesi{% endblock %}
+{% block descrizione %}Come impaginare la tesi per la stampa fronte e retro: margini uguali o simmetrici, spazio per la rilegatura, capitoli sulla pagina dispari.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Guide", "/guide/"), ("Fronte e retro", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Fronte e retro</span></nav>
+  <h1>Impaginare la tesi fronte e retro</h1>
+  <p class="apertura__sotto">Due regole bastano quasi sempre: margini laterali uguali, e ogni parte che comincia su una facciata dispari.</p>
+
+  <h2>I margini</h2>
+  <p>Nel fronte e retro il lato della rilegatura cambia a ogni pagina: è a sinistra sulle dispari e a destra sulle pari. Hai due strade.</p>
+  <ul>
+    <li><strong>La più semplice:</strong> margine destro e sinistro identici, tra 2 e 3 cm.</li>
+    <li><strong>La più precisa:</strong> pagine simmetriche, con 0,5 cm in più per la rilegatura.</li>
+  </ul>
+  <p>In Word le pagine simmetriche si impostano da Layout › Margini › Margini personalizzati: alla voce Più pagine scegli Margini simmetrici, poi scrivi 0,5 cm nella casella Rilegatura. Il lato lo decide Word da solo.</p>
+
+  <h2>Le parti cominciano a destra</h2>
+  <p>Aprendo il libro, le facciate dispari sono quelle di destra. Lì devono cominciare frontespizio, dedica, indice, introduzione, capitoli, conclusioni, bibliografia e ringraziamenti. Se una parte finisce su una dispari, dopo ci vuole una facciata bianca.</p>
+  <p>In Word non serve aggiungerla a mano. Metti il cursore all'inizio del capitolo e scegli Layout › Interruzioni › Pagina dispari: il capitolo resta sulla dispari anche se il testo prima si allunga.</p>
+
+  <h2>Le pagine bianche si contano</h2>
+  <p>Una facciata bianca voluta è una pagina del PDF, quindi entra nel conto delle facciate. Se alcune sono vicine a un cambio di fascia, guarda la pagina <a href="../prezzi.html">Prezzi</a>.</p>
+
+  <h2>Se stampi solo fronte</h2>
+  <p>Le pagine vanno di seguito, senza pagine bianche in mezzo: diventerebbero fogli vuoti nella tesi. I margini simmetrici non servono.</p>
+
+  <h2>Controlla il PDF prima di inviarlo</h2>
+  <ol class="guida__passi">
+    <li>Riaprilo e scorrilo tutto: frontespizio, indice, immagini, ultime pagine.</li>
+    <li>Guarda se le pagine bianche che volevi ci sono, e se ne è comparsa qualcuna in più.</li>
+    <li>Caricalo nel configuratore: conta le facciate e segnala pagine bianche, orizzontali o non in A4. Il controllo si fa nel tuo browser, senza inviare il file.</li>
+  </ol>
+  <p>Il tuo programma: <a href="pdf-da-word.html">Word</a>, <a href="pdf-da-google-documenti.html">Google Documenti</a>, <a href="pdf-da-latex.html">LaTeX</a>.</p>
+
+  <p><a class="bottone" href="../configura.html">Controlla il tuo PDF nel configuratore</a></p>
+  <section class="guida__fonti">
+    <h2>Da dove vengono queste istruzioni</h2>
+    <ul>
+    <li><a href="https://support.microsoft.com/it-it/office/impostare-margini-simmetrici-per-pagine-affiancate-460c38d0-fc9e-4a11-9f2f-7b48f61aa9c0" rel="noopener">Microsoft: margini simmetrici per pagine affiancate</a></li>
+    <li><a href="https://support.microsoft.com/it-it/office/impostare-i-margini-di-rilegatura-3f70f182-7420-4936-9efc-72dc5efd0b78" rel="noopener">Microsoft: impostare i margini di rilegatura</a></li>
+    <li><a href="https://support.microsoft.com/it-it/office/inserimento-di-un-interruzione-di-sezione-eef20fd8-e38c-4ba6-a027-e503bdf8375c" rel="noopener">Microsoft: inserire un'interruzione di sezione</a></li>
+    </ul>
+    <p>Aperte il 24 dicembre 2026. I consigli su margini e impaginazione sono quelli della nostra bottega. Se il tuo ateneo ha regole proprie, valgono quelle.</p>
+  </section>
+</article>
+{% endblock %}

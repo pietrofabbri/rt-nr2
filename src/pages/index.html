@@ -3,7 +3,7 @@
 {% set cop = dati.copertine | selectattr("codice", "equalto", "CP-030") | first %}
 {% set scelte = ["CP-030", "CP-073", "CP-072", "CP-056", "CP-010", "CP-084", "CP-034", "CP-017"] %}
 {% block titolo %}Tesi di laurea rilegate a mano, spedite in tutta Italia | rilegaretesi{% endblock %}
-{% block descrizione %}Stampa e rilegatura artigianale della tesi di laurea a Ferrara. Carica il PDF, scegli tra {{ dati.copertine|length }} copertine: gli ordini entro le 12 spesso partono in giornata, oppure ritiri gratis in bottega.{% endblock %}
+{% block descrizione %}Stampa e rilegatura a mano della tesi a Ferrara. Carica il PDF, scegli tra {{ dati.copertine|length }} copertine, ricevila a casa o ritirala gratis in bottega.{% endblock %}
 
 {% block contenuto %}
 <section class="apertura">
@@ -62,7 +62,7 @@
   <h2>Come funziona</h2>
   <ol class="passi">
     <li><h3>Carica il PDF</h3><p>Contiamo le pagine e controlliamo il file.</p></li>
-    <li><h3>Scegli la copertina</h3><p>{{ dati.copertine|length }} colori, scritta in oro o argento.</p></li>
+    <li><h3>Scegli la copertina</h3><p>{{ dati.copertine|length }} colori, scritta in {{ dati.colori_testo|map(attribute="nome")|map("lower")|join(", ") }}.</p></li>
     <li><h3>La rileghiamo</h3><p>A mano, in via Voltapaletto.</p></li>
     <li><h3>Ritiri o ricevi</h3><p>Gratis in bottega o con GLS in tutta Italia.</p></li>
   </ol>
@@ -122,6 +122,7 @@
   </div>
   {% set es_stampa = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
   <p class="esempio"><strong>120 pagine in {{ cop.nome }}: {{ (cop.prezzo + es_stampa.prezzo)|euro }}.</strong> Ritiro gratis, spedizione {{ dati.spedizione.prezzo|euro }}.</p>
+  <p><a class="collegamento" href="prezzi.html">Il listino completo, con gli esempi</a></p>
 </section>
 
 <section class="sezione">

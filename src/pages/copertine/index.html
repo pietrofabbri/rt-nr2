@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titolo %}Copertine per la tesi: {{ dati.finiture|length }} finiture, {{ dati.copertine|length }} colori | rilegaretesi{% endblock %}
+{% block descrizione %}Tutte le copertine rigide per la tesi, divise per finitura: opaco, lucido, effetto pelle, telato, metallizzato e altre. Da {{ dati.prezzo_min|euro }} a copia più la stampa.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Copertine", "/copertine/")])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  <h1>Le copertine</h1>
+  <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length }} finiture. Per vederli e toccarli dal vivo, il campionario è in bottega a Ferrara.</p>
+  <ul class="finiture">
+  {% for f in dati.finiture if f.copertine %}
+    <li>
+      <a href="{{ f.slug }}.html">
+        <span class="finiture__campioni" aria-hidden="true">{% for c in dati.copertine if c.finitura == f.nome and c.disponibile %}{% if loop.index <= 12 %}<span style="--cop: {{ c.colore }}"></span>{% endif %}{% endfor %}</span>
+        <strong>{{ f.nome }}</strong>
+        <span class="finiture__nota">{{ f.copertine|length }} colori, {{ f.prezzo|euro }} più la stampa</span>
+      </a>
+    </li>
+  {% endfor %}
+  </ul>
+  <p>Indeciso? <a href="../configura.html#abbina">Trova i colori del tuo vestito</a>: è gratis. I costi della stampa sono nella pagina <a href="../prezzi.html">Prezzi</a>.</p>
+</article>
+{% endblock %}
