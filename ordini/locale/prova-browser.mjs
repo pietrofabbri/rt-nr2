@@ -6,11 +6,12 @@
 
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { avvia } from "./server.mjs";
 import { contaFacciate } from "../pdf.mjs";
+import { PEZZO } from "../index.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const schermate = process.argv[2];
@@ -36,6 +37,7 @@ async function percorso(nome, opzioni, corriere) {
   const g = await contesto.newPage();
   const errori = [];
   g.on("pageerror", (e) => errori.push(e.message));
+  g.on("console", (m) => { if (/Content Security Policy/.test(m.text())) errori.push(m.text()); });
   const foto = (passo) => schermate && g.screenshot({ path: join(schermate, `${nome}-${passo}.png`), fullPage: true });
   const largo = async (dove) => assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome}: ${dove} più larga dello schermo`);
   const avanti = () => g.locator(".tappa:not([hidden]) [data-avanti]").click();
@@ -58,7 +60,7 @@ async function percorso(nome, opzioni, corriere) {
   if (corriere) {
     await avanti();
     assert.match(await g.locator('[data-tappa="5"] .tappa__errore').innerText(), /via e numero/);
-    await g.fill("#c-via", "Via di Prova 1"); await g.fill("#c-cap", "44121"); await g.fill("#c-citta", "Ferrara"); await g.fill("#c-provincia", "fe");
+    await g.fill("#c-via", "Via di Prova 1"); await g.fill("#c-cap", "44121"); await g.fill("#c-citta", "Ferrara"); await g.selectOption("#c-provincia", "FE");
   }
   assert.equal(await g.locator('[data-tappa="5"] [aria-invalid="true"]').count(), 0, "il campo corretto non resta rosso");
   await largo("consegna"); await foto("5-consegna");
@@ -82,11 +84,20 @@ async function percorso(nome, opzioni, corriere) {
   await g.uncheck("#vuole-fattura");
   const atteso = (await g.locator("#conto-totale").textContent()).replace("\u00a0", " ");
   assert.equal(atteso, corriere ? "81 €" : "72 €"); // 2 × (29 + 7), più 9 di corriere
-  // La connessione cade mentre si invia il file: si riprova senza un secondo ordine
-  await g.route("**/api/ordini/*/pdf", (r) => r.abort(), { times: 1 });
+  // Il server non risponde per un po' mentre si invia il file: tre tentativi, poi un messaggio. Riprovando non nasce un secondo ordine
+  let tentativi = 0, spento = true;
+  await g.route("**/api/ordini/*/pdf/*/1", (r) => { tentativi++; return spento ? r.abort() : r.continue(); });
   await g.click("#ordina");
   await g.locator("#invio-errore:not([hidden])").waitFor();
+  assert.equal(tentativi, 3);
   assert.match(await g.locator("#invio-errore").innerText(), /connessione/);
+  assert.equal(await g.evaluate(() => document.activeElement.id), "invio-errore");
+  await largo("errore di invio"); await foto("6-errore-invio");
+  spento = false;
+  // La risposta finale si perde: il file è arrivato, si va avanti lo stesso
+  await g.route("**/api/ordini/*/pdf/*/fine", async (r) => { await r.fetch(); await r.abort(); }, { times: 1 });
+  await g.click("#ordina");
+  await g.locator("#invio-errore:not([hidden])").waitFor();
   await g.click("#ordina");
   await g.waitForURL("**/finta/cassa/**");
   assert.match(await g.locator("article").innerText(), new RegExp(atteso.replace(" €", ",00 €")));
@@ -111,28 +122,56 @@ try {
   const computer = { viewport: { width: 1366, height: 768 } };
   const link = await percorso("telefono", telefono, true);
   await percorso("computer", computer, false);
-  const ordini = await p.servizi.archivio.elenco();
+  const ordini = [...(await p.servizi.archivio.inCorso()), ...(await p.servizi.archivio.altri())];
   assert.equal(ordini.length, 2, "un ordine per percorso, anche dopo l'invio interrotto");
-  assert.equal(p.servizi.posta.inviate.length, 2);
+  assert.equal(p.servizi.posta.a("cliente@example.com").length, 2);
+
+  // Un PDF pesante passa in più pezzi e arriva identico
+  {
+    const g = await browser.newPage(telefono);
+    await g.goto(p.base + "/configura");
+    const via = await creaPdf("pesante.pdf", 31);
+    const byte = Buffer.concat([readFileSync(via), Buffer.from("\n%"), Buffer.alloc(PEZZO * 2, 65)]);
+    writeFileSync(via, byte);
+    await g.setInputFiles("#pdf", via);
+    await g.waitForFunction(() => document.getElementById("facciate").value === "31");
+    await g.locator('[data-vai="4"]').click();
+    await g.fill("#copie", "80"); await g.press("#copie", "Tab"); // oltre il massimo: si corregge a vista, non di nascosto
+    assert.equal(await g.inputValue("#copie"), "50");
+    await g.fill("#copie", "1"); await g.press("#copie", "Tab");
+    await g.locator('[data-vai="5"]').click();
+    await g.locator('label:has(input[value="ritiro"])').click();
+    await g.fill("#c-nome", "Cliente Pesante"); await g.fill("#c-email", "pesante@example.com");
+    await g.locator('[data-vai="6"]').click();
+    // Il percorso si finisce anche con la sola tastiera
+    await g.focus("#ordina"); await g.keyboard.press("Enter");
+    await g.waitForURL("**/finta/cassa/**");
+    const o = (await p.servizi.archivio.altri())[0];
+    assert.ok(Buffer.from(p.servizi.file.oggetti.get(o.pdf_chiave)).equals(byte), "il file ricomposto è uguale");
+    p.servizi.file.oggetti.delete(o.pdf_chiave);
+    await p.servizi.archivio.passa(o.numero, "da_pagare", "annullato", new Date().toISOString());
+    await g.close();
+  }
 
   // Laboratorio: lavorazione, spedizione, e 31 giorni dopo il PDF non c'è più
   const lab = await browser.newPage(computer);
   lab.on("dialog", (d) => (d.type() === "prompt" ? d.accept("PROVA123") : d.accept()));
-  await lab.goto(p.base + "/finta/laboratorio");
-  const riga = lab.locator("tbody tr", { hasText: "corriere" });
-  await riga.getByText("in lavorazione", { exact: true }).click();
-  await riga.getByText("spedito", { exact: true }).click();
-  await riga.getByText("consegnato", { exact: true }).waitFor();
+  await lab.goto(p.base + "/laboratorio");
+  const riga = lab.locator("article", { hasText: "Corriere: Via di Prova" });
+  await riga.getByRole("button", { name: "Inizia la lavorazione" }).click();
+  await riga.getByRole("button", { name: "Segna spedito" }).click();
+  await riga.getByRole("button", { name: "Consegnato" }).waitFor();
   if (schermate) await lab.screenshot({ path: join(schermate, "laboratorio.png"), fullPage: true });
   const cliente = await browser.newPage(telefono);
   await cliente.goto(link);
   await cliente.getByText("Codice per seguire il pacco: PROVA123").waitFor();
   if (schermate) await cliente.screenshot({ path: join(schermate, "telefono-9-spedito.png"), fullPage: true });
-  assert.equal(p.servizi.file.oggetti.size, 2);
-  await lab.click("#avanza");
+  const tesi = () => [...p.servizi.file.oggetti.keys()].filter((k) => k.startsWith("tesi/")).length;
+  assert.equal(tesi(), 2);
+  await lab.evaluate(() => fetch("/finta/avanza?giorni=31", { method: "POST" }));
   await cliente.reload();
   await cliente.getByText("è stato cancellato dai nostri archivi").waitFor();
-  assert.equal(p.servizi.file.oggetti.size, 0);
+  assert.equal(tesi(), 0);
   console.log("Percorso d'ordine: tutto bene su telefono e computer.");
 } finally {
   await browser.close();

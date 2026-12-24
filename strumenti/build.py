@@ -228,6 +228,7 @@ def main() -> None:
         robots = "User-agent: *\nDisallow: /\n"
     (dist / "robots.txt").write_text(robots, encoding="utf-8")
     (dist / "_redirects").write_text(reindirizzamenti(), encoding="utf-8")
+    shutil.copy(SRC / "_headers", dist / "_headers")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Sito generato in {dist} ({len(pagine)} pagine)")
 

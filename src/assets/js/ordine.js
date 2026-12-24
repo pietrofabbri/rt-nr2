@@ -1,4 +1,5 @@
-// Stato dell'ordine. Il codice segreto sta dopo il cancelletto: il browser non lo manda nei registri dei server.
+// Stato dell'ordine. Il codice segreto sta dopo il cancelletto: non finisce nella cronologia dei siti visitati dopo,
+// né nelle richieste delle pagine. Lo riceve solo la funzione degli ordini.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var api = $("ordine").dataset.api;
@@ -21,12 +22,17 @@
     div.appendChild(dt); div.appendChild(dd);
     $("ordine-riepilogo").appendChild(div);
   }
+  var FERMO = {
+    attesa: "Il pagamento è in corso: con alcuni metodi la conferma arriva dopo qualche giorno. Non pagare di nuovo, ti scriviamo noi.",
+    controllo: "Abbiamo ricevuto un pagamento che dobbiamo controllare. Non pagare di nuovo: chiamaci allo 0532 208932."
+  };
   function mostra(o) {
+    var cancellato = o.pdf === "cancellato";
     $("ordine-titolo").textContent = "Ordine " + o.numero;
-    $("ordine-stato").textContent = o.stato === "da_pagare" && o.pdf === "cancellato"
-      ? "Questo ordine non è stato pagato e il PDF è stato cancellato. Per ordinare, ricomincia dal configuratore." : FRASI[o.stato];
+    $("ordine-stato").textContent = FERMO[o.pagamento_fermo] ||
+      (o.stato === "annullato" && cancellato ? "Questo ordine è chiuso e il PDF è stato cancellato. Per ordinare, ricomincia dal configuratore." : FRASI[o.stato]);
     $("ordine-dettagli").hidden = false;
-    $("ordine-paga").hidden = o.stato !== "da_pagare" || o.pdf === "cancellato";
+    $("ordine-paga").hidden = o.stato !== "da_pagare" || cancellato || !!o.pagamento_fermo;
     var ol = $("ordine-percorso");
     ol.textContent = "";
     ol.hidden = o.stato === "annullato";
@@ -46,15 +52,15 @@
     riga("Consegna", o.consegna === "ritiro" ? "Ritiro in bottega" : "Corriere");
     riga("Ordinata il", data(o.creato));
     riga("Totale", (o.totale_centesimi / 100).toLocaleString("it-IT", { minimumFractionDigits: o.totale_centesimi % 100 ? 2 : 0 }) + " €");
-    $("ordine-pdf").textContent = o.pdf === "cancellato" ? "Il tuo PDF è stato cancellato dai nostri archivi."
+    $("ordine-pdf").textContent = cancellato ? "Il tuo PDF è stato cancellato dai nostri archivi."
       : o.pdf_si_cancella ? "Il tuo PDF si cancella da solo il " + data(o.pdf_si_cancella) + "." : "";
-    // La conferma del pagamento può arrivare qualche secondo dopo il ritorno su questa pagina.
-    if (o.stato === "da_pagare" && o.pdf !== "cancellato" && tentativi++ < 5) setTimeout(leggi, 2000);
+    // La conferma del pagamento può arrivare dopo il ritorno su questa pagina: si guarda per circa due minuti, sempre più di rado.
+    if (o.stato === "da_pagare" && !o.pagamento_fermo && tentativi++ < 12) setTimeout(leggi, 1500 + tentativi * 1000);
   }
   function male(testo) { $("ordine-stato").textContent = testo; }
   function chiedi(metodo, via) {
     return fetch(api + "/ordini/" + gettone + via, { method: metodo }).then(function (r) {
-      return r.json().then(function (d) { if (!r.ok) throw new Error(d.errore); return d; });
+      return r.json().catch(function () { return { errore: "Non riusciamo a leggere l'ordine. Riprova tra poco." }; }).then(function (d) { if (!r.ok) throw new Error(d.errore); return d; });
     });
   }
   function leggi() { chiedi("GET", "").then(mostra).catch(function (e) { male(e.message === "Ordine inesistente." ? "Non troviamo questo ordine. Controlla di aver aperto il link completo." : "Non riusciamo a leggere l'ordine. Riprova tra poco."); }); }

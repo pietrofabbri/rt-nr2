@@ -1,0 +1,10 @@
+# Intestazioni di sicurezza per i file del sito. Le legge Cloudflare; per /api e /laboratorio ci pensa ordini/worker.mjs.
+# Gli stili scritti dentro le pagine servono per i colori delle copertine. Quando le foto non arrivano più
+# dal sito vecchio, togliere https://rilegaretesi.it da img-src.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://rilegaretesi.it; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=15552000

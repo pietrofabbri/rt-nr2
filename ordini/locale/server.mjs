@@ -11,7 +11,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { gestisci, pulizia } from "../index.mjs";
+import { gestisci, inScadenza, ogniOra, pulizia } from "../index.mjs";
+import { CSP_PANNELLO, pagina as pannello, programma } from "../pannello.mjs";
 import { serviziFinti } from "./finti.mjs";
 
 const TIPI = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8" };
@@ -21,6 +22,7 @@ const vaiA = (dove, stato = 303) => new Response(null, { status: stato, headers:
 
 export function sito(cartella) {
   const regole = new Map(readFileSync(join(cartella, "_redirects"), "utf8").split("\n").filter((r) => r && !r.startsWith("#")).map((r) => { const [a, b, c] = r.split(/\s+/); return [a, [b, Number(c)]]; }));
+  const intestazioni = leggiIntestazioni(join(cartella, "_headers"));
   const file = (p) => { const f = normalize(join(cartella, p)); return f.startsWith(cartella) && existsSync(f) && statSync(f).isFile() ? f : null; };
   return (url) => {
     const via = decodeURIComponent(url.pathname);
@@ -28,8 +30,19 @@ export function sito(cartella) {
     if (via.endsWith(".html")) return vaiA((via.endsWith("/index.html") ? via.slice(0, -10) : via.slice(0, -5)) + url.search, 308);
     const trovato = file(via.endsWith("/") ? via + "index.html" : via) || file(via + ".html");
     const f = trovato || join(cartella, "404.html");
-    return new Response(readFileSync(f), { status: trovato ? 200 : 404, headers: { "Content-Type": TIPI[extname(f)] || "application/octet-stream" } });
+    return new Response(readFileSync(f), { status: trovato ? 200 : 404, headers: { "Content-Type": TIPI[extname(f)] || "application/octet-stream", ...intestazioni(via) } });
   };
+}
+
+// La parte del formato _headers di Cloudflare che usa il sito: indirizzi interi o con * in fondo.
+function leggiIntestazioni(f) {
+  const regole = [];
+  for (const r of readFileSync(f, "utf8").split("\n")) {
+    if (!r.trim() || r.startsWith("#")) continue;
+    if (!/^\s/.test(r)) regole.push([r.trim(), {}]);
+    else { const i = r.indexOf(":"); regole.at(-1)[1][r.slice(0, i).trim()] = r.slice(i + 1).trim(); }
+  }
+  return (via) => Object.assign({}, ...regole.filter(([p]) => (p.endsWith("*") ? via.startsWith(p.slice(0, -1)) : p === via)).map(([, h]) => h));
 }
 
 export async function avvia(porta = 8790) {
@@ -45,16 +58,23 @@ export async function avvia(porta = 8790) {
     if (cosa === "cassa" && s.pagamenti.sessioni.has(id)) {
       const o = s.pagamenti.sessioni.get(id);
       if (r.method === "POST") { await gestisci(await s.pagamenti.evento(id), s); return vaiA(o.successo); }
+      if ((await s.pagamenti.leggi(id)).status !== "open") return pagina("Cassa finta", `<p>Questa pagina di pagamento è chiusa.</p><p><a href="${scappa(o.annulla)}">Torna all'ordine</a></p>`);
       return pagina("Cassa finta", `<p>Imita la pagina di pagamento. Nessun addebito.</p><p>Ordine ${o.numero}: <strong>${(o.totale_centesimi / 100).toFixed(2).replace(".", ",")} €</strong></p><form method="post"><button class="bottone">Paga per finta</button></form><p><a href="${scappa(o.annulla)}">Torna senza pagare</a></p>`);
     }
     if (cosa === "posta") return pagina("Email inviate", s.posta.inviate.map((m) => `<h2>${scappa(m.oggetto)}</h2><p>A: ${scappa(m.a)}</p><pre style="white-space:pre-wrap">${scappa(m.testo)}</pre>`).join("") || "<p>Nessuna.</p>");
-    if (cosa === "laboratorio") return new Response(readFileSync(new URL("laboratorio.html", import.meta.url)), { headers: { "Content-Type": TIPI[".html"] } });
+    if (cosa === "laboratorio") return vaiA("/laboratorio");
     if (cosa === "avanza" && r.method === "POST") {
       s.orologio.spostamento += (Number(url.searchParams.get("giorni")) || 0) * 86400000;
-      const e = await pulizia(s);
-      return new Response(`PDF cancellati, ordini: ${e.cancellati.join(", ") || "nessuno"}. In scadenza: ${e.in_scadenza.join(", ") || "nessuno"}.`);
+      const e = await pulizia(s), scadono = await inScadenza(s);
+      await ogniOra(s);
+      return new Response(`PDF cancellati, ordini: ${e.cancellati.join(", ") || "nessuno"}. In scadenza: ${scadono.join(", ") || "nessuno"}.`);
     }
     return statico(url);
+  }
+  // In produzione qui c'è Cloudflare Access; in locale il laboratorio è sempre aperto.
+  function laboratorio(via) {
+    const [corpo, tipo] = via === "/laboratorio" ? [pannello, ".html"] : [programma, ".js"];
+    return new Response(corpo, { headers: { "Content-Type": TIPI[tipo] + "; charset=utf-8", "Content-Security-Policy": CSP_PANNELLO } });
   }
 
   const server = createServer(async (req, res) => {
@@ -63,7 +83,8 @@ export async function avvia(porta = 8790) {
       const corpo = [];
       for await (const p of req) corpo.push(p);
       const r = new Request(url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : Buffer.concat(corpo) });
-      const risposta = url.pathname.startsWith("/api/") ? await gestisci(r, s) : url.pathname.startsWith("/finta/") ? await finte(r, url) : statico(url);
+      if (url.pathname.startsWith("/api/laboratorio/")) r.headers.set("X-Laboratorio", "prova");
+      const risposta = url.pathname.startsWith("/laboratorio") ? laboratorio(url.pathname) : url.pathname.startsWith("/api/") ? await gestisci(r, s) : url.pathname.startsWith("/finta/") ? await finte(r, url) : statico(url);
       res.writeHead(risposta.status, Object.fromEntries(risposta.headers));
       res.end(Buffer.from(await risposta.arrayBuffer()));
     } catch (e) { console.error(e); res.writeHead(500).end("errore"); }
@@ -74,6 +95,6 @@ export async function avvia(porta = 8790) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const p = await avvia(Number(process.env.PORTA) || 8790);
-  console.log(`Sito: ${p.base}\nLaboratorio: ${p.base}/finta/laboratorio\nEmail: ${p.base}/finta/posta\nCtrl+C per chiudere.`);
+  console.log(`Sito: ${p.base}\nLaboratorio: ${p.base}/laboratorio\nEmail: ${p.base}/finta/posta\nCtrl+C per chiudere.`);
   process.on("SIGINT", () => { p.chiudi(); process.exit(); });
 }

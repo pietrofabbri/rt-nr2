@@ -8,6 +8,8 @@ export class Errore extends Error {
 }
 
 const testo = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max) : "");
+// Per i campi di una riga sola: senza a capo, che nelle email potrebbero fingere altre righe.
+const riga = (v, max) => testo(typeof v === "string" ? v.replace(/\s+/g, " ") : v, max);
 const esige = (ok, messaggio, campo) => { if (!ok) throw new Errore(422, messaggio, campo); };
 
 export function configurazione(dati, c) {
@@ -24,13 +26,13 @@ export function configurazione(dati, c) {
   esige(consegna, "Scegli come ricevere la tesi.", "consegna");
   if (c.laurea) {
     const d = new Date(c.laurea + "T12:00:00Z");
-    esige(/^\d{4}-\d{2}-\d{2}$/.test(c.laurea) && !Number.isNaN(+d) && d.toISOString().startsWith(c.laurea), "La data di laurea non è valida.", "laurea");
+    esige(typeof c.laurea === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.laurea) && !Number.isNaN(+d) && d.toISOString().startsWith(c.laurea), "La data di laurea non è valida.", "laurea");
   }
 
   const esadecimale = /^#[0-9a-f]{6}$/i;
   let copertina, scritta;
   if (c.copertina_esatta) {
-    esige(esadecimale.test(c.copertina_esatta), "Il colore della copertina non è valido.", "copertina");
+    esige(typeof c.copertina_esatta === "string" && esadecimale.test(c.copertina_esatta), "Il colore della copertina non è valido.", "copertina");
     copertina = { esatta: c.copertina_esatta.toUpperCase(), nome: "Colore esatto " + c.copertina_esatta.toUpperCase(), finitura: dati.abbinamento.finitura_base_hex };
   } else {
     const trovata = dati.copertine.find((x) => x.codice === c.copertina && x.disponibile);
@@ -38,7 +40,7 @@ export function configurazione(dati, c) {
     copertina = { codice: trovata.codice, nome: trovata.nome, finitura: trovata.finitura };
   }
   if (c.scritta_esatta) {
-    esige(esadecimale.test(c.scritta_esatta), "Il colore della scritta non è valido.", "scritta");
+    esige(typeof c.scritta_esatta === "string" && esadecimale.test(c.scritta_esatta), "Il colore della scritta non è valido.", "scritta");
     scritta = { esatta: c.scritta_esatta.toUpperCase(), nome: "Stampata " + c.scritta_esatta.toUpperCase() };
   } else {
     const trovata = dati.colori_testo.find((x) => x.nome === c.scritta);
@@ -77,24 +79,24 @@ export function partitaIva(v) {
 
 export function cliente(dati, d, consegna) {
   esige(d && typeof d === "object", "Mancano i tuoi dati.");
-  const esito = { nome: testo(d.nome, 100), email: testo(d.email, 200), telefono: testo(d.telefono, 30) };
+  const esito = { nome: riga(d.nome, 100), email: riga(d.email, 200), telefono: riga(d.telefono, 30) };
   esige(esito.nome.length >= 2, "Scrivi nome e cognome.", "nome");
   esige(EMAIL.test(esito.email), "Controlla l'indirizzo email: ti serve per seguire l'ordine.", "email");
   // Facoltativo, ma se c'è deve essere un numero.
   esige(!esito.telefono || (/^\+?[\d\s./()-]+$/.test(esito.telefono) && esito.telefono.replace(/\D/g, "").length >= 6), "Controlla il numero di telefono.", "telefono");
   if (consegna === "corriere") {
     const i = d.indirizzo || {};
-    esito.indirizzo = { via: testo(i.via, 150), cap: testo(i.cap, 5), citta: testo(i.citta, 80), provincia: testo(i.provincia, 2).toUpperCase() };
+    esito.indirizzo = { via: riga(i.via, 150), cap: riga(i.cap, 10), citta: riga(i.citta, 80), provincia: riga(i.provincia, 40).toUpperCase() };
     esige(esito.indirizzo.via.length >= 4, "Scrivi via e numero civico.", "via");
     esige(/^\d{5}$/.test(esito.indirizzo.cap), "Il CAP ha 5 cifre.", "cap");
     esige(esito.indirizzo.citta.length >= 2, "Scrivi la città.", "citta");
-    esige(/^[A-Z]{2}$/.test(esito.indirizzo.provincia), "Scrivi la sigla della provincia, per esempio FE.", "provincia");
+    esige(Object.hasOwn(dati.province, esito.indirizzo.provincia), "Scegli la provincia.", "provincia");
   }
   if (d.fattura) {
     const f = d.fattura;
-    const codice = testo(f.codice_fiscale, 16).replace(/\s/g, "").toUpperCase();
-    const recapito = testo(f.recapito, 200);
-    esito.fattura = { nome: testo(f.nome, 150), codice_fiscale: codice, recapito: EMAIL.test(recapito) ? recapito : recapito.toUpperCase(), indirizzo: testo(f.indirizzo, 250) };
+    const codice = riga(f.codice_fiscale, 40).replace(/\s/g, "").toUpperCase();
+    const recapito = riga(f.recapito, 200);
+    esito.fattura = { nome: riga(f.nome, 150), codice_fiscale: codice, recapito: EMAIL.test(recapito) ? recapito : recapito.toUpperCase(), indirizzo: riga(f.indirizzo, 250) };
     esige(esito.fattura.nome.length >= 2, "Per la fattura serve la ragione sociale o il nome.", "f-nome");
     esige(partitaIva(codice) || /^[A-Z0-9]{16}$/.test(codice), "Controlla la partita IVA o il codice fiscale.", "f-piva");
     esige(EMAIL.test(recapito) || /^[A-Z0-9]{6,7}$/i.test(recapito), "Scrivi il codice destinatario o la PEC.", "f-sdi");

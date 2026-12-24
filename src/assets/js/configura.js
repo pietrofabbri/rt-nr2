@@ -10,13 +10,14 @@
   var totaleCentesimi = null;
 
   fetch("assets/catalogo.json")
-    .then(function (r) { return r.json(); })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       dati = d;
       d.copertine.forEach(function (c) { perCodice[c.codice] = c; });
       preseleziona();
       aggiorna();
-    });
+    })
+    .catch(function () { erroreTappa(tappa, "Non riusciamo a caricare i prezzi. Controlla la connessione e ricarica la pagina, oppure chiamaci allo 0532 208932."); });
 
   function preseleziona() {
     var codice = new URLSearchParams(location.search).get("copertina");
@@ -305,6 +306,11 @@
     });
   });
 
+  // Il numero scritto e quello pagato devono essere lo stesso: 60 copie non diventano 50 di nascosto
+  $("copie").addEventListener("change", function () {
+    this.value = Math.min(50, Math.max(1, parseInt(this.value, 10) || 1));
+  });
+
   // Fattura
   $("vuole-fattura").addEventListener("change", function () { $("campi-fattura").hidden = !this.checked; });
 
@@ -341,7 +347,7 @@
         ["c-via", valore("c-via").length >= 4, "Scrivi via e numero civico."],
         ["c-cap", /^\d{5}$/.test(valore("c-cap")), "Il CAP ha 5 cifre."],
         ["c-citta", valore("c-citta").length >= 2, "Scrivi la città."],
-        ["c-provincia", /^[a-z]{2}$/i.test(valore("c-provincia")), "Scrivi la sigla della provincia, per esempio FE."]);
+        ["c-provincia", valore("c-provincia") !== "", "Scegli la provincia."]);
     }
     return primoErrore(controlli);
   }
@@ -395,45 +401,80 @@
     return new Promise(function (bene, male) {
       var x = new XMLHttpRequest();
       x.open(metodo, dati.ordini.api + via);
-      if (suInvio) x.upload.onprogress = function (e) { if (e.lengthComputable) suInvio(Math.round(e.loaded / e.total * 100)); };
+      x.timeout = suInvio ? 300000 : 60000;
+      if (suInvio) x.upload.onprogress = function (e) { suInvio(e.loaded); };
       x.onload = function () {
         var r = {};
         try { r = JSON.parse(x.responseText); } catch (e) { /* risposta non leggibile: vale il messaggio generico */ }
-        if (x.status >= 200 && x.status < 300) bene(r);
-        else male(new Error(r.errore || "Qualcosa non ha funzionato. Riprova, oppure chiamaci allo 0532 208932."));
+        if (x.status >= 200 && x.status < 300) { bene(r); return; }
+        var e = new Error(r.errore || "Qualcosa non ha funzionato. Non hai pagato nulla: riprova, oppure chiamaci allo 0532 208932.");
+        e.stato = x.status; e.campo = r.campo;
+        male(e);
       };
-      x.onerror = function () { male(new Error("La connessione si è interrotta. Non hai pagato nulla: riprova.")); };
+      x.onerror = x.ontimeout = function () { male(new Error("La connessione si è interrotta. Non hai pagato nulla: riprova.")); };
       x.send(corpo);
+    });
+  }
+  function aspetta(ms) { return new Promise(function (bene) { setTimeout(bene, ms); }); }
+
+  // Il PDF parte a pezzi: se la rete cade si riprova da solo tre volte, e poi si riparte dal pezzo perso.
+  function inviaPdf(file) {
+    var via = "/ordini/" + inCorso.gettone + "/pdf";
+    var inizio = inCorso.invio ? Promise.resolve() : chiedi("POST", via, JSON.stringify({ peso: file.size })).then(function (r) {
+      inCorso.invio = { id: r.caricamento, pezzo: r.pezzo, pezzi: r.pezzi, fatti: 0 };
+    });
+    function uno(tentativo) {
+      var i = inCorso.invio, da = i.fatti * i.pezzo;
+      return chiedi("PUT", via + "/" + i.id + "/" + (i.fatti + 1), file.slice(da, da + i.pezzo), function (q) {
+        var quota = Math.min(99, Math.floor((da + q) / file.size * 100));
+        avanzamento("Inviamo il PDF: " + quota + "%. Lascia aperta questa pagina.", quota);
+      }).then(function () { i.fatti++; }, function (e) {
+        if (tentativo >= 3 || (e.stato && e.stato < 500)) throw e;
+        avanzamento("La connessione è debole: riproviamo…", Math.floor(da / file.size * 100));
+        return aspetta(tentativo * 2000).then(function () { return uno(tentativo + 1); });
+      });
+    }
+    function tutti() { return inCorso.invio.fatti < inCorso.invio.pezzi ? uno(1).then(tutti) : undefined; }
+    return inizio.then(tutti).then(function () {
+      avanzamento("Controlliamo il PDF…");
+      return chiedi("POST", via + "/" + inCorso.invio.id + "/fine");
+    }).then(function () { inCorso.caricato = true; }, function (e) {
+      if (e.stato === 404 || e.stato === 415 || e.campo === "pdf") inCorso.invio = null; // questo invio non vale più: il prossimo comincia da capo
+      throw e;
     });
   }
 
   // Se un passaggio fallisce si riparte da lì, senza creare un secondo ordine.
-  var inCorso = null;
+  var inCorso = null, inviando = false;
   function invia(file) {
     var corpo = JSON.stringify(ordine());
-    if (!inCorso || inCorso.corpo !== corpo || (inCorso.caricato && inCorso.caricato !== file)) inCorso = null;
-    $("ordina").disabled = $("barra-avanti").disabled = true;
+    if (!inCorso || inCorso.corpo !== corpo || inCorso.file !== file) inCorso = null;
+    $("ordina").disabled = $("barra-avanti").disabled = inviando = true;
     errore("");
     avanzamento("Prepariamo l'ordine…");
-    var creato = inCorso ? Promise.resolve() : chiedi("POST", "/ordini", corpo).then(function (r) { inCorso = { corpo: corpo, gettone: r.gettone }; });
+    var creato = inCorso ? Promise.resolve() : chiedi("POST", "/ordini", corpo).then(function (r) { inCorso = { corpo: corpo, file: file, gettone: r.gettone }; });
     creato.then(function () {
-      if (inCorso.caricato) return;
-      return chiedi("PUT", "/ordini/" + inCorso.gettone + "/pdf", file, function (q) {
-        avanzamento(q < 100 ? "Inviamo il PDF: " + q + "%" : "Controlliamo il PDF…", q);
-      }).then(function () { inCorso.caricato = file; });
+      if (!inCorso.caricato) return inviaPdf(file);
     }).then(function () {
       avanzamento("Apriamo la pagina di pagamento…");
       return chiedi("POST", "/ordini/" + inCorso.gettone + "/pagamento");
-    }).then(function (r) { location.href = r.url; })
-      .catch(function (e) { fine(); errore(e.message); });
+    }).then(function (r) { inviando = false; location.href = r.url; })
+      .catch(function (e) {
+        fine();
+        if (e.stato === 404 || e.stato === 410 || e.campo === "facciate") inCorso = null; // quell'ordine non serve più
+        errore(e.message);
+        $("invio-errore").focus();
+      });
   }
-  function fine() { avanzamento(""); $("ordina").disabled = $("barra-avanti").disabled = false; }
+  function fine() { inviando = false; avanzamento(""); $("ordina").disabled = $("barra-avanti").disabled = false; }
   // Chi torna indietro dalla pagina di pagamento ritrova il pulsante attivo.
   window.addEventListener("pageshow", function (e) { if (e.persisted) fine(); });
+  window.addEventListener("beforeunload", function (e) { if (inviando) { e.preventDefault(); e.returnValue = ""; } });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if ($("ordina").disabled || !dati) return;
+    if ($("ordina").disabled) return;
+    if (!dati) { errore("I prezzi non sono ancora arrivati. Ricarica la pagina."); return; }
     if (tappa !== tappe.length) { avanti(); return; } // Invio premuto in un campo: si va al passo dopo
     errore("");
     if (!puoAndareOltre(1)) { vai(1); return; }
@@ -573,7 +614,7 @@
       (laurea ? "; laurea " + new Date(laurea + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : ""), 5);
     rigaRiepilogo(dl, "Contatti", valore("c-nome") + ", " + valore("c-email") + (valore("c-telefono") ? ", " + valore("c-telefono") : ""), 5);
     if (cons.value === "corriere") {
-      rigaRiepilogo(dl, "Indirizzo", valore("c-via") + ", " + valore("c-cap") + " " + valore("c-citta") + " (" + valore("c-provincia").toUpperCase() + ")", 5);
+      rigaRiepilogo(dl, "Indirizzo", valore("c-via") + ", " + valore("c-cap") + " " + valore("c-citta") + " (" + valore("c-provincia") + ")", 5);
     }
     rigaRiepilogo(dl, "Totale", $("conto-totale").textContent, null);
     box.appendChild(dl);

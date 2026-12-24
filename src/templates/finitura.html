@@ -37,7 +37,7 @@
   <ul class="galleria">
   {% for c in colori %}
     <li><a href="{{ su }}configura.html?copertina={{ c.codice }}">
-      <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ c.foto }}" alt="Tesi con copertina {{ c.nome|lower }}" loading="lazy" width="150" height="150" onerror="this.remove()"></span>
+      <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ c.foto }}" alt="Tesi con copertina {{ c.nome|lower }}" loading="lazy" width="150" height="150"></span>
       <span class="galleria__nome">{{ c.nome }}</span>
       {% if c.piu_scelto %}<span class="galleria__scelto">tra i più scelti</span>{% endif %}
     </a></li>
@@ -48,3 +48,4 @@
   <p>{% for f in dati.finiture if f.copertine and f.nome != finitura.nome %}<a href="{{ f.slug }}.html">{{ f.nome }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
 </article>
 {% endblock %}
+{% block script %}<script src="{{ su }}assets/js/foto.js" defer></script>{% endblock %}

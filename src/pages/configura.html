@@ -188,7 +188,7 @@
         {% for c in dati.copertine if c.disponibile %}
         <label class="tessera" data-finitura="{{ c.finitura }}" data-famiglia="{{ c.famiglia }}"{% if c.piu_scelto %} data-scelto{% endif %}>
           <input type="radio" name="copertina" value="{{ c.codice }}"{% if c.codice == cop.codice %} checked{% endif %}>
-          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ c.foto }}" alt="" loading="lazy" width="150" height="150" onerror="this.remove()"></span>
+          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ c.foto }}" alt="" loading="lazy" width="150" height="150"></span>
           <span class="tessera__nome">{{ c.nome }}</span>
           <span class="tessera__prezzo">{{ c.prezzo|euro }}</span>
         </label>
@@ -299,7 +299,7 @@
         <label class="campo--largo">Via e numero civico<input type="text" id="c-via" autocomplete="street-address" maxlength="150"></label>
         <label>CAP<input type="text" id="c-cap" autocomplete="postal-code" inputmode="numeric" maxlength="5"></label>
         <label>Città<input type="text" id="c-citta" autocomplete="address-level2" maxlength="80"></label>
-        <label>Provincia<input type="text" id="c-provincia" autocomplete="address-level1" maxlength="2" placeholder="FE"></label>
+        <label>Provincia<select id="c-provincia" autocomplete="address-level1"><option value="">Scegli</option>{% for sigla, nome in dati.province|dictsort(by="value") %}<option value="{{ sigla }}">{{ nome }}</option>{% endfor %}</select></label>
       </div>
       <p class="passo__aiuto">Per l'estero scrivici: vedi la pagina <a href="spedizioni.html">Spedizioni</a>.</p>
     </fieldset>
@@ -326,7 +326,7 @@
       <p class="passo__aiuto" id="riepilogo">Indica il numero di facciate per vedere il totale.</p>
       <button type="submit" class="bottone bottone--largo" id="ordina">Paga e invia il PDF</button>
       <div class="invio" id="invio" role="status" hidden><p id="invio-testo"></p><progress id="invio-barra" max="100" value="0" aria-label="Invio del PDF"></progress></div>
-      <p class="tappa__errore" id="invio-errore" role="alert" hidden></p>
+      <p class="tappa__errore" id="invio-errore" role="alert" tabindex="-1" hidden></p>
       <p class="garanzia">Controlliamo ogni tesi prima di spedirla. Se l'errore è nostro, la rifacciamo gratis.</p>
       {% if staging %}<p class="avviso" id="avviso-staging" hidden>In questa versione di prova gli ordini non sono attivi: niente viene caricato né addebitato.</p>{% endif %}
     </fieldset>
@@ -343,6 +343,7 @@
 {% endblock %}
 
 {% block script %}
+<script src="assets/js/foto.js" defer></script>
 <script src="assets/js/libro.js" defer></script>
 <script src="assets/js/date.js" defer></script>
 <script src="assets/js/configura.js" defer></script>
