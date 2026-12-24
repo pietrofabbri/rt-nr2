@@ -296,6 +296,48 @@ try {
     await g.chiudi();
   });
 
+  await scenario("Due schede, memoria del browser spenta, rete lentissima, doppio tocco di chi ha fretta", async () => {
+    // Memoria spenta (navigazione privata di alcuni browser): l'ordine funziona lo stesso
+    const g = await apri(iPhone);
+    await g.addInitScript(() => Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("spenta", "SecurityError"); } }));
+    await finoAlRiepilogo(g, { email: "schede@example.com" });
+    const cdp = await g.context().newCDPSession(g);
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: 60000, uploadThroughput: 30000 });
+    await g.evaluate(() => { const b = document.getElementById("barra-avanti"); b.click(); b.click(); document.getElementById("ordina").click(); document.getElementById("configuratore").requestSubmit(); });
+    await allaCassa(g);
+    // La stessa cassa aperta in due schede: si paga una volta sola
+    const h = await g.context().newPage(), cassa = g.url();
+    await h.goto(cassa); await h.fill('[name="carta"]', "4242424242424242"); await g.fill('[name="carta"]', "4242424242424242");
+    await h.getByRole("button", { name: "Paga" }).click();
+    const gettone = await suOrdine(h);
+    await g.getByRole("button", { name: "Paga" }).click();
+    await g.getByText("Pagamento già fatto").waitFor();
+    const o = await ordine(gettone);
+    assert.equal(o.stato, "pagato"); assert.equal(sessioneDi(o.numero).length, 1); assert.deepEqual(lettere(o.numero), ["laboratorio", "pagato"]);
+    await g.chiudi();
+  });
+
+  await scenario("Cambio di file e di scelte dopo essere tornati dalla cassa: vale l'ultimo ordine", async () => {
+    const g = await apri(computer, { motoreBrowser: conMemoria });
+    await finoAlRiepilogo(g, { corriere: false, email: "ripensa@example.com" });
+    await g.click("#ordina"); await allaCassa(g); await indietro(g);
+    await g.locator('[data-vai="4"]').click(); await g.locator('[data-copie="1"]').click();
+    await g.locator('[data-vai="1"]').click();
+    await scegliPdf(g, PDF("nome-" + "molto_lungo_senza_spazi_".repeat(8) + ".pdf", creaPdf(Array.from({ length: 90 }, () => ({})))));
+    await g.waitForFunction(() => document.getElementById("facciate").value === "90");
+    await g.setViewportSize({ width: 320, height: 700 });
+    assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nome lungo del file, passo 1");
+    await g.locator('[data-vai="6"]').click();
+    assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nome lungo del file, riepilogo");
+    await foto(g, "nome-lungo");
+    await g.click("#ordina"); await allaCassa(g);
+    assert.equal(await g.locator("#importo").textContent(), "76,00 €"); // 2 × (29 + 9)
+    await carta(g, "4242424242424242");
+    const o = await ordine(await suOrdine(g));
+    assert.deepEqual([o.stato, o.tesi.facciate, o.tesi.copie], ["pagato", 90, 2]);
+    await g.chiudi();
+  });
+
   await scenario("PDF difettosi: ogni caso ha il suo messaggio e non si arriva alla cassa", async () => {
     const buono = creaPdf(Array.from({ length: 40 }, () => ({})));
     const grande = Buffer.alloc(MAX_PDF + 1024 * 1024, 65); buono.copy(grande);
