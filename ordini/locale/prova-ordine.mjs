@@ -496,7 +496,7 @@ try {
     nonPagato = await ordineDiretto();
     await m.ferma();
     const chiave = (o) => m.sql(`SELECT pdf_chiave FROM ordini WHERE numero = ${o.numero}`)[0].pdf_chiave, chiavi = [vecchio, giovane, nonPagato].map(chiave);
-    if (pesante.numero) assert.ok(m.scarica(chiave(pesante), join(m.t, "riletto.pdf")).equals(pesante.byte), "la tesi pesante è arrivata identica");
+    if (pesante.numero) assert.ok((await m.scarica(chiave(pesante), join(m.t, "riletto.pdf"))).equals(pesante.byte), "la tesi pesante è arrivata identica");
     // L'orologio: invece di spostare quello del computer, si invecchiano gli ordini
     const fa = (ms) => new Date(Date.now() - ms).toISOString();
     m.sql(`UPDATE ordini SET pdf_caricato = '${fa(30 * GIORNO + 60000)}' WHERE numero IN (${vecchio.numero}, ${nonPagato.numero}); UPDATE ordini SET pdf_caricato = '${fa(30 * GIORNO - 3600000)}' WHERE numero = ${giovane.numero}`);
@@ -514,11 +514,11 @@ try {
     await foto(g, "ordine-dopo-30-giorni");
     await g.chiudi();
     await m.ferma();
-    assert.throws(() => m.scarica(chiavi[0], join(m.t, "x.pdf")), "il file non c'è più in R2");
-    assert.throws(() => m.scarica(chiavi[2], join(m.t, "x.pdf")));
-    assert.ok(m.scarica(chiavi[1], join(m.t, "x.pdf")).length > 0);
+    await assert.rejects(m.scarica(chiavi[0], join(m.t, "x.pdf")), "il file non c'è più in R2");
+    await assert.rejects(m.scarica(chiavi[2], join(m.t, "x.pdf")));
+    assert.ok((await m.scarica(chiavi[1], join(m.t, "x.pdf"))).length > 0);
     if (new Date().getUTCHours() >= 3) {
-      const copia = JSON.parse(m.scarica(`copie/${new Date().toISOString().slice(0, 10)}.json`, join(m.t, "copia.json")));
+      const copia = JSON.parse(await m.scarica(`copie/${new Date().toISOString().slice(0, 10)}.json`, join(m.t, "copia.json")));
       assert.ok(copia.ordini.some((o) => o.numero === giovane.numero && o.stato === "pagato"));
     }
     await m.accendi();

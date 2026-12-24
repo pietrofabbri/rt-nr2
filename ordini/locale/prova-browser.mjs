@@ -42,7 +42,7 @@ async function percorso(nome, opzioni, corriere) {
   g.on("console", (m) => { if (/Content Security Policy/.test(m.text())) errori.push(m.text()); });
   const foto = (passo) => schermate && g.screenshot({ path: join(schermate, `${nome}-${passo}.png`), fullPage: true });
   const largo = async (dove) => {
-    assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nome}: ${dove} più larga dello schermo`);
+    assert.ok(await g.evaluate((L) => document.documentElement.scrollWidth <= L, opzioni.viewport.width), `${nome}: ${dove} più larga dello schermo`); // non innerWidth: su un telefono si allarga con la pagina
     if (!axe) return;
     await g.evaluate(axe);
     const { violations } = await g.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }));

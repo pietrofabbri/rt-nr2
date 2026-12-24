@@ -109,6 +109,7 @@ export async function motore({ freno = 20 } = {}) {
   comando("d1", "migrations", "apply", "rilegaretesi-prova", "--local", ...comune);
 
   let programma;
+  process.once("exit", () => { if (programma) try { process.kill(-programma.pid, "SIGKILL"); } catch { /* già finito */ } }); // anche se la prova si rompe
   const m = {
     t, sito, stripe, posta, config, comando, registro: "",
     async accendi({ chiave = "sk_test_finta", altri = {} } = {}) {
@@ -137,7 +138,13 @@ export async function motore({ freno = 20 } = {}) {
     giroOrario: async () => (await fetch(sito + "/cdn-cgi/handler/scheduled?cron=17+*+*+*+*")).status,
     // Solo a programma fermo: l'archivio locale è un file.
     sql(testo) { const r = comando("d1", "execute", "rilegaretesi-prova", "--local", ...comune, "--json", "--command", testo); return JSON.parse(r.slice(r.indexOf("[")))[0].results; },
-    scarica(chiave, dove) { comando("r2", "object", "get", `rilegaretesi-prova/${chiave}`, "--local", "--persist-to", stato, "--jurisdiction", "eu", "--file", dove); return readFileSync(dove); },
+    async scarica(chiave, dove) { // se il file non c'è wrangler può lasciare acceso il suo motore: si chiude tutto il gruppo
+      const p = spawn(wrangler, ["r2", "object", "get", `rilegaretesi-prova/${chiave}`, "--local", "--persist-to", stato, "--jurisdiction", "eu", "--file", dove], { env: ambiente, stdio: "ignore", detached: true });
+      const esce = await new Promise((ok) => p.once("exit", ok));
+      try { process.kill(-p.pid, "SIGKILL"); } catch { /* già finito */ }
+      if (esce) throw new Error("non scaricato: " + chiave);
+      return readFileSync(dove);
+    },
     async chiudi() { await m.ferma(); finti.closeAllConnections(); finti.close(); rmSync(t, { recursive: true, force: true }); },
   };
   return m;

@@ -37,11 +37,12 @@ try {
     for (via of pagine) {
       await g.goto(p.base + via);
       const dove = `${via} a ${larghezza}`;
-      const largo = () => g.evaluate(() => {
-        if (document.documentElement.scrollWidth <= innerWidth) return null;
-        const e = [...document.querySelectorAll("body *")].find((x) => x.getBoundingClientRect().right > innerWidth + 1 && !x.closest('[style*="overflow"]'));
+      // Con la larghezza chiesta, non con innerWidth: su un telefono si allarga insieme alla pagina e nasconderebbe il difetto
+      const largo = () => g.evaluate((L) => {
+        if (document.documentElement.scrollWidth <= L) return null;
+        const e = [...document.querySelectorAll("body *")].find((x) => x.getBoundingClientRect().right > L + 1 && !(() => { for (let y = x.parentElement; y && y !== document.body; y = y.parentElement) if (getComputedStyle(y).overflowX !== "visible") return true; })());
         return `${document.documentElement.scrollWidth}, per <${e?.tagName.toLowerCase()} class="${e?.className}">`;
-      });
+      }, larghezza);
       if (await largo()) male(`${dove}: più larga dello schermo, ${await largo()}`);
       if ((await g.locator("h1:visible").count()) !== 1) male(`${dove}: serve un solo titolo principale`);
       const piccoli = await g.evaluate((tel) => !tel ? [] : [...document.querySelectorAll("button, .bottone, summary, input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]), select")].filter((x) => x.offsetParent && !x.closest("p, label")).filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.height < 24 || b.width < 24); }).map((x) => x.outerHTML.slice(0, 80)), larghezza < 500);
@@ -52,6 +53,10 @@ try {
         for (const x of v) male(`${dove}: accessibilità, ${x}`);
       }
       if (schermate) await g.screenshot({ path: join(schermate, `${larghezza}${via.replace(/\W+/g, "_")}.png`), fullPage: true });
+      // Se il carattere del sito non arriva ne vale un altro, anche più largo
+      const altro = await g.addStyleTag({ content: '*{font-family:"DejaVu Sans",Verdana,sans-serif!important}' });
+      if (await largo()) male(`${dove}: con un carattere più largo esce dallo schermo, ${await largo()}`);
+      await altro.evaluate((x) => x.remove());
       // Chi usa il testo al doppio della grandezza
       await g.addStyleTag({ content: "html{font-size:200%!important}" }).catch(() => {});
       if (await largo()) male(`${dove}: con il testo al 200% esce dallo schermo, ${await largo()}`);
