@@ -723,7 +723,7 @@ input[type="email"], input[type="tel"] { font: inherit; color: var(--ink); backg
 .campi select { width: 100%; min-width: 0; }
 .campo--largo { grid-column: 1 / -1; }
 .bottone:disabled { opacity: .55; cursor: default; }
-.invio { margin-top: 1rem; }
+.invio, #invio-errore { margin-top: 1rem; }
 .invio p { margin: 0 0 .4rem; }
 .invio progress { width: 100%; accent-color: var(--accent); }
 .percorso { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }

@@ -26,7 +26,7 @@
 <a class="salta" href="#contenuto">Vai al contenuto</a>
 {% if staging %}
 <div class="staging">
-  <p>Versione di prova del nuovo sito. Gli ordini non sono ancora attivi.</p>
+  <p>{% if dati.ordini.api %}Versione di prova: pagamenti finti, nessuna tesi viene stampata o spedita.{% else %}Versione di prova del nuovo sito. Gli ordini non sono ancora attivi.{% endif %}</p>
 </div>
 {% endif %}
 <header class="testata">

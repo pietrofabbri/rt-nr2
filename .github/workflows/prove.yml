@@ -1,0 +1,38 @@
+name: Prove del sito e degli ordini
+
+on:
+  push:
+    branches: [main, "cantiere/**"]
+    paths: ["src/**", "ordini/**", "strumenti/**", "worker/**", ".github/workflows/prove.yml"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install --quiet jinja2
+      - name: Pagine, link, prezzi, reindirizzamenti
+        run: python strumenti/prova_sito.py
+      - name: Ordini e collegamenti
+        run: node --test ordini/prove.test.mjs ordini/collegamenti.test.mjs worker/test.mjs
+      - name: Programma vero nel motore di Cloudflare, senza conti
+        run: |
+          npm i --no-save --prefix "$RUNNER_TEMP/w" wrangler@4.177.0
+          WRANGLER="$RUNNER_TEMP/w/node_modules/.bin/wrangler" node ordini/locale/prova-worker.mjs
+      - name: Percorso nel browser, telefono e computer
+        run: |
+          npm i --prefix "$RUNNER_TEMP/p" playwright@1.63.0
+          "$RUNNER_TEMP/p/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/p/node_modules" node ordini/locale/prova-browser.mjs

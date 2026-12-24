@@ -361,7 +361,11 @@
     ]);
   }
 
-  form.addEventListener("input", function (e) { if (e.target.id !== "facciate") e.target.removeAttribute("aria-invalid"); });
+  form.addEventListener("input", function (e) {
+    if (e.target.id === "facciate") return;
+    if (e.target.getAttribute("aria-invalid") === "true") { erroreTappa(5, ""); errore(""); } // corretto il campo, il messaggio non serve più
+    e.target.removeAttribute("aria-invalid");
+  });
 
   function ordine() {
     var r = scelto("copertina"), foil = scelto("testo");

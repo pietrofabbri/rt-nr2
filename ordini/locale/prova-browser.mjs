@@ -63,6 +63,7 @@ async function percorso(nome, opzioni, corriere) {
     await g.fill("#c-via", "Via di Prova 1"); await g.fill("#c-cap", "44121"); await g.fill("#c-citta", "Ferrara"); await g.selectOption("#c-provincia", "FE");
   }
   assert.equal(await g.locator('[data-tappa="5"] [aria-invalid="true"]').count(), 0, "il campo corretto non resta rosso");
+  assert.equal(await g.locator('[data-tappa="5"] .tappa__errore').isVisible(), false, "il messaggio sparisce con l'errore");
   await largo("consegna"); await foto("5-consegna");
   await avanti();
   await g.click("#ordina");
