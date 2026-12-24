@@ -47,7 +47,7 @@ Il sito in lavorazione è pubblicato su GitHub Pages: <https://pietrofabbri.gith
 | Ordini, pagamenti e laboratorio (non ancora pubblicati) | `ordini/` |
 | Bozze delle pagine legali (non pubblicate) | `src/legali/` |
 | Stile e script | `src/assets/` |
-| Lettura dei PDF nel browser | `src/assets/vendor/pdfjs/`: pdf.js 4.10.38 di Mozilla, licenza Apache 2.0 |
+| Lettura dei PDF nel browser | `src/assets/vendor/pdfjs/`: pdf.js 4.10.38 di Mozilla, versione "legacy" (pdfjs-dist, cartella legacy/build) perché funzioni anche sui telefoni non recenti; licenza Apache 2.0 |
 
 Per provarlo in locale: `pip install jinja2`, poi `python3 strumenti/build.py` e apri `dist/index.html`. Le prove: `python3 strumenti/prova_sito.py` per le pagine, `node --test ordini/*.test.mjs` per gli ordini. Il percorso d'ordine completo, con servizi finti: `node ordini/locale/server.mjs` ([come funziona](docs/flusso-ordine.md)).
 
