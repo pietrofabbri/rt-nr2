@@ -13,7 +13,7 @@ permissions:
 jobs:
   prove:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,3 +36,7 @@ jobs:
           npm i --prefix "$RUNNER_TEMP/p" playwright@1.63.0 axe-core@4
           "$RUNNER_TEMP/p/node_modules/.bin/playwright" install --with-deps chromium
           AXE="$RUNNER_TEMP/p/node_modules/axe-core/axe.min.js" NODE_PATH="$RUNNER_TEMP/p/node_modules" node ordini/locale/prova-browser.mjs
+      - name: Tutte le pagine a tre larghezze, link e sola tastiera
+        run: AXE="$RUNNER_TEMP/p/node_modules/axe-core/axe.min.js" NODE_PATH="$RUNNER_TEMP/p/node_modules" node ordini/locale/prova-pagine.mjs
+      - name: L'ordine di prova della guida, con i guasti
+        run: LEGGERA=1 WRANGLER="$RUNNER_TEMP/w/node_modules/.bin/wrangler" NODE_PATH="$RUNNER_TEMP/p/node_modules" node ordini/locale/prova-ordine.mjs

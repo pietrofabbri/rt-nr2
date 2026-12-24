@@ -96,6 +96,14 @@ Stripe ha carte finte per la modalità test. Le più usate *(da verificare sulla
 
 Usa la tua email. L'avviso per il laboratorio arriva davvero a `info@rilegaretesi.it`: avvisa chi la legge.
 
+**Già provato con simulatori** (24 dicembre): tutte le righe della tabella, più i guasti. Il programma era quello vero, nel motore di Cloudflare sul computer. Stripe, email e telefoni erano finti. A mano resta quello che un simulatore non vede, in tre prove brevi:
+
+1. **Da un iPhone vero**, con rete mobile e una tesi vera di almeno 100 MB: scegli il file, paga con `4000 0025 0000 3155` *(da verificare: è la carta che chiede il 3D Secure)*, annulla la verifica, poi completala. Guarda che la pagina non si chiuda da sola mentre legge il file.
+2. **Da un Android vero**: a metà caricamento attiva la modalità aereo, poi toglila e ripremi.
+3. **Nella posta**: le due email sono arrivate, e non nello spam. In laboratorio apri il PDF e stampane una pagina.
+
+La tabella resta come elenco completo, se una di queste va storta.
+
 | Prova | Che cosa deve succedere |
 | --- | --- |
 | Ordine con corriere, dal telefono, con una tesi pesante | Il PDF si carica con la percentuale, poi si apre Stripe con l'importo giusto |

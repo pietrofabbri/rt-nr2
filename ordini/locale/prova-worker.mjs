@@ -38,7 +38,10 @@ for (const a of ["prova", "produzione"]) {
   assert.equal(casa.stato, 200);
   assert.match(casa.testa.get("content-security-policy") || "", /frame-ancestors 'none'/);
   for (const via of ["/configura", "/ordine", "/guide/", "/copertine/"]) assert.equal((await chiama("GET", via)).stato, 200, via);
-  for (const [da, a] of [["/acquisto-tesi/", "/configura"], ["/faq", "/domande"], ["/spedizioni/", "/spedizioni"]]) {
+  const vecchi = readFileSync(join(t, "dist/_redirects"), "utf8").split("\n").filter((x) => x.startsWith("/")).map((x) => x.split(/\s+/));
+  assert.ok(vecchi.length >= 11);
+  for (const [da, a] of vecchi) { // un salto solo, e la pagina nuova c'è
+    assert.equal((await chiama("GET", a)).stato, 200, a);
     const r = await chiama("GET", da);
     assert.deepEqual([r.stato, new URL(r.testa.get("location"), sito).pathname], [301, a], da);
   }

@@ -21,7 +21,7 @@ article h3{margin:0 0 .4rem;font-size:1.05rem}article p{margin:.25rem 0;overflow
 <h1>Laboratorio</h1>
 <div class="strumenti">
 <form id="cerca"><label>Numero d'ordine<input id="numero" inputmode="numeric" size="8"></label></form>
-<label>Ordini pagati nel mese<input id="mese" type="month"></label><button id="scarica" type="button">Scarica il foglio</button>
+<label>Ordini pagati nel mese<input id="mese" type="month" placeholder="2027-01"></label><button id="scarica" type="button">Scarica il foglio</button>
 <button id="ricarica" type="button">Aggiorna</button>
 </div>
 <p id="messaggio" class="avviso" role="status"></p>
@@ -99,7 +99,7 @@ function nelBrowser() {
   $("ricarica").onclick = () => carica();
   $("scarica").onclick = () => {
     const mese = $("mese").value;
-    if (!/^\d{4}-\d{2}$/.test(mese)) return dici("Scegli prima il mese.");
+    if (!/^\d{4}-\d{2}$/.test(mese)) return dici("Scegli prima il mese. Se devi scriverlo, così: 2027-01.");
     location.href = "/api/laboratorio/ordini.csv?mese=" + mese;
   };
   carica();

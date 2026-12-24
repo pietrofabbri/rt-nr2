@@ -148,6 +148,20 @@ try {
     await g.chiudi();
   });
 
+  await scenario("Telefono non recente: il PDF si legge anche senza le novità dei browser degli ultimi anni", async () => {
+    // Come un iPhone fermo a iOS 16 o 17.3: mancano queste funzioni, nella pagina e nel lavoratore di pdf.js
+    const togli = "delete Promise.withResolvers; delete Promise.try; delete Uint8Array.fromBase64; delete Uint8Array.prototype.toBase64; delete Uint8Array.prototype.toHex; delete Array.fromAsync; delete URL.parse; delete AbortSignal.any;";
+    const g = await apri(iPhone);
+    await g.addInitScript(togli);
+    await g.context().route(/pdf\.worker\.mjs/, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: togli + (await x.text()) }); });
+    await g.goto(sito + "/configura");
+    assert.equal(await g.evaluate(() => typeof Promise.withResolvers), "undefined");
+    await scegliPdf(g, normale);
+    assert.match(await esito(g), /34 facciate/);
+    await g.getByText("pagine a colori").first().waitFor({ timeout: 30000 });
+    await g.chiudi();
+  });
+
   await scenario("Android: rete che cade durante il caricamento, si riparte dal punto giusto", async () => {
     const g = await apri(android);
     const byte = Buffer.concat([readFileSync(normale), Buffer.from("\n%"), Buffer.alloc(PEZZO * 3, 65)]);

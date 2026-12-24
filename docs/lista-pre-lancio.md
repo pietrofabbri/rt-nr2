@@ -58,7 +58,7 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Prezzi e copertine aggiornati | Confrontare `src/data/catalogo.json` (copia del 24/10/2026) con il Registro VLC | **da provare** | Pietro |
 | PDF finto, protetto o danneggiato | Un file di testo rinominato e un PDF con password | **ok**: messaggi chiari | Claude |
 | Pagine bianche, orizzontali, non A4 | PDF con una pagina per ogni caso | **ok**: segnalate tutte | Claude |
-| Tesi vera e pesante | Un PDF da 100 MB o più, da un telefono non recente | **pronto**: il file parte a pezzi da 8 MB e riprende dopo un'interruzione. **da provare** con un PDF vero da 100 MB | Pietro |
+| Tesi vera e pesante | Un PDF da 100 MB o più, da un telefono non recente | **ok** con simulatori: 400 facciate miste, 200 MB, arrivate identiche. **corretto**: su telefoni con sistema di qualche anno fa ogni PDF risultava «danneggiato». **da provare** su un telefono vero, per la memoria | Pietro |
 | Oltre 500 facciate | PDF da 501 facciate | **corretto**: diceva «le abbiamo inserite nel prezzo» e lasciava proseguire senza totale | Claude |
 | Salto diretto al riepilogo | Clic su «6 Riepilogo» senza facciate | **corretto**: mostrava un totale vuoto | Claude |
 | Dati del cliente | Cercare nome, email, telefono, indirizzo | **corretto**: nome, email, telefono facoltativo e indirizzo. Provincia da un elenco, CAP controllato, niente testi tagliati di nascosto | Claude |
@@ -67,7 +67,7 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Caricamento del PDF, ordine, email, stato dell'ordine, pannello | Seguire gli otto passi di [architettura-produzione](architettura-produzione.md) | **pronto**: provati nel motore di Cloudflare in locale, con Stripe e Resend finti ([flusso-ordine](flusso-ordine.md)) | Claude |
 | Prezzo ricalcolato dal server | Ordine di prova con prezzo cambiato nel browser: deve valere quello del server | **ok**: totale cambiato, facciate false o codice inventato fermano l'ordine | Claude |
 | Conti Cloudflare, Stripe e Resend | Aprirli a nome di Volta la carta, con verifica in due passaggi | **da provare** | Titolare |
-| Pagamento di prova | Stripe in modalità test: riuscito, rifiutato, annullato, doppio clic, rimborso | **pronto** in locale: riuscito, annullato, doppio, in ritardo, importo diverso, conferma persa o ripetuta. **da provare** in modalità test ([guida](guida-lancio.md), passo 6) | Claude, poi Pietro |
+| Pagamento di prova | Stripe in modalità test: riuscito, rifiutato, annullato, doppio clic, rimborso | **ok** con uno Stripe finto: accettato, rifiutato, 3D Secure annullato, doppio clic, conferma doppia, in ritardo, fuori ordine, falsa, persa. **corretto**: tornando indietro si poteva perdere l'ordine, e con la conferma in ritardo la pagina invitava a pagare di nuovo. **da provare** in modalità test ([guida](guida-lancio.md), passo 6) | Claude, poi Pietro |
 | Ordine vero, dall'inizio alla fine | Pagare una tesi vera, stamparla, spedirla o ritirarla, poi rimborsarla | **da provare**: ultimo controllo prima del via | Pietro |
 | Cancellazione dei PDF dopo 30 giorni | Regola attiva su R2 e prova con una scadenza breve | **corretto**: ora si cancellano anche i file rimasti a metà o sostituiti. Seconda rete: la regola di R2 dopo 31 giorni. **da provare** su R2 | Claude |
 
@@ -107,9 +107,9 @@ Prove con Chromium a 320, 375 e 1366 punti di larghezza.
 | Menu da telefono | Aprire la home a 375 punti | **corretto**: c'è il pulsante «Menu» | Claude |
 | Accessibilità automatica | axe-core su tutte le pagine e su tutti i passi | **ok**: axe-core su tutte le pagine a tre larghezze e sui passi 5 e 6, errori compresi. Corretti i pulsanti «Modifica» del riepilogo | Claude |
 | Contrasto | axe-core | **ok** dove è misurabile. **da provare** a occhio 13 testi della home su sfumature, soprattutto la copertina finta | Pietro |
-| Uso da tastiera | Passo «Consegna» con il solo tasto Tab | **ok** sul passo «Consegna»: il punto attivo si vede e dopo un errore si arriva al campo sbagliato. Il resto è da ripetere a mano | Claude |
+| Uso da tastiera | Passo «Consegna» con il solo tasto Tab | **ok** sul passo «Consegna»: il punto attivo si vede e dopo un errore si arriva al campo sbagliato. **ok** anche tutto l'ordine, dalla home alla cassa. Corretti: «Vai al contenuto» nascosto dietro la testata, campi coperti dalla barra in basso | Claude |
 | Lettore di schermo | VoiceOver o NVDA, dalla home al pagamento | **da provare** | Pietro |
-| iPhone e Android veri | Percorso completo su Safari e Chrome, con rete mobile | **da provare** | Pietro |
+| iPhone e Android veri | Percorso completo su Safari e Chrome, con rete mobile | **ok** con simulatori e in WebKit, il motore più vicino a Safari. **da provare** le tre prove brevi della [guida](guida-lancio.md), passo 6 | Pietro |
 
 L'accessibilità per legge non è obbligatoria per le microimprese che vendono servizi. Resta consigliata ([migliorie](migliorie.md), G8).
 
@@ -247,4 +247,4 @@ Se il passaggio si fa lunedì 18, le ultime tre righe slittano di un giorno lavo
 
 ## Che cosa non è stato controllato
 
-Il sito attuale, i servizi reali (Stripe, Cloudflare, Resend, posta) e i DNS non sono stati toccati né aperti. I collegamenti sono scritti sui pacchetti ufficiali dei fornitori, perché i loro siti di documentazione non si potevano aprire. Le prove nel browser sono solo su Chromium: Safari e Firefox mancano.
+Il sito attuale, i servizi reali (Stripe, Cloudflare, Resend, posta) e i DNS non sono stati toccati né aperti. I collegamenti sono scritti sui pacchetti ufficiali dei fornitori, perché i loro siti di documentazione non si potevano aprire. Le prove nel browser sono su Chromium e, per il percorso d'ordine, su WebKitGTK: Safari su un iPhone vero e Firefox mancano.
