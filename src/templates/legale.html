@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  {% if bozza %}<p class="avviso"><strong>Bozza da far leggere a un professionista.</strong> Non è un testo in vigore e non è consulenza legale. Le parti tra parentesi quadre vanno completate.</p>{% endif %}
+{% block testo %}{% endblock %}
+</article>
+{% endblock %}

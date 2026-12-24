@@ -13,8 +13,6 @@
 /contattaci /contatti 301
 /contattaci/ /contatti 301
 
-# In attesa: la pagina nuova non esiste ancora. Togliere il cancelletto quando c'è.
-# /termini-e-condizioni/ (pagina delle condizioni di vendita)
-# /privacy/ (pagina della privacy)
+# /termini-e-condizioni/ e /privacy/ li aggiunge strumenti/build.py quando le pagine legali sono approvate.
 # Da verificare sul sito vecchio: carrello, cassa e area personale di WooCommerce verso /configura.
 # /wp-content/uploads/… nessun reindirizzamento: prima si copiano le foto nel progetto.

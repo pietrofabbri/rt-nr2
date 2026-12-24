@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -88,6 +89,44 @@ def controlla_link(nome: str, cartella: Path, pagine: dict[str, Pagina], produzi
                 verifica((cartella / u.path.lstrip("/")).is_file(), f"{nome} {rel}: link rotto {link}")
 
 
+def prova_legali(t: Path) -> None:
+    """Le pagine legali: mai pubblicate come bozze, complete quando sono approvate. Su una copia del progetto."""
+    copia = t / "copia"
+    shutil.copytree(RADICE, copia, ignore=shutil.ignore_patterns(".git", "node_modules", "dist"))
+    catalogo = copia / "src/data/catalogo.json"
+    originale = json.loads(catalogo.read_text(encoding="utf-8"))
+    nomi = {"condizioni-di-vendita.html", "garanzia-e-recesso.html", "privacy.html"}
+
+    def lancia(*opzioni: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run([sys.executable, str(copia / "strumenti/build.py"), "--uscita", str(t / "legali"), *opzioni], capture_output=True, text=True)
+
+    def scrivi(approvate: str | None, rea: str | None, giorni: int | None) -> None:
+        dati = json.loads(json.dumps(originale))
+        dati["legali"] = {"approvate": approvate, "rea": rea, "pec": rea and "prova@pec.example"}
+        dati["ordini"]["giorni_dati_non_pagati"] = giorni
+        catalogo.write_text(json.dumps(dati), encoding="utf-8")
+
+    scrivi(None, None, None)
+    verifica(lancia("--produzione").returncode == 0 and not any((t / "legali" / n).exists() for n in nomi), "legali: pubblicate senza approvazione")
+    verifica(lancia("--produzione", "--bozze-legali").returncode != 0, "legali: bozze ammesse in produzione")
+    verifica(lancia("--bozze-legali").returncode == 0 and all("Bozza da far leggere" in (t / "legali" / n).read_text() for n in nomi), "legali: bozza senza avviso")
+    (copia / "src/assets/img/avviso-garanzia-legale.png").write_bytes(b"prova")
+    for caso in [("2027-01-10", None, 60), ("2027-01-10", "FE-1", None), ("2027-01-10", "FE-1", 60)]:
+        scrivi(*caso)
+        verifica(lancia("--produzione").returncode != 0, f"legali: approvate anche se incomplete {caso}")
+    for p in (copia / "src/legali").glob("*.html"):  # come se qualcuno le avesse completate
+        p.write_text(re.sub(r"\[DA COMPLETARE[^\]]*\]", "testo", p.read_text(encoding="utf-8")), encoding="utf-8")
+    r = lancia("--produzione", "--api-ordini", "/api")
+    verifica(r.returncode == 0, f"legali: complete ma non si costruiscono {r.stderr[-300:]}")
+    if r.returncode == 0:
+        pagine = {p.relative_to(t / "legali").as_posix(): Pagina(p.read_text(encoding="utf-8")) for p in (t / "legali").rglob("*.html")}
+        controlla_link("legali", t / "legali", pagine, True)
+        verifica(all("/privacy" in p.link or "privacy" in p.link or "../privacy" in p.link for p in pagine.values()), "legali: manca il link in una pagina")
+        verifica("condizioni-di-vendita" in pagine["configura.html"].link, "legali: manca il richiamo prima del pagamento")
+        testo = (t / "legali/condizioni-di-vendita.txt").read_text(encoding="utf-8")
+        verifica(testo.startswith("Condizioni di vendita\n") and "<" not in testo and "su misura" in testo and "Bozza" not in testo, "legali: testo da allegare")
+
+
 def main() -> int:
     dati = json.loads((RADICE / "src/data/catalogo.json").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as t:
@@ -153,6 +192,8 @@ def main() -> int:
             verifica(r[1] in esistenti, f"_redirects: {r[1]} non esiste")
             verifica(r[1] not in sorgenti, f"_redirects: {r[0]} fa più di un salto")
             verifica(r[0] not in esistenti, f"_redirects: {r[0]} copre una pagina vera")
+
+        prova_legali(Path(t))
 
     for e in errori:
         print("ERRORE:", e)

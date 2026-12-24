@@ -55,7 +55,7 @@
   <div class="piede__in">
     <div>
       <p class="piede__marchio">rilegaretesi</p>
-      <p>Un marchio di {{ dati.bottega.ragione_sociale }}, editoria e legatoria.<br>{{ dati.bottega.indirizzo }}<br>P.IVA {{ dati.bottega.piva }}</p>
+      <p>Un marchio di {{ dati.bottega.ragione_sociale }}, editoria e legatoria.<br>{{ dati.bottega.indirizzo }}<br>P.IVA {{ dati.bottega.piva }}{% if dati.legali.rea %}, REA {{ dati.legali.rea }}{% endif %}{% if dati.legali.pec %}<br>PEC {{ dati.legali.pec }}{% endif %}</p>
     </div>
     <div>
       <p><a href="tel:+390532208932">0532 208932</a><br><a href="mailto:info@rilegaretesi.it">info@rilegaretesi.it</a><br>Orari della bottega: {{ dati.bottega.orari }}</p>
@@ -69,6 +69,11 @@
       <a href="{{ su }}domande.html">Domande frequenti</a>
       <a href="{{ su }}chi-siamo.html">Chi siamo</a>
       <a href="{{ su }}contatti.html">Contatti</a>
+      {% if legali %}
+      <a href="{{ su }}condizioni-di-vendita.html">Condizioni di vendita</a>
+      <a href="{{ su }}garanzia-e-recesso.html">Garanzia legale e recesso</a>
+      <a href="{{ su }}privacy.html">Privacy</a>
+      {% endif %}
     </nav>
   </div>
 </footer>

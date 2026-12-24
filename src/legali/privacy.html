@@ -1,0 +1,49 @@
+{% extends "legale.html" %}
+{% block titolo %}Privacy: come usiamo i tuoi dati e il tuo PDF | rilegaretesi{% endblock %}
+{% block descrizione %}Quali dati chiediamo per stampare la tesi, per quanto teniamo ordine e PDF, chi li riceve e quali sono i tuoi diritti.{% endblock %}
+{% block testo %}
+  <h1>Privacy</h1>
+  <p>Informativa sul trattamento dei dati personali (articolo 13 del Regolamento UE 2016/679). Aggiornata il [DA COMPLETARE: data].</p>
+  <p><strong>In breve:</strong> usiamo i tuoi dati solo per fare e consegnare la tesi. Il PDF si cancella 30 giorni dopo il caricamento. Non facciamo pubblicità né profili, e questo sito non usa cookie di tracciamento.</p>
+
+  <h2>1. Chi decide come usarli</h2>
+  <p>Titolare del trattamento: {{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, partita IVA {{ dati.bottega.piva }}. Per ogni domanda sui dati: {{ dati.bottega.email }}, {{ dati.bottega.telefono }}.</p>
+
+  <h2>2. Quali dati, perché e per quanto</h2>
+  <div class="tabella-larga" tabindex="0" role="region" aria-label="Dati, motivi e tempi">
+  <table class="tabella">
+    <thead><tr><th scope="col">Dati</th><th scope="col">Perché</th><th scope="col">Base giuridica</th><th scope="col">Per quanto</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Nome, email, telefono se lo lasci, indirizzo, giorno della laurea, scelte dell'ordine</th><td>Fare la tesi, consegnarla, avvisarti</td><td>Contratto (art. 6, par. 1, lett. b)</td><td>[DA COMPLETARE: di solito 10 anni per i dati richiesti da fisco e codice civile]</td></tr>
+      <tr><th scope="row">Dati della fattura, se la chiedi</th><td>Emettere e conservare la fattura</td><td>Obbligo di legge (lett. c)</td><td>10 anni</td></tr>
+      <tr><th scope="row">Il PDF della tesi</th><td>Stamparla</td><td>Contratto (lett. b)</td><td>30 giorni dal caricamento, poi si cancella da solo</td></tr>
+      <tr><th scope="row">Ordini iniziati e mai pagati</th><td>Permetterti di completarli</td><td>Passi prima del contratto (lett. b)</td><td>[DA COMPLETARE: giorni, almeno 30. Lo stesso numero va scritto nel catalogo, giorni_dati_non_pagati]</td></tr>
+      <tr><th scope="row">Indirizzo di rete (IP)</th><td>Fermare gli abusi e far funzionare il sito</td><td>Legittimo interesse alla sicurezza (lett. f)</td><td>[DA COMPLETARE: tempi dei registri di Cloudflare]</td></tr>
+      <tr><th scope="row">Messaggi che ci mandi</th><td>Risponderti</td><td>Contratto o legittimo interesse</td><td>[DA COMPLETARE: mesi]</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Facciamo ogni giorno una copia di sicurezza degli ordini, senza i PDF, e la teniamo due settimane. Un dato cancellato può quindi restare nelle copie ancora per quel tempo.</p>
+  <p>Senza nome, email, file e, se vuoi il corriere, indirizzo non possiamo fare l'ordine. Telefono e giorno della laurea sono facoltativi.</p>
+
+  <h2>3. Che cosa c'è nella tua tesi</h2>
+  <p>Non leggiamo il contenuto della tesi se non quanto serve a controllare la stampa, e non la diamo ad altri. Se contiene dati di altre persone, sta a te poterli usare.</p>
+  <p>Il controllo delle pagine nel configuratore avviene sul tuo dispositivo: il file parte solo quando premi «Paga e invia il PDF». Anche la foto del vestito, se usi l'abbinamento dei colori, resta sul tuo dispositivo.</p>
+
+  <h2>4. Chi li riceve</h2>
+  <ul>
+    <li><strong>Cloudflare</strong>: ospita il sito, gli ordini e i PDF, in archivi collocati nell'Unione europea.</li>
+    <li><strong>Stripe</strong>: gestisce il pagamento. Riceve email, importo e numero dell'ordine; i dati della carta li raccoglie lei.</li>
+    <li><strong>Resend</strong>: spedisce le email sull'ordine.</li>
+    <li><strong>{{ dati.ordini.corriere }}</strong> [DA COMPLETARE: e Poste Italiane per le raccomandate]: riceve nome, indirizzo e contatti per la consegna.</li>
+    <li>[DA COMPLETARE: fornitore della casella di posta, commercialista, programma delle fatture.]</li>
+  </ul>
+  <p>Alcuni fornitori hanno sede negli Stati Uniti o possono trattare dati da lì. In quel caso il trasferimento si basa su [DA COMPLETARE: per ciascun fornitore, decisione di adeguatezza UE-USA o clausole contrattuali tipo]. Non vendiamo dati a nessuno.</p>
+
+  <h2>5. Cookie</h2>
+  <p>Questo sito non usa cookie. La pagina di pagamento è di Stripe, che può usare i suoi per la sicurezza: vale la sua informativa. [DA COMPLETARE: ricontrollare il giorno del lancio, anche per le statistiche di Cloudflare se si attivano.]</p>
+
+  <h2>6. I tuoi diritti</h2>
+  <p>Puoi chiederci di vedere, correggere, cancellare o ricevere i tuoi dati, di limitarne l'uso o di opporti. Scrivi a {{ dati.bottega.email }}: rispondiamo entro un mese. Alcuni dati dobbiamo conservarli per legge, come quelli delle fatture. Se pensi che qualcosa non vada puoi fare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+  <p>Non prendiamo decisioni automatiche che abbiano effetti su di te.</p>
+{% endblock %}

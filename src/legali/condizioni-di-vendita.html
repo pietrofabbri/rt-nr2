@@ -1,0 +1,51 @@
+{% extends "legale.html" %}
+{% block titolo %}Condizioni di vendita | rilegaretesi{% endblock %}
+{% block descrizione %}Come si conclude l'ordine, prezzi, consegna, recesso e garanzia legale per le tesi stampate e rilegate da Volta la carta.{% endblock %}
+{% block testo %}
+  <h1>Condizioni di vendita</h1>
+  <p>Versione [DA COMPLETARE: numero], in vigore dal [DA COMPLETARE: data].</p>
+
+  <h2>1. Chi vende</h2>
+  <p>{{ dati.bottega.ragione_sociale }}, {{ dati.bottega.indirizzo }}, partita IVA {{ dati.bottega.piva }}, REA {{ dati.legali.rea or "[DA COMPLETARE: numero REA]" }}. Telefono {{ dati.bottega.telefono }}, email {{ dati.bottega.email }}, PEC {{ dati.legali.pec or "[DA COMPLETARE: indirizzo PEC]" }}. «rilegaretesi» è un suo marchio.</p>
+
+  <h2>2. A chi si applicano</h2>
+  <p>Queste condizioni valgono per gli ordini fatti su questo sito. Le regole pensate per i consumatori, cioè per chi compra per scopi personali e non di lavoro, non valgono per aziende, enti e professionisti. A ogni ordine si applica la versione in vigore quando è stato fatto: la alleghiamo all'email di conferma.</p>
+
+  <h2>3. Che cosa vendiamo</h2>
+  <p>Stampiamo e rileghiamo la tua tesi a partire dal PDF che carichi, con la copertina, la scritta e le opzioni che scegli. Ogni tesi è fatta su misura. I colori sullo schermo possono essere un po' diversi da quelli veri. In copertina stampiamo il frontespizio del tuo PDF, sistemando gli allineamenti.</p>
+
+  <h2>4. Prezzi</h2>
+  <p>I prezzi sono in euro [DA COMPLETARE: confermare «e comprendono l'IVA»]. Prima di pagare vedi il totale, spedizione compresa. Il prezzo che vale è quello mostrato nel riepilogo.</p>
+
+  <h2>5. Come si conclude l'ordine</h2>
+  <ol>
+    <li>Configuri la tesi, carichi il PDF e scrivi i tuoi dati. Fino al pagamento puoi tornare indietro e correggere.</li>
+    <li>Con il pulsante «Paga e invia il PDF» passi alla pagina di pagamento.</li>
+    <li>Il contratto è concluso quando il pagamento riesce. Ti mandiamo un'email di conferma con il riepilogo e queste condizioni.</li>
+  </ol>
+  <p>Se non possiamo eseguire l'ordine, per esempio perché il file non si può stampare o un materiale è finito, ti avvisiamo e, se non troviamo una soluzione che ti va bene, ti restituiamo quello che hai pagato. Il contratto è in italiano. Conserviamo l'ordine e puoi vederne lo stato dal link nell'email.</p>
+
+  <h2>6. Pagamento</h2>
+  <p>Si paga online sulla pagina protetta di Stripe. Non vediamo e non conserviamo i dati della carta. [DA COMPLETARE: elenco dei metodi accettati.]</p>
+
+  <h2>7. Il file</h2>
+  <p>Stampiamo il PDF come lo riceviamo: contenuto, impaginazione ed errori del testo restano sotto la tua responsabilità. Caricandolo confermi di avere il diritto di farlo stampare. Se ti accorgi di uno sbaglio chiamaci subito: se non abbiamo ancora stampato, fermiamo il lavoro. Il file si cancella 30 giorni dopo il caricamento.</p>
+
+  <h2>8. Consegna</h2>
+  <p>Consegniamo in Italia con corriere, o puoi ritirare la tesi in bottega. La lavorazione dura al più {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi; il configuratore ti mostra la data di spedizione prima di pagare. I tempi del corriere sono indicativi. [DA COMPLETARE: tempi nelle zone servite con raccomandata.]</p>
+  <p>Il rischio che il pacco si perda o si rovini passa a te solo quando lo ricevi. Se arriva danneggiato, fotografalo e scrivici appena puoi: ci aiuta a rimediare in fretta, ma non è una condizione per far valere i tuoi diritti.</p>
+
+  <h2 id="recesso">9. Recesso</h2>
+  <p><strong>Le tesi sono fatte su misura, quindi non si possono restituire per ripensamento.</strong> Il diritto di recesso di 14 giorni previsto per gli acquisti a distanza non si applica ai beni confezionati su misura o chiaramente personalizzati (articolo 59, comma 1, lettera c, del Codice del consumo). Restano tutti i tuoi diritti se la tesi ha un difetto.</p>
+  <p>Finché non abbiamo iniziato a lavorarla puoi chiederci di annullare l'ordine: ti restituiamo l'intera somma. [DA COMPLETARE: confermare rimborso intero ed entro quanti giorni.]</p>
+
+  <h2 id="garanzia">10. Garanzia legale</h2>
+  <p>Se sei un consumatore hai la garanzia legale di conformità (articoli 128 e seguenti del Codice del consumo): rispondiamo dei difetti presenti alla consegna che si manifestano entro due anni. Hai diritto alla riparazione o alla sostituzione senza spese e, quando la legge lo prevede, alla riduzione del prezzo o alla risoluzione del contratto. Per farla valere scrivici o chiamaci. Vedi anche la pagina <a href="garanzia-e-recesso.html">Garanzia e recesso</a>.</p>
+
+  <h2>11. Reclami e controversie</h2>
+  <p>Per un reclamo scrivi a {{ dati.bottega.email }} con il numero dell'ordine: rispondiamo entro [DA COMPLETARE: giorni]. [DA COMPLETARE: dire se si aderisce a un organismo di risoluzione alternativa delle controversie, e quale.]</p>
+  <p>Vale la legge italiana. Per le controversie con un consumatore è competente il giudice del luogo in cui il consumatore ha la residenza o il domicilio.</p>
+
+  <h2>12. Dati personali</h2>
+  <p>Come usiamo i tuoi dati e il tuo file è scritto nella pagina <a href="privacy.html">Privacy</a>.</p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "legale.html" %}
+{% block titolo %}Garanzia legale e recesso | rilegaretesi{% endblock %}
+{% block descrizione %}Che cosa fare se la tesi ha un difetto, quanto dura la garanzia legale e perché un prodotto su misura non si può restituire per ripensamento.{% endblock %}
+{% block testo %}
+  <h1>Garanzia legale e recesso</h1>
+
+  <h2>Se la tesi ha un difetto</h2>
+  <p>Scrivici a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a> o chiamaci allo {{ dati.bottega.telefono }}, con il numero dell'ordine e, se puoi, una foto. Se l'errore è nostro la rifacciamo gratis, spedizione compresa. [DA COMPLETARE: confermare «spedizione compresa».]</p>
+  <p>Prima ci avvisi, prima rimediamo: con una laurea in vista conta. Non è però un termine: la garanzia legale vale per i difetti che si manifestano entro due anni dalla consegna.</p>
+
+  <h2 id="avviso">Avviso europeo sulla garanzia legale</h2>
+  {% if avviso %}
+  <p><img class="avviso-garanzia" src="{{ avviso }}" alt="[DA COMPLETARE: trascrivere qui il testo dell'avviso ufficiale]"></p>
+  {% else %}
+  <p>[DA COMPLETARE: qui va l'avviso armonizzato ufficiale, a colori e senza modifiche. Si scarica in italiano dalla <a href="https://www.mimit.gov.it/it/normativa/notifiche-e-avvisi/avviso-armonizzato-ed-etichetta-di-durabilita-armonizzata">pagina del Ministero</a> e si salva come src/assets/img/avviso-garanzia-legale.png]</p>
+  {% endif %}
+
+  <h2>Perché non si può restituire</h2>
+  <p>Ogni tesi è stampata e rilegata per una sola persona. Per i beni su misura o personalizzati la legge esclude il diritto di ripensamento di 14 giorni (articolo 59, comma 1, lettera c, del Codice del consumo). L'esclusione riguarda solo il ripensamento: se c'è un difetto valgono i diritti scritti sopra.</p>
+  <p>Hai cambiato idea subito dopo l'ordine? Chiamaci: se non abbiamo iniziato a lavorare la tesi, annulliamo.</p>
+
+  <h2>Per saperne di più</h2>
+  <p>Le regole complete sono nelle <a href="condizioni-di-vendita.html#garanzia">condizioni di vendita</a>.</p>
+{% endblock %}

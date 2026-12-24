@@ -17,10 +17,12 @@ canonical e sitemap.xml. Lo staging resta chiuso ai motori di ricerca.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import re
 import shutil
+from html import unescape
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -134,9 +136,25 @@ def briciole(passi: list[tuple[str, str]]) -> dict:
     }
 
 
-def reindirizzamenti() -> str:
+def reindirizzamenti(legali: bool) -> str:
     """Il file _redirects di Cloudflare: ogni riga attiva deve arrivare in un salto solo."""
-    return (SRC / "_redirects").read_text(encoding="utf-8")
+    testo = (SRC / "_redirects").read_text(encoding="utf-8")
+    if legali:
+        testo += "\n/termini-e-condizioni /condizioni-di-vendita 301\n/termini-e-condizioni/ /condizioni-di-vendita 301\n/privacy/ /privacy 301\n"
+    return testo
+
+
+SEGNAPOSTO = "[DA COMPLETARE"
+AVVISO = "assets/img/avviso-garanzia-legale.png"
+
+
+def solo_testo(html: str) -> str:
+    """Le condizioni in testo semplice, da allegare all'email di conferma: restano al cliente anche se la pagina cambia."""
+    corpo = re.search(r"<article[^>]*>(.*?)</article>", html, re.S).group(1)
+    corpo = re.sub(r"\s+", " ", corpo)
+    corpo = re.sub(r"<li>", "\n- ", re.sub(r"</?(?:h[1-6]|p|ol|ul)[^>]*>", "\n", corpo))
+    corpo = unescape(re.sub(r"<[^>]+>", "", corpo))
+    return re.sub(r"\n\s*\n+", "\n\n", re.sub(r" *\n *", "\n", corpo)).strip() + "\n"
 
 
 def main() -> None:
@@ -144,7 +162,10 @@ def main() -> None:
     ap.add_argument("--produzione", action="store_true")
     ap.add_argument("--uscita", type=Path, default=DIST, help="cartella di destinazione (viene svuotata)")
     ap.add_argument("--api-ordini", default=os.environ.get("RT_API_ORDINI"), help="indirizzo della funzione ordini, per esempio /api")
+    ap.add_argument("--bozze-legali", action="store_true", help="mostra le bozze delle pagine legali: solo per leggerle in locale")
     a = ap.parse_args()
+    if a.produzione and a.bozze_legali:
+        raise SystemExit("Le bozze legali non si pubblicano: in produzione vanno approvate (docs/guida-lancio.md).")
     dist: Path = a.uscita
 
     dati = json.loads((SRC / "data" / "catalogo.json").read_text(encoding="utf-8"))
@@ -153,6 +174,18 @@ def main() -> None:
         dati["abbinamento"]["api_link"] = os.environ["RT_API_COLORE"].rstrip("/") + "/"
     # Senza questo indirizzo il configuratore non invia nulla.
     dati["ordini"]["api"] = a.api_ordini.rstrip("/") if a.api_ordini else None
+    # Le pagine legali nascono solo quando qualcuno le ha approvate, con la data nel catalogo.
+    approvate = dati["legali"]["approvate"]
+    if approvate:
+        dt.date.fromisoformat(approvate)
+        for campo in ("rea", "pec"):
+            if not dati["legali"][campo]:
+                raise SystemExit(f"Pagine legali approvate ma manca legali.{campo} nel catalogo.")
+        if not (SRC / AVVISO).is_file():
+            raise SystemExit(f"Pagine legali approvate ma manca l'avviso ufficiale sulla garanzia: src/{AVVISO}")
+        if not dati["ordini"]["giorni_dati_non_pagati"]:
+            raise SystemExit("Pagine legali approvate ma manca ordini.giorni_dati_non_pagati nel catalogo: è una promessa dell'informativa.")
+    legali = bool(approvate) or a.bozze_legali
     prezzi_finiture = {f["nome"]: f["prezzo"] for f in dati["finiture"]}
     for c in dati["copertine"]:
         c["prezzo"] = prezzi_finiture[c["finitura"]]
@@ -169,9 +202,10 @@ def main() -> None:
             raise SystemExit(f"{dist} non sembra un sito generato: scegli una cartella vuota.")
         shutil.rmtree(dist)
     shutil.copytree(SRC / "assets", dist / "assets")
+    (dist / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")  # se la costruzione si ferma a metà resta questo
 
     env = Environment(
-        loader=FileSystemLoader([SRC / "templates", SRC / "pages"]),
+        loader=FileSystemLoader([SRC / "templates", SRC / "pages", SRC / "legali"]),
         autoescape=select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
@@ -182,6 +216,8 @@ def main() -> None:
         attivita=lambda: attivita(dati),
         prodotto=lambda *x: prodotto(dati, *x),
         briciole=briciole,
+        legali=legali,
+        bozza=not approvate,
     )
     # Il catalogo per il browser resta quello di prima, senza i campi aggiunti per le pagine.
     pubblico = {**dati, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
@@ -192,6 +228,10 @@ def main() -> None:
         for p in sorted((SRC / "pages").rglob("*.html"))
     ]
     pagine += [(f"copertine/{f['slug']}.html", "finitura.html", {"finitura": f}) for f in dati["finiture"] if f["copertine"]]
+
+    if legali:
+        avviso = AVVISO if (SRC / AVVISO).is_file() else None
+        pagine += [(p.name, p.name, {"avviso": avviso}) for p in sorted((SRC / "legali").glob("*.html"))]
 
     indirizzi = []
     for rel, modello, extra in pagine:
@@ -209,6 +249,10 @@ def main() -> None:
             nascosta=nascosta,
             **extra,
         )
+        if approvate and SEGNAPOSTO in html:
+            raise SystemExit(f"{rel}: restano parti «{SEGNAPOSTO}…]»: le pagine approvate devono essere complete.")
+        if approvate and modello == "condizioni-di-vendita.html":
+            (dist / "condizioni-di-vendita.txt").write_text(solo_testo(html), encoding="utf-8")
         if a.produzione:
             html = senza_estensione(html)
         (dist / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -227,7 +271,7 @@ def main() -> None:
     else:
         robots = "User-agent: *\nDisallow: /\n"
     (dist / "robots.txt").write_text(robots, encoding="utf-8")
-    (dist / "_redirects").write_text(reindirizzamenti(), encoding="utf-8")
+    (dist / "_redirects").write_text(reindirizzamenti(legali), encoding="utf-8")
     shutil.copy(SRC / "_headers", dist / "_headers")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Sito generato in {dist} ({len(pagine)} pagine)")

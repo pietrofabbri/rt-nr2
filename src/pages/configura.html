@@ -324,6 +324,7 @@
         <label>Indirizzo<input type="text" id="f-indirizzo" autocomplete="street-address"></label>
       </div>
       <p class="passo__aiuto" id="riepilogo">Indica il numero di facciate per vedere il totale.</p>
+      {% if legali %}<p>Prodotto su misura: non si può restituire, salvo difetti. Pagando accetti le <a href="condizioni-di-vendita.html" target="_blank" rel="noopener">condizioni di vendita</a>. Come usiamo dati e PDF: <a href="privacy.html" target="_blank" rel="noopener">privacy</a>.</p>{% endif %}
       <button type="submit" class="bottone bottone--largo" id="ordina">Paga e invia il PDF</button>
       <div class="invio" id="invio" role="status" hidden><p id="invio-testo"></p><progress id="invio-barra" max="100" value="0" aria-label="Invio del PDF"></progress></div>
       <p class="tappa__errore" id="invio-errore" role="alert" tabindex="-1" hidden></p>
