@@ -2,7 +2,7 @@
 
 <!-- Generato da strumenti/indici.py: le modifiche qui dentro vengono sovrascritte. -->
 
-19 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
+20 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
 Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 
 ## (radice)
@@ -26,6 +26,7 @@ Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 - docs/decisioni/0009-aspetto-contemporaneo-del-sito.md · Aspetto contemporaneo del sito · proposto · Il sito passa a un aspetto attuale: Bricolage Grotesque per i titoli, angoli arrotondati, palco della copertina che prende il colore scelto; il caratt
 - docs/decisioni/0010-dominio-temporaneo-su-cloudflare-pages.md · Dominio temporaneo su Cloudflare Pages · accettato · Il sito delle tesi si prova anche su voltalacarta-tesi.pages.dev, pubblicato dall'Action insieme a GitHub Pages.
 - docs/decisioni/README.md · Decisioni del progetto · attivo · Una decisione = un file numerato, creato con python3 strumenti/nuova-decisione.py "Titolo".
-- docs/flusso-ordine.md · Flusso d'ordine: che cosa c'è e che cosa manca · proposto · Il percorso dall'invio del PDF alla consegna funziona in locale con servizi finti; elenco di stati, regole, collegamenti mancanti e scelte aperte.
-- docs/lista-pre-lancio.md · Lista di controllo pre-lancio · proposto · Cosa controllare prima di mettere online il nuovo sito il 15/01/2027: blocchi veri in testa, esiti delle prove del 24/12, reindirizzamenti e piano di
+- docs/flusso-ordine.md · Flusso d'ordine: come funziona · proposto · Il percorso dall'invio del PDF alla consegna: stati, regole, guasti previsti, prove. Pronto e provato in locale; mancano i conti e le scelte in fondo.
+- docs/guida-lancio.md · Guida al lancio, passo per passo · proposto · Per Pietro: aprire i conti, mettere le chiavi, pubblicare la prova, fare un ordine finto, passare il dominio e tornare al sito vecchio.
+- docs/lista-pre-lancio.md · Lista di controllo pre-lancio · proposto · Cosa controllare prima del lancio previsto il 15/01/2027: blocchi veri in testa, esiti delle prove del 24/12, reindirizzamenti e piano di ritorno.
 - docs/migliorie.md · Migliorie per il nuovo sito (solo traffico organico) · proposto · Elenco prioritizzato: SEO tecnica, contenuti, conversione, fiducia, recensioni, gestione, conformità 2026, integrazione con Registro VLC e Konga.
