@@ -188,12 +188,12 @@ Per usare la copia, da terminale e con l'aiuto di Claude per i comandi, **mai in
 2. In `ordini/wrangler.toml`, parte `env.produzione`, cambia `database_name` in `rilegaretesi-2`. Ripubblica: l'Action crea il nuovo archivio, vuoto.
 3. Scarica la copia e rimettila dentro, con la data giusta al posto di quella d'esempio:
 
-```bash
-npx wrangler@4.177.0 r2 object get rilegaretesi/copie/2027-01-20.json --remote --jurisdiction eu --file copia.json
-node ordini/ripristina.mjs copia.json > ripristino.sql
-npx wrangler@4.177.0 d1 execute rilegaretesi-2 --remote --file ripristino.sql
-rm copia.json ripristino.sql
-```
+   ```bash
+   npx wrangler@4.177.0 r2 object get rilegaretesi/copie/2027-01-20.json --remote --jurisdiction eu --file copia.json
+   node ordini/ripristina.mjs copia.json > ripristino.sql
+   npx wrangler@4.177.0 d1 execute rilegaretesi-2 --remote --file ripristino.sql
+   rm copia.json ripristino.sql
+   ```
 
 4. Guarda il laboratorio, poi riapri gli ordini.
 

@@ -36,6 +36,7 @@ try {
     g.on("response", (r) => { if (r.status() >= 400 && !/\/assets\/fonts\//.test(r.url()) && new URL(r.url()).pathname !== "/pagina-che-non-esiste") male(`${via}: ${r.status()} per ${r.url()}`); });
     for (via of pagine) {
       await g.goto(p.base + via);
+      await g.evaluate(() => document.fonts.ready); // con il carattere di riserva, più largo, la testata andrebbe a capo
       const dove = `${via} a ${larghezza}`;
       // Con la larghezza chiesta, non con innerWidth: su un telefono si allarga insieme alla pagina e nasconderebbe il difetto
       const largo = () => g.evaluate((L) => {
