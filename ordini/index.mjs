@@ -98,8 +98,8 @@ async function cominciaPdf(r, s, o) {
   await frena(r, s);
   const { peso } = await leggiJson(r);
   if (!Number.isInteger(peso) || peso < 6) throw new Errore(415, "Questo file non è un PDF.", "pdf");
-  const massimo = s.dati.ordini.peso_massimo_pdf_mb; // lo stesso che il configuratore dice alla scelta del file
-  if (peso > massimo * 1048576) throw new Errore(413, `Il PDF pesa più di ${massimo} MB. Scrivici.`, "pdf");
+  const massimo = s.dati.ordini.peso_massimo_pdf_mb; // lo stesso che il configuratore dice alla scelta del file; se manca non passa niente
+  if (!(peso <= massimo * 1048576)) throw new Errore(413, `Il PDF pesa più di ${massimo} MB. Scrivici.`, "pdf");
   if ((await s.archivio.quantiCaricamenti(o.numero)) >= MAX_INVII) throw new Errore(429, "Troppi invii per questo ordine. Chiamaci allo 0532 208932.");
   // Il nome lo sceglie il server: quello del cliente può contenere dati personali.
   const id = casuale(16), chiave = `tesi/${o.numero}-${id}.pdf`;
@@ -213,6 +213,7 @@ export async function registraPagamento(s, sessione, fallito = false) {
     if (!passato) {
       // Due conferme nello stesso istante: se l'altra ha registrato questo pagamento, non c'è niente da segnalare.
       const ora = await s.archivio.perNumero(o.numero);
+      if (ora.pagamento_id !== pagamento) await s.archivio.togliAvviso(o.numero, GIA_PAGATO); // al suo posto quello con il codice del pagamento
       if (ora.pagamento_id !== pagamento) return s.archivio.avviso(o.numero, quando, `pagamento ${pagamento} arrivato con l'ordine «${STATI[ora.stato]}»: valutare il rimborso`);
     }
   }
@@ -244,9 +245,13 @@ function perCliente(o) {
 }
 
 // ---- Laboratorio ----
+const GIA_PAGATO = "pagamento già fatto, o in corso, su un ordine che si chiude: guardare in Stripe e valutare il rimborso";
 async function chiudiPagamento(s, o) { // chi ha ancora aperta la pagina di pagamento non deve poter pagare un ordine chiuso
   if (!o.sessione_id || o.pagato) return;
-  try { await s.pagamenti.chiudi(o.sessione_id); } catch (e) { console.error("pagina di pagamento non chiusa", o.numero, e?.message); }
+  try {
+    // Se la conferma si è persa, da qui in poi nessuno la cercherebbe più: lo deve sapere una persona.
+    if ((await s.pagamenti.chiudi(o.sessione_id)) === "completa") await s.archivio.avviso(o.numero, adesso(s), GIA_PAGATO);
+  } catch (e) { console.error("pagina di pagamento non chiusa", o.numero, e?.message); }
 }
 
 async function cambiaStato(r, s, o) {

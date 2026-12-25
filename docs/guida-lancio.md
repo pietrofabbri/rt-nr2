@@ -2,7 +2,7 @@
 titolo: "Guida al lancio, passo per passo"
 stato: proposto
 creato: 2026-12-24
-aggiornato: 2026-12-24
+aggiornato: 2026-12-25
 tag: [lancio, guida, cloudflare, stripe, dominio]
 sintesi: "Per Pietro: aprire i conti, mettere le chiavi, pubblicare la prova, fare un ordine finto, passare il dominio e tornare al sito vecchio."
 ---
@@ -96,11 +96,13 @@ Stripe ha carte finte per la modalità test. Le più usate *(da verificare sulla
 
 Usa la tua email. L'avviso per il laboratorio arriva davvero a `info@rilegaretesi.it`: avvisa chi la legge.
 
-**Già provato con simulatori** (24 dicembre): tutte le righe della tabella, più i guasti. Il programma era quello vero, nel motore di Cloudflare sul computer. Stripe, email e telefoni erano finti. A mano resta quello che un simulatore non vede, in tre prove brevi:
+**Già provato con simulatori** (24 e 25 dicembre): tutte le righe della tabella, tranne il rimborso e il CSV aperto in Excel, più i guasti. Il programma era quello vero, nel motore di Cloudflare sul computer. Stripe, email e telefoni erano finti. Resta quello che un simulatore non vede, in cinque prove brevi:
 
 1. **Da un iPhone vero**, con rete mobile e una tesi vera di almeno 100 MB: scegli il file, paga con `4000 0025 0000 3155` *(da verificare: è la carta che chiede il 3D Secure)*, annulla la verifica, poi completala. Guarda che la pagina non si chiuda da sola mentre legge il file.
 2. **Da un Android vero**: a metà caricamento attiva la modalità aereo, poi toglila e ripremi.
-3. **Nella posta**: le due email sono arrivate, e non nello spam. In laboratorio apri il PDF e stampane una pagina.
+3. **In Stripe**, alla pagina del webhook: gli avvisi di questi ordini hanno tutti risposta 200. Poi rimborsa un ordine di prova.
+4. **Nella posta**: le due email sono arrivate, e non nello spam. In laboratorio apri il PDF e stampane una pagina.
+5. **Il giorno dopo**, in Cloudflare: nello spazio `rilegaretesi-prova`, cartella `copie/`, c'è il file con la data. Poi prova il ripristino del passo 10.
 
 La tabella resta come elenco completo, se una di queste va storta.
 
@@ -112,7 +114,7 @@ La tabella resta come elenco completo, se una di queste va storta.
 | Rete spenta a metà caricamento | Il sito lo dice. Ripremendo, riparte da dove era |
 | Dopo il pagamento | Pagina «pagato», email al cliente ed email al laboratorio, non nello spam |
 | Laboratorio | L'ordine compare, il PDF si scarica e si stampa. «In lavorazione», poi «Spedito» con il codice: arriva l'email |
-| Annullamento e rimborso | Dal pannello si annulla. **Il rimborso si fa a mano in Stripe**: il pannello lo ricorda |
+| Annullamento e rimborso | Dal pannello si annulla. **Il rimborso si fa a mano in Stripe**: il pannello lo ricorda. Se Stripe dice che la pagina era già pagata, compare un avviso |
 | Elenco del mese | Il file CSV si apre in Excel |
 
 Se qualcosa non va, il numero dell'ordine e l'ora bastano per cercare il guasto.

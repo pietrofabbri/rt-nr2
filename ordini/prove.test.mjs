@@ -416,6 +416,18 @@ test("ordine annullato dal laboratorio: la pagina di pagamento si chiude", async
   assert.throws(() => s.pagamenti.paga(o.sessione), /chiusa/);
 });
 
+test("ordine chiuso, dal laboratorio o dopo 30 giorni, ma già pagato con la conferma persa: il laboratorio lo sa", async () => {
+  const s = serviziFinti({ dati }), o = await finoAllaCassa(s), p = await finoAllaCassa(s);
+  s.pagamenti.paga(o.sessione);
+  await cambia(s, o, { stato: "annullato" });
+  assert.match((await eventi(s, o, "attenzione")).join(), /^pagamento già fatto.*Stripe/);
+  s.orologio.spostamento = 29.9 * GIORNO;
+  s.pagamenti.paga((await paga(s, p)).dati.url.split("/").at(-1));
+  s.orologio.spostamento = 30 * GIORNO;
+  assert.deepEqual((await pulizia(s)).cancellati, [o.numero, p.numero]);
+  assert.match((await eventi(s, p, "attenzione")).join(), /^pagamento già fatto.*Stripe/);
+});
+
 test("conferma di Stripe persa: il giro di ogni ora recupera il pagamento", async () => {
   const s = serviziFinti({ dati });
   const o = await finoAllaCassa(s);

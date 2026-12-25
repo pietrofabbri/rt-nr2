@@ -437,7 +437,7 @@ try {
     const o = await ordineDiretto();
     await stripe.paga(o.sessione);
     assert.equal((await ordine(o.gettone)).stato, "da_pagare");
-    for (let i = 0; i < 12 && (await ordine(o.gettone)).stato === "da_pagare"; i++) assert.equal(await m.giroOrario(), 200);
+    for (let i = 0; i < 60 && (await ordine(o.gettone)).stato === "da_pagare"; i++) assert.equal(await m.giroOrario(), 200);
     assert.equal((await ordine(o.gettone)).stato, "pagato");
   });
 

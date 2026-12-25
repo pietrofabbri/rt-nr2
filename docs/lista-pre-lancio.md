@@ -2,7 +2,7 @@
 titolo: "Lista di controllo pre-lancio"
 stato: proposto
 creato: 2026-12-24
-aggiornato: 2026-12-24
+aggiornato: 2026-12-25
 tag: [lancio, controlli, seo, normativa, backup]
 sintesi: "Cosa controllare prima del lancio previsto il 15/01/2027: blocchi veri in testa, esiti delle prove del 24/12, reindirizzamenti e piano di ritorno."
 ---
@@ -109,7 +109,7 @@ Prove con Chromium a 320, 375 e 1366 punti di larghezza.
 | Contrasto | axe-core | **ok** dove è misurabile. **da provare** a occhio 13 testi della home su sfumature, soprattutto la copertina finta | Pietro |
 | Uso da tastiera | Passo «Consegna» con il solo tasto Tab | **ok** sul passo «Consegna»: il punto attivo si vede e dopo un errore si arriva al campo sbagliato. **ok** anche tutto l'ordine, dalla home alla cassa. Corretti: «Vai al contenuto» nascosto dietro la testata, campi coperti dalla barra in basso | Claude |
 | Lettore di schermo | VoiceOver o NVDA, dalla home al pagamento | **da provare** | Pietro |
-| iPhone e Android veri | Percorso completo su Safari e Chrome, con rete mobile | **ok** con simulatori e in WebKit, il motore più vicino a Safari. **da provare** le tre prove brevi della [guida](guida-lancio.md), passo 6 | Pietro |
+| iPhone e Android veri | Percorso completo su Safari e Chrome, con rete mobile | **ok** con simulatori e in WebKit, il motore più vicino a Safari. **da provare** le cinque prove brevi della [guida](guida-lancio.md), passo 6 | Pietro |
 
 L'accessibilità per legge non è obbligatoria per le microimprese che vendono servizi. Resta consigliata ([migliorie](migliorie.md), G8).
 
