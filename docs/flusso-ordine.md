@@ -26,7 +26,7 @@ Serve Node 22.13 o più recente e Python con Jinja. Poi apri `http://localhost:8
 | Programma vero nel motore di Cloudflare, senza conti | `node ordini/locale/prova-worker.mjs` (serve `wrangler`) |
 | Percorso nel browser, telefono e computer | `NODE_PATH=$(npm root -g) node ordini/locale/prova-browser.mjs` |
 | L'ordine di prova della guida, con i guasti: tesi pesante, carte, rete, email, 30 giorni | `NODE_PATH=$(npm root -g) node ordini/locale/prova-ordine.mjs` (serve anche `wrangler`) |
-| Tutte le pagine a 320, 390 e 1280 punti, link, sola tastiera | `NODE_PATH=$(npm root -g) node ordini/locale/prova-pagine.mjs` |
+| Tutte le pagine a 320, 390 e 1280 punti, link, sola tastiera (prima, una volta: `bash strumenti/scarica-font.sh`) | `NODE_PATH=$(npm root -g) node ordini/locale/prova-pagine.mjs` |
 | Percorso in WebKit, il motore più vicino a Safari | `xvfb-run -a node ordini/locale/prova-webkit.mjs` (serve `webkit2gtk-driver`; non gira nell'Action) |
 | Pagine, link, dati per Google, reindirizzamenti, pagine legali | `python3 strumenti/prova_sito.py` |
 

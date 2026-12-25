@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: "22"
       - run: pip install --quiet jinja2
+      - name: Caratteri del sito, come nella pubblicazione
+        run: bash strumenti/scarica-font.sh
       - name: Pagine, link, prezzi, reindirizzamenti
         run: python strumenti/prova_sito.py
       - name: Ordini e collegamenti
