@@ -30,6 +30,8 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
+from sezioni import campi_pieni, inserisci
+
 RADICE = Path(__file__).resolve().parent.parent
 SRC = RADICE / "src"
 DIST = RADICE / "dist"
@@ -221,11 +223,13 @@ def main() -> None:
         nostra = next((f for f in (f"assets/img/copertine/{c['codice']}.{e}" for e in ("webp", "jpg", "png")) if (SRC / f).is_file()), None)
         c["foto_locale"] = nostra
         c["prezzo"] = prezzi_finiture[c["finitura"]]
+        c["campi"] = campi_pieni(c.get("campi"))
     attive = [c for c in dati["copertine"] if c["disponibile"]]
     dati["prezzo_min"] = min(c["prezzo"] for c in attive)
     dati["prezzo_max"] = max(c["prezzo"] for c in attive)
     for f in dati["finiture"]:
         f["slug"] = slug(f["nome"])
+        f["campi"] = campi_pieni(f.get("campi"))
         f["copertine"] = [c["codice"] for c in attive if c["finitura"] == f["nome"]]
 
     unife = json.loads((SRC / "data" / "unife.json").read_text(encoding="utf-8"))
@@ -262,7 +266,7 @@ def main() -> None:
         bozza=not approvate,
     )
     # Il catalogo per il browser resta quello di prima, senza i campi aggiunti per le pagine e senza i recapiti.
-    pubblico = {**{k: v for k, v in dati.items() if k not in ("bottega", "legali")}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
+    pubblico = {**{k: v for k, v in dati.items() if k not in ("bottega", "legali", "sezioni")}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
     (dist / "assets" / "catalogo.json").write_text(json.dumps(pubblico, ensure_ascii=False), encoding="utf-8")
 
     # Le risposte alle domande frequenti usano i dati del catalogo: si compilano come le pagine.
@@ -310,6 +314,7 @@ def main() -> None:
         if a.produzione:
             html = senza_estensione(html)
         (dist / rel).parent.mkdir(parents=True, exist_ok=True)
+        html = inserisci(html, dati.get("sezioni"), rel, su)
         (dist / rel).write_text(html, encoding="utf-8")
         if not nascosta:
             indirizzi.append(DOMINIO + percorso)

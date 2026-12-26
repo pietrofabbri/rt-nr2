@@ -254,7 +254,7 @@ try {
     await g.waitForTimeout(500);
     assert.equal(await g.locator("#esito").isVisible(), false);
     // Quello che si vede scritto e quello che si paga devono essere la stessa cosa
-    assert.equal(await g.locator("#conto-copie").textContent(), await g.inputValue("#copie"));
+    assert.equal(await g.locator("#conto-copie").textContent(), `× ${await g.inputValue("#copie")}`);
     await g.locator('[data-vai="5"]').click();
     assert.equal(await g.locator("#campi-fattura").isVisible(), await g.isChecked("#vuole-fattura"), "campi della fattura e spunta d'accordo");
     await g.chiudi();

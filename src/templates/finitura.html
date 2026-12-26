@@ -31,12 +31,15 @@
     </div>
   </div>
 
+  {% if finitura.campi %}<dl class="dati">{% for x in finitura.campi %}<dt>{{ x.nome }}</dt><dd>{{ x.valore }}</dd>{% endfor %}</dl>{% endif %}
+
   <h2>I colori</h2>
   <ul class="galleria">
   {% for c in colori %}
     <li><a href="{{ su }}configura.html?copertina={{ c.codice }}">
       <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="Tesi con copertina {{ c.nome|lower }}" loading="lazy" width="310" height="440"></span>
       <span class="galleria__nome">{{ c.nome }}</span>
+      {% for x in c.campi %}<span class="galleria__scelto">{{ x.nome }}: {{ x.valore }}</span>{% endfor %}
       {% if c.piu_scelto %}<span class="galleria__scelto">tra i più scelti</span>{% endif %}
     </a></li>
   {% endfor %}
