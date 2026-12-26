@@ -13,7 +13,7 @@
 <script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina " ~ finitura.nome|al_femminile, "Tesi di laurea stampata e rilegata a mano con copertina " ~ ("rigida" if rigida else "leggera") ~ ", finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length|conta("colore", "colori") ~ ". Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
 {% endblock %}
 {% block contenuto %}
-<article class="testo testo--largo">
+<header class="cima"><div class="cima__in cima__in--una">
   <nav class="briciole" aria-label="Percorso"><a href="{{ su }}copertine/index.html">Copertine</a> <span aria-hidden="true">›</span> <span aria-current="page">{{ finitura.nome }}</span></nav>
   <div class="finitura">
     <div>
@@ -32,7 +32,8 @@
       <p class="finitura__nota">I colori cambiano un po' da uno schermo all'altro.</p>
     </div>
   </div>
-
+</div></header>
+<article class="testo testo--largo">
   {% if finitura.campi %}<dl class="dati">{% for x in finitura.campi %}<dt>{{ x.nome }}</dt><dd>{{ x.valore }}</dd>{% endfor %}</dl>{% endif %}
 
   <h2>I colori</h2>
@@ -48,7 +49,7 @@
   </ul>
 
   <h2>Gli altri materiali</h2>
-  <p>{% for f in dati.finiture if f.copertine and f.nome != finitura.nome %}<a href="{{ f.slug }}.html">{{ f.nome }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  <ul class="materiali">{% for f in dati.finiture if f.copertine and f.nome != finitura.nome %}<li><a href="{{ f.slug }}.html"><span style="--cop: {{ f.campione.colore }}{% if f.campione.foto_locale %}; background-image: url('{{ su }}{{ f.campione.foto_locale }}'){% endif %}"></span>{{ f.nome }}</a></li>{% endfor %}</ul>
 </article>
 {% endblock %}
 {% block script %}<script src="{{ su }}assets/js/foto.js" defer></script>{% endblock %}

@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Frontespizio tesi Unife: che cosa scrivere | Volta la carta{% endblock %}
 {% block descrizione %}Le voci del frontespizio della tesi all'Università di Ferrara, nell'ordine del modello ufficiale, con un disegno e gli errori da evitare.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Il frontespizio Unife", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Il frontespizio Unife</span></nav>
+    <h1>Il frontespizio della tesi Unife</h1>
+    <p class="apertura__sotto">È la prima pagina del PDF. Diventa anche la scritta della copertina, quindi conviene ricontrollarla due volte.</p>
+  </div>
+  {{ disegno("libro") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Il frontespizio Unife</span></nav>
-  <h1>Il frontespizio della tesi Unife</h1>
-  <p class="apertura__sotto">È la prima pagina del PDF. Diventa anche la scritta della copertina, quindi conviene ricontrollarla due volte.</p>
 
   <div class="affiancati">
     <div>

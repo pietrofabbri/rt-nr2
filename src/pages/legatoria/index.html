@@ -5,9 +5,14 @@
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Legatoria", "/legatoria/")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <div class="legatoria">
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Legatoria su misura</h1>
+    <p class="apertura__sotto">Niente di già pronto: ogni pezzo lo facciamo per te. Anche uno solo.</p>
+  </div>
+  {{ disegno("mani") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Legatoria su misura</h1>
-  <p class="apertura__sotto">Niente di già pronto: ogni pezzo lo facciamo per te. Anche uno solo.</p>
   <h2>Che cosa scegli tu</h2>
   <ul class="riquadri riquadri--disegni">
     <li>{{ disegno("misure") }}<div><strong>La misura</strong>da 4 × 6 a 50 × 70 cm</div></li>
@@ -24,6 +29,7 @@
     </a></li>
   {% endfor %}
   </ul>
+<section class="fascia banda">
   <h2>Come si ordina</h2>
   <ol class="fasi fasi--filo">
     <li>{{ disegno("busta") }}<strong>Ci scrivi</strong> che cosa e per quando</li>
@@ -31,6 +37,7 @@
     <li>{{ disegno("prezzo") }}<strong>Ti diciamo il prezzo</strong> si comincia con il tuo ok</li>
     <li>{{ disegno("bottega") }}<strong>Lo ritiri</strong> o te lo spediamo</li>
   </ol>
+  </section>
 </article>
 </div>
 {% endblock %}

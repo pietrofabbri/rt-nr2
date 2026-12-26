@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Tesi fronte e retro: margini, pagine bianche, capitoli | Volta la carta{% endblock %}
 {% block descrizione %}Come impaginare la tesi per la stampa fronte e retro: margini uguali o simmetrici, spazio per la rilegatura, capitoli sulla pagina dispari.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Fronte e retro", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Fronte e retro</span></nav>
+    <h1>Impaginare la tesi fronte e retro</h1>
+    <p class="apertura__sotto">Due regole bastano quasi sempre: margini laterali uguali, e ogni parte che comincia su una facciata dispari.</p>
+  </div>
+  {{ disegno("libro") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Fronte e retro</span></nav>
-  <h1>Impaginare la tesi fronte e retro</h1>
-  <p class="apertura__sotto">Due regole bastano quasi sempre: margini laterali uguali, e ogni parte che comincia su una facciata dispari.</p>
 
   <h2>I margini</h2>
   <p>Nel fronte e retro il lato della rilegatura cambia a ogni pagina: è a sinistra sulle dispari e a destra sulle pari. Hai due strade.</p>

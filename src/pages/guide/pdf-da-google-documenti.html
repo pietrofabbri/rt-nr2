@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Tesi in PDF da Google Docs (Documenti Google) | Volta la carta{% endblock %}
 {% block descrizione %}Come scaricare la tesi in PDF da Google Docs: formato A4, margini, interruzioni di pagina e controllo finale prima della stampa.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("PDF da Google Documenti", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da Google Documenti</span></nav>
+    <h1>Il PDF da Google Documenti</h1>
+    <p class="apertura__sotto">Prima controlla che la pagina sia in A4, poi scarica il PDF. Fallo dal computer.</p>
+  </div>
+  {{ disegno("pdf") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da Google Documenti</span></nav>
-  <h1>Il PDF da Google Documenti</h1>
-  <p class="apertura__sotto">Prima controlla che la pagina sia in A4, poi scarica il PDF. Fallo dal computer.</p>
 
   <h2>1. Formato e margini</h2>
   <ol class="guida__passi">

@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block contenuto %}
-<article class="testo testo--largo">
+<header class="cima"><div class="cima__in">
+  <div><h1>{% block nome %}{% endblock %}</h1></div>
+  {{ disegno("libro") }}
+</div></header>
+<article class="testo testo--largo testo--legale">
   {% if bozza %}<p class="avviso"><strong>Bozza da far leggere a un professionista.</strong> Non è un testo in vigore e non è consulenza legale. Le parti tra parentesi quadre vanno completate.</p>{% endif %}
 {% block testo %}{% endblock %}
 </article>

@@ -1,11 +1,17 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Rilegatura tesi Unife: dipartimenti e sedi | Volta la carta{% endblock %}
 {% block descrizione %}La tesi per chi si laurea all'Università di Ferrara: consigli per ogni dipartimento, sedi fuori città, frontespizio, prezzi e ritiro in centro.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Tesi Unife", "/tesi-unife/")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Tesi dell'Università di Ferrara</h1>
+    <p class="apertura__sotto">Scegli il tuo dipartimento: trovi un consiglio per il file, un esempio di prezzo e come fare il frontespizio.</p>
+  </div>
+  {{ disegno("libro") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Tesi dell'Università di Ferrara</h1>
-  <p class="apertura__sotto">Scegli il tuo dipartimento: trovi un consiglio per il file, un esempio di prezzo e come fare il frontespizio.</p>
   <h2>Dipartimenti</h2>
   <ul class="elenco">{% for x in unife.dipartimenti %}<li><a href="{{ x.slug }}.html">{{ x.nome }}</a></li>{% endfor %}</ul>
   <h2>Studi fuori Ferrara?</h2>

@@ -1,11 +1,17 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Copertine per la tesi: {{ dati.finiture|length|conta("materiale", "materiali") }}, {{ dati.copertine|length }} colori | Volta la carta{% endblock %}
 {% block descrizione %}Tutte le copertine per la tesi, divise per materiale: {{ dati.finiture[:5]|map(attribute="nome")|map("lower")|join(", ") }} e altri. Da {{ dati.prezzo_min|euro }} a copia più la stampa.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Copertine", "/copertine/")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Le copertine</h1>
+    <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length|conta("materiale", "materiali") }}. In bottega puoi toccarli.</p>
+  </div>
+  {{ disegno("copertine") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Le copertine</h1>
-  <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length|conta("materiale", "materiali") }}. In bottega puoi toccarli.</p>
   <ul class="finiture">
   {% for f in dati.finiture if f.copertine %}
     <li>
