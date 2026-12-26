@@ -248,6 +248,8 @@
         ? (e.colori === 1 ? "Una pagina a colori" : e.colori + " pagine a colori") + ": le stampiamo allo stesso prezzo del bianco e nero."
         : "Nessuna pagina a colori: se ne aggiungi, il prezzo non cambia.", "ok");
       lista.lastChild.classList.add("esito--risalto");
+    } else {
+      riga(lista, "Contiamo le pagine colorate…", "info"); // tiene il posto: quando arriva il conto la pagina non si sposta
     }
   }
 

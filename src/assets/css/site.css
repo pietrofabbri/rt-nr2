@@ -487,7 +487,7 @@ input[type="date"] { font: inherit; color: var(--ink); background: var(--paper);
 .sfoglia-box { margin: 0 0 1.25rem; }
 .sfoglia__titolo { margin: 0 0 .5rem; font-size: .95rem; }
 .sfoglia__titolo span { color: var(--muted); font-size: .85rem; margin-left: .4rem; }
-.sfoglia { display: flex; gap: .6rem; overflow-x: auto; padding: .4rem .2rem .8rem; scroll-snap-type: x proximity; }
+.sfoglia { min-height: 9.5rem; display: flex; gap: .6rem; overflow-x: auto; padding: .4rem .2rem .8rem; scroll-snap-type: x proximity; }
 .sfoglia:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sfoglia__pagina { margin: 0; flex: none; scroll-snap-align: start; text-align: center; }
 .sfoglia__pagina canvas { display: block; width: 72px; height: auto; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); border-radius: 1px; }
