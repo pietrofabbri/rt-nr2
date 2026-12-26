@@ -6,7 +6,7 @@
    "domande": [
     {
      "domanda": "Quando è pronta la tesi?",
-     "risposta": "Se ordini entro le {{ dati.ordini.ora_limite }} di un giorno lavorativo, spesso in giornata. La data sicura è al più tardi {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi dopo, e la vedi prima di pagare."
+     "risposta": "Ordini entro le {{ dati.ordini.ora_limite }}:00 di un giorno lavorativo e la ritiri due giorni lavorativi dopo, dalle {{ dati.ordini.ritiro_dalle }}:00. Con il corriere parte quel giorno."
     },
     {
      "domanda": "Quanto ci mette il corriere?",

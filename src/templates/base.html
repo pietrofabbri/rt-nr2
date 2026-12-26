@@ -30,6 +30,14 @@
 </div>
 {% endif %}
 <header class="testata">
+  <details class="promessa" id="promessa" data-giorni='{{ {"ordini": {"giorni_lavorativi": dati.ordini.giorni_lavorativi, "ora_limite": dati.ordini.ora_limite, "giorni_massimi_lavorazione": dati.ordini.giorni_massimi_lavorazione}, "festivi": dati.festivi, "chiusure": dati.chiusure}|tojson }}'>
+    <summary>
+      <span class="foglietto" aria-hidden="true" hidden><span data-foglietto="mese"></span><strong data-foglietto="giorno"></strong></span>
+      <span>Ordina entro le {{ dati.ordini.ora_limite }}:00<span data-quando="ordine"></span>: ritiri <strong data-quando="pronta">due giorni lavorativi dopo</strong> dalle {{ dati.ordini.ritiro_dalle }}:00. <span class="promessa__corriere">Con il corriere parte lo stesso giorno.</span></span>
+      <span class="promessa__apri">Calendario</span>
+    </summary>
+    <div class="calendario" id="calendario"></div>
+  </details>
   <div class="testata__in">
     <a class="marchio" href="{{ su }}index.html">
       <span class="marchio__nome">Volta la carta</span>
@@ -96,6 +104,8 @@
   </div>
 </footer>
 <script src="{{ su }}assets/js/contatti.js" defer></script>
+<script src="{{ su }}assets/js/date.js" defer></script>
+<script src="{{ su }}assets/js/promessa.js" defer></script>
 <script src="{{ su }}assets/js/senza-rete.js" data-sw="{{ su }}sw.js"></script>
 {% block script %}{% endblock %}
 </body>

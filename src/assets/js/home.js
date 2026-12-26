@@ -28,7 +28,7 @@
 
     // La data sicura per chi ordina adesso, con festivi e chiusure
     var primo = DateRT.spedizione(dati, new Date()), ultimo = DateRT.aggiungiLavorativi(dati, primo, dati.ordini.giorni_massimi_lavorazione);
-    document.getElementById("data-ritiro").textContent = "Se ordini adesso, la ritiri in bottega al più tardi " + DateRT.fmt(ultimo) + ", spesso prima.";
+    document.getElementById("data-ritiro").textContent = "Se ordini adesso, la ritiri " + DateRT.fmt(ultimo) + " dalle " + dati.ordini.ritiro_dalle + ":00.";
 
     var codice = null;
     try { codice = localStorage.getItem("vlc-ultima-copertina"); } catch (e) { /* memoria del browser spenta */ }
