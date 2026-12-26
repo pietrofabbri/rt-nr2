@@ -4,15 +4,15 @@
 {% set fasce = dati.finiture | groupby("prezzo") %}
 {% macro stampa_per(n) %}{{ (dati.stampa | selectattr("da", "le", n) | selectattr("a", "ge", n) | first).prezzo }}{% endmacro %}
 {% block titolo %}Prezzi: quanto costa stampare e rilegare la tesi | Volta la carta{% endblock %}
-{% block descrizione %}Listino completo: copertina rigida da {{ dati.prezzo_min|euro }}, stampa da {{ (dati.stampa|first).prezzo|euro }} a copia, colore senza sovrapprezzo. Spedizione {{ dati.spedizione.prezzo|euro }}, ritiro gratis a Ferrara.{% endblock %}
+{% block descrizione %}Listino completo: copertina rigida da {{ dati.prezzo_rigida|euro }}, stampa da {{ (dati.stampa|first).prezzo|euro }} a copia, colore senza sovrapprezzo. Spedizione {{ dati.spedizione.prezzo|euro }}, ritiro gratis a Ferrara.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Prezzi", "/prezzi")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <article class="testo testo--largo">
   <h1>Prezzi</h1>
   {% if staging %}<p class="avviso"><strong>Da confermare prima del lancio:</strong> listino del Registro VLC del 24/10/2026; va scritto se i prezzi comprendono l'IVA. Nota visibile solo in prova.</p>{% endif %}
-  {% set prime = dati.copertine | selectattr("piu_scelto") | list %}
+  {% set prime = dati.copertine | selectattr("piu_scelto") | selectattr("disponibile") | list %}
   <div class="somma">
-    <div><span class="pila" aria-hidden="true">{% for c in prime[:4] %}<img src="{{ su }}{{ c.foto_locale }}" alt="">{% endfor %}</span>Copertina<strong>da {{ dati.prezzo_min|euro }}</strong></div>
+    <div><span class="pila" aria-hidden="true">{% for c in prime[:4] if c.foto_locale %}<img src="{{ su }}{{ c.foto_locale }}" alt="">{% endfor %}</span>Copertina<strong>da {{ dati.prezzo_min|euro }}</strong></div>
     <span>+</span>
     <div><span class="fogli" aria-hidden="true"></span>Stampa, anche a colori<strong>da {{ dati.stampa[0].prezzo|euro }}</strong></div>
     <span>=</span>
@@ -22,7 +22,7 @@
   <h2>Quanto costa una copia</h2>
   <div class="tabella-larga" tabindex="0" role="region" aria-label="Prezzo di una copia per numero di facciate e copertina">
   <table class="tabella tabella--listino">
-    <thead><tr><th scope="col">Facciate</th>{% for prezzo, gruppo in fasce %}<th scope="col"><span class="pila" aria-hidden="true">{% for f in gruppo[:4] %}<img src="{{ su }}assets/img/copertine/{{ f.copertine[f.copertine|length // 2] }}.webp" alt="">{% endfor %}</span>Copertina {{ prezzo|euro }}</th>{% endfor %}</tr></thead>
+    <thead><tr><th scope="col">Facciate</th>{% for prezzo, gruppo in fasce %}<th scope="col"><span class="pila" aria-hidden="true">{% for f in gruppo[:4] if f.campione.foto_locale %}<img src="{{ su }}{{ f.campione.foto_locale }}" alt="">{% endfor %}</span>Copertina {{ prezzo|euro }}</th>{% endfor %}</tr></thead>
     <tbody>
     {% for s in dati.stampa %}
       <tr><th scope="row">{{ s.da }}-{{ s.a }}</th>{% for prezzo, gruppo in fasce %}<td><strong>{{ (prezzo + s.prezzo)|euro }}</strong></td>{% endfor %}</tr>

@@ -8,7 +8,6 @@ window.Libro = {
     if (nome) nome.textContent = c.nome;
     if (prezzo) prezzo.textContent = c.prezzo;
   },
-  foto: function (codice) { return "assets/img/copertine/" + codice + ".webp"; },
   // «lamina» è la foto del metallo; senza, la scritta è stampata a colore pieno.
   scritta: function (libro, colore, lamina) {
     libro.style.setProperty("--foil", colore);
@@ -32,6 +31,11 @@ window.Libro = {
     }
     var x = luce(a), y = luce(b);
     return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+  },
+  // Quanto si legge la scritta sulla copertina, da 1 a 4: 3 e 4 vanno bene, sotto conviene cambiare.
+  lettura: function (fondo, scritta) {
+    var c = Libro.contrasto(fondo, scritta);
+    return c >= 4.5 ? 4 : c >= 3 ? 3 : c >= 2 ? 2 : 1;
   },
   euro: function (n) {
     return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + "\u00a0€"; // lo spazio non si spezza

@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% from "copertina.html" import copertina with context %}
 {% set colori = dati.copertine | selectattr("finitura", "equalto", finitura.nome) | selectattr("disponibile") | list %}
+{% set rigida = finitura.tipo|default("rigida") == "rigida" %}
 {% set prima = (colori | selectattr("piu_scelto") | list + colori) | first %}
 {% set famiglie = [] %}
 {% for fam in dati.famiglie if colori | selectattr("famiglia", "equalto", fam) | list %}{% set _ = famiglie.append(fam) %}{% endfor %}
 {% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
-{% block titolo %}Tesi con copertina {{ finitura.nome|al_femminile }}: {{ colori|length }} colori | Volta la carta{% endblock %}
-{% block descrizione %}Copertina rigida per la tesi, finitura {{ finitura.nome|lower }}, in {{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia più la stampa: con 120 facciate {{ (finitura.prezzo + es120.prezzo)|euro }}.{% endblock %}
+{% block titolo %}Tesi con copertina {{ finitura.nome|al_femminile }}: {{ colori|length|conta("colore", "colori") }} | Volta la carta{% endblock %}
+{% block descrizione %}{{ "Copertina rigida" if rigida else "Copertina leggera" }} per la tesi, finitura {{ finitura.nome|lower }}, in {{ colori|length|conta("colore", "colori") }}. {{ finitura.prezzo|euro }} a copia più la stampa: con 120 facciate {{ (finitura.prezzo + es120.prezzo)|euro }}.{% endblock %}
 {% block head %}
 <script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Copertine", "/copertine/"), (finitura.nome, percorso)])|tojson }}</script>
-<script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina " ~ finitura.nome|al_femminile, "Tesi di laurea stampata e rilegata a mano con copertina rigida, finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length ~ " colori. Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
+<script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina " ~ finitura.nome|al_femminile, "Tesi di laurea stampata e rilegata a mano con copertina " ~ ("rigida" if rigida else "leggera") ~ ", finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length|conta("colore", "colori") ~ ". Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
 {% endblock %}
 {% block contenuto %}
 <article class="testo testo--largo">
@@ -17,7 +18,8 @@
   <div class="finitura">
     <div>
       <h1>Copertina {{ finitura.nome|al_femminile }}</h1>
-      <p class="apertura__sotto">{{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia, più la stampa.</p>
+      <p class="apertura__sotto">{{ colori|length|conta("colore", "colori") }}. {{ finitura.prezzo|euro }} a copia, più la stampa.</p>
+      {% if finitura.testo %}<p>{{ finitura.testo }}</p>{% endif %}
       <ul>
         <li>120 facciate, anche a colori: <strong>{{ (finitura.prezzo + es120.prezzo)|euro }}</strong>. <a href="{{ su }}prezzi.html">Tutti i prezzi</a></li>
         <li>Scritta a caldo in {{ dati.colori_testo|map(attribute="nome")|map("lower")|join(", ") }}.</li>
@@ -37,7 +39,7 @@
   <ul class="galleria">
   {% for c in colori %}
     <li><a href="{{ su }}configura.html?copertina={{ c.codice }}">
-      <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="Tesi con copertina {{ c.nome|lower }}" loading="lazy" width="310" height="440"></span>
+      <span class="tessera__campione" style="--cop: {{ c.colore }}">{% if c.foto_locale or c.foto %}<img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="Tesi con copertina {{ c.nome|lower }}" loading="lazy" width="310" height="440">{% endif %}</span>
       <span class="galleria__nome">{{ c.nome }}</span>
       {% for x in c.campi %}<span class="galleria__scelto">{{ x.nome }}: {{ x.valore }}</span>{% endfor %}
       {% if c.piu_scelto %}<span class="galleria__scelto">tra i più scelti</span>{% endif %}
@@ -45,7 +47,7 @@
   {% endfor %}
   </ul>
 
-  <h2>Le altre finiture</h2>
+  <h2>Gli altri materiali</h2>
   <p>{% for f in dati.finiture if f.copertine and f.nome != finitura.nome %}<a href="{{ f.slug }}.html">{{ f.nome }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
 </article>
 {% endblock %}

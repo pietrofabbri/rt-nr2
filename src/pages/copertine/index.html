@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block titolo %}Copertine per la tesi: {{ dati.finiture|length }} finiture, {{ dati.copertine|length }} colori | Volta la carta{% endblock %}
-{% block descrizione %}Tutte le copertine rigide per la tesi, divise per finitura: opaco, lucido, effetto pelle, telato, metallizzato e altre. Da {{ dati.prezzo_min|euro }} a copia più la stampa.{% endblock %}
+{% block titolo %}Copertine per la tesi: {{ dati.finiture|length|conta("materiale", "materiali") }}, {{ dati.copertine|length }} colori | Volta la carta{% endblock %}
+{% block descrizione %}Tutte le copertine per la tesi, divise per materiale: {{ dati.finiture[:5]|map(attribute="nome")|map("lower")|join(", ") }} e altri. Da {{ dati.prezzo_min|euro }} a copia più la stampa.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Copertine", "/copertine/")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <article class="testo testo--largo">
   <h1>Le copertine</h1>
-  <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length }} finiture. In bottega puoi toccarli.</p>
+  <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length|conta("materiale", "materiali") }}. In bottega puoi toccarli.</p>
   <ul class="finiture">
   {% for f in dati.finiture if f.copertine %}
     <li>
       <a href="{{ f.slug }}.html">
-        <span class="finiture__campioni" aria-hidden="true">{% for c in dati.copertine if c.finitura == f.nome and c.disponibile %}{% if loop.index <= 8 %}<span style="--cop: {{ c.colore }}; background-image: url('{{ su }}{{ c.foto_locale }}')"></span>{% endif %}{% endfor %}</span>
+        <span class="finiture__campioni" aria-hidden="true">{% for c in dati.copertine if c.finitura == f.nome and c.disponibile %}{% if loop.index <= 8 %}<span style="--cop: {{ c.colore }}{% if c.foto_locale %}; background-image: url('{{ su }}{{ c.foto_locale }}'){% endif %}"></span>{% endif %}{% endfor %}</span>
         <strong>{{ f.nome }}</strong>
-        <span class="finiture__nota">{{ f.copertine|length }} colori, {{ f.prezzo|euro }} più la stampa</span>
+        <span class="finiture__nota">{{ f.copertine|length|conta("colore", "colori") }}, {{ f.prezzo|euro }} più la stampa</span>
       </a>
     </li>
   {% endfor %}

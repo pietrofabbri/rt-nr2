@@ -63,6 +63,12 @@ def slug(nome: str) -> str:
     return nome.lower().replace(" ", "-")
 
 
+def materiali_in_vendita(dati: dict) -> list[dict]:
+    """Le finiture che si possono ordinare: non nascoste, con un prezzo e almeno un colore disponibile."""
+    con_colori = {c["finitura"] for c in dati["copertine"] if c["disponibile"]}
+    return [f for f in dati["finiture"] if not f.get("nascosta") and f["prezzo"] is not None and f["nome"] in con_colori]
+
+
 def al_femminile(nome: str) -> str:
     """«Opaco» -> «opaca», per dire «copertina opaca». «Effetto pelle» e «Brillante» restano così."""
     n = nome.lower()
@@ -217,11 +223,21 @@ def main() -> None:
         if not dati["ordini"]["giorni_dati_non_pagati"]:
             raise SystemExit("Pagine legali approvate ma manca ordini.giorni_dati_non_pagati nel catalogo: è una promessa dell'informativa.")
     legali = bool(approvate) or a.bozze_legali
+    # Il pannello aggiunge e toglie materiali: quelli nascosti, senza prezzo o senza colori non entrano in nessuna pagina.
+    dati["finiture"] = materiali_in_vendita(dati)
     prezzi_finiture = {f["nome"]: f["prezzo"] for f in dati["finiture"]}
+    dati["copertine"] = [c for c in dati["copertine"] if c["finitura"] in prezzi_finiture]
+    rigide = [f for f in dati["finiture"] if f.get("tipo", "rigida") == "rigida"] or dati["finiture"]
+    dati["prezzo_rigida"] = min(f["prezzo"] for f in rigide)
+    if dati["abbinamento"]["finitura_base_hex"] not in prezzi_finiture:  # come in ordini/regole.mjs
+        dati["abbinamento"]["finitura_base_hex"] = rigide[0]["nome"]
     for c in dati["copertine"]:
-        # Le foto copiate da strumenti/scarica_foto.py vincono su quelle del sito vecchio.
-        nostra = next((f for f in (f"assets/img/copertine/{c['codice']}.{e}" for e in ("webp", "jpg", "png")) if (SRC / f).is_file()), None)
+        # Prima la foto caricata dal pannello, poi quella con il nome del codice; senza foto resta la tinta.
+        caricata = [c["foto"]] if c.get("foto", "").startswith("assets/") else []
+        nostra = next((f for f in (*caricata, *(f"assets/img/copertine/{c['codice']}.{e}" for e in ("webp", "jpg", "png"))) if (SRC / f).is_file()), None)
         c["foto_locale"] = nostra
+        if caricata and not nostra:
+            c["foto"] = ""
         c["prezzo"] = prezzi_finiture[c["finitura"]]
         c["campi"] = campi_pieni(c.get("campi"))
     attive = [c for c in dati["copertine"] if c["disponibile"]]
@@ -231,6 +247,7 @@ def main() -> None:
         f["slug"] = slug(f["nome"])
         f["campi"] = campi_pieni(f.get("campi"))
         f["copertine"] = [c["codice"] for c in attive if c["finitura"] == f["nome"]]
+        f["campione"] = next(c for c in attive if c["codice"] == f["copertine"][len(f["copertine"]) // 2])
 
     unife = json.loads((SRC / "data" / "unife.json").read_text(encoding="utf-8"))
     legatoria = json.loads((SRC / "data" / "legatoria.json").read_text(encoding="utf-8"))
@@ -252,6 +269,7 @@ def main() -> None:
     )
     env.filters["euro"] = euro
     env.filters["al_femminile"] = al_femminile
+    env.filters["conta"] = lambda n, uno, tanti: f"{n} {uno if n == 1 else tanti}"
     env.globals.update(
         attivita=lambda: attivita(dati),
         prodotto=lambda *x: prodotto(dati, *x),
@@ -266,7 +284,7 @@ def main() -> None:
         bozza=not approvate,
     )
     # Il catalogo per il browser resta quello di prima, senza i campi aggiunti per le pagine e senza i recapiti.
-    pubblico = {**{k: v for k, v in dati.items() if k not in ("bottega", "legali", "sezioni")}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
+    pubblico = {**{k: v for k, v in dati.items() if k not in ("bottega", "legali", "sezioni")}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"], "tipo": f.get("tipo", "rigida")} for f in dati["finiture"]]}
     (dist / "assets" / "catalogo.json").write_text(json.dumps(pubblico, ensure_ascii=False), encoding="utf-8")
 
     # Le risposte alle domande frequenti usano i dati del catalogo: si compilano come le pagine.
@@ -333,7 +351,7 @@ def main() -> None:
     (dist / "robots.txt").write_text(robots, encoding="utf-8")
     (dist / "_redirects").write_text(reindirizzamenti(legali), encoding="utf-8")
     intestazioni = (SRC / "_headers").read_text(encoding="utf-8")
-    if all(c["foto_locale"] for c in attive):  # foto tutte nostre: il sito vecchio non serve più
+    if all(c["foto_locale"] or not c.get("foto") for c in attive):  # foto tutte nostre: il sito vecchio non serve più
         intestazioni = intestazioni.replace(" https://rilegaretesi.it;", ";")
     (dist / "_headers").write_text(intestazioni, encoding="utf-8")
     shutil.copyfile(SRC / "sw.js", dist / "sw.js")

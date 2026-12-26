@@ -17,6 +17,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+from build import materiali_in_vendita
+
 RADICE = Path(__file__).resolve().parent.parent
 DOMINIO = "https://rilegaretesi.it"
 errori: list[str] = []
@@ -170,7 +172,8 @@ def main() -> int:
 
         # Dati strutturati dei prodotti: i prezzi sono quelli del listino
         stampa = [s["prezzo"] for s in dati["stampa"]]
-        for f in dati["finiture"]:
+        in_vendita = materiali_in_vendita(dati)
+        for f in in_vendita:
             rel = f"copertine/{f['nome'].lower().replace(' ', '-')}.html"
             prodotti = [j for j in pagine[rel].jsonld if j["@type"] == "Product"] if rel in pagine else []
             verifica(len(prodotti) == 1, f"{rel}: manca Product")
@@ -178,11 +181,11 @@ def main() -> int:
                 o = prodotti[0]["offers"]
                 verifica((o["lowPrice"], o["highPrice"]) == (f["prezzo"] + min(stampa), f["prezzo"] + max(stampa)), f"{rel}: prezzi {o}")
         citate = {c for c in re.findall(r"copertina=(CP-\d+)", "".join((prod / r).read_text() for r in pagine if r.startswith("copertine/")))}
-        verifica(citate == {c["codice"] for c in dati["copertine"] if c["disponibile"]}, "galleria: mancano copertine")
+        verifica(citate == {c["codice"] for c in dati["copertine"] if c["disponibile"] and c["finitura"] in {f["nome"] for f in in_vendita}}, "galleria: mancano copertine")
 
         # Pagina prezzi: ogni somma copertina più stampa del listino (o prezzo fisso senza PDF), e nessun altro prezzo in tabella
         tabella = re.search(r'<table class="tabella tabella--listino">.*?</table>', (prod / "prezzi.html").read_text(), re.S).group(0)
-        attesi = sorted([p + s for s in [*stampa, dati["senza_pdf"]["prezzo"]] for p in {f["prezzo"] for f in dati["finiture"]}])
+        attesi = sorted([p + s for s in [*stampa, dati["senza_pdf"]["prezzo"]] for p in {f["prezzo"] for f in in_vendita}])
         verifica(sorted(map(int, re.findall(r"<strong>(\d+)\s€</strong>", tabella))) == attesi, "prezzi: tabella diversa dal listino")
 
         # Reindirizzamenti: sintassi, destinazione esistente, un salto solo, nessun giro

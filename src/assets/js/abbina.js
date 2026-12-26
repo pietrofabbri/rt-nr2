@@ -56,16 +56,10 @@
     var RT = -2 * Math.sqrt(Math.pow(cm, 7) / (Math.pow(cm, 7) + Math.pow(25, 7))) * Math.sin(60 * Math.exp(-Math.pow((hm - 275) / 25, 2)) * rad);
     return Math.sqrt(Math.pow(dL / SL, 2) + Math.pow(dC / SC, 2) + Math.pow(dH / SH, 2) + RT * (dC / SC) * (dH / SH));
   }
-  function croma(l) { return Math.hypot(l[1], l[2]); }
-  function tono(l) { return (Math.atan2(l[2], l[1]) * 180 / Math.PI + 360) % 360; }
 
-  // Scritta consigliata quando il cliente non ha scelto un colore per la scritta.
-  function scrittaConsigliata(l) {
-    var L = l[0], C = croma(l), h = tono(l);
-    if (L > 75) return C > 12 && (h > 330 || h < 45) ? "Oro rosa" : "Bronzo";
-    if (C < 8) return L < 35 ? "Oro" : "Argento";
-    if (h >= 200 && h <= 320) return "Argento";
-    return "Oro";
+  // Scritta consigliata quando il cliente non ha scelto un colore: il metallizzato con il punteggio di lettura più alto, a parità il primo dell'elenco.
+  function scrittaConsigliata(fondo) {
+    return foil.slice().sort(function (a, b) { return Libro.lettura(fondo, b.colore) - Libro.lettura(fondo, a.colore); })[0].nome;
   }
   function foilPiuVicino(hex) {
     var l = lab(hexRgb(hex));
@@ -239,7 +233,7 @@
     // Proposta iniziale: il colore principale per la copertina, un secondo colore ben distinto per la scritta.
     if (colori[0]) assegna("copertina", colori[0].hex);
     var secondo = colori.slice(1).filter(function (c) { return deltaE(c.lab, colori[0].lab) > 20; })[0];
-    if (secondo) assegna("scritta", secondo.hex); else assegnaMetallo(scrittaConsigliata(colori[0].lab));
+    if (secondo) assegna("scritta", secondo.hex); else assegnaMetallo(scrittaConsigliata(colori[0].hex));
     $("abbina-risultati").hidden = false;
   }
 
@@ -281,6 +275,7 @@
 
   function assegna(casella, hex) {
     hex = hex ? hex.toUpperCase() : null;
+    $("abbina-dopo").hidden = false;
     scelta[casella] = hex ? { hex: hex, nome: nomeColore(hex), metallo: null } : null;
     mostra(casella);
     proposte();
@@ -319,7 +314,7 @@
     var lista = $("abbina-lista");
     lista.textContent = "";
     vicine.forEach(function (v) {
-      var sc = metallo || scrittaConsigliata(v.lab);
+      var sc = metallo || scrittaConsigliata(v.c.colore);
       var li = document.createElement("li");
       var cop = document.createElement("span");
       cop.className = "abbina__cop";
@@ -330,7 +325,7 @@
       nome.textContent = v.c.nome;
       var det = document.createElement("span");
       det.className = "abbina__dettagli";
-      det.textContent = giudizio(v.d) + ". " + Libro.euro(v.c.prezzo) + ", scritta in " + sc.toLowerCase() + ".";
+      det.textContent = giudizio(v.d) + ". " + Libro.euro(v.c.prezzo) + ", scritta in " + sc.toLowerCase() + ": lettura " + Libro.lettura(v.c.colore, foil.filter(function (f) { return f.nome === sc; })[0].colore) + " su 4.";
       info.appendChild(nome);
       info.appendChild(det);
       var bt = document.createElement("button");
@@ -366,7 +361,7 @@
 
   function materialeAttuale() {
     var r = form.querySelector('input[name="copertina"]:checked');
-    var cod = r ? r.value : "CP-030";
+    var cod = r ? r.value : form.querySelector('input[name="copertina"][checked]').value;
     return dati.copertine.filter(function (c) { return c.codice === cod; })[0];
   }
 
@@ -391,7 +386,7 @@
       testo = scrittaLeggibile(fondo, s);
       corretta = testo.hex !== s.hex;
     } else {
-      var m = s && s.metallo ? s.metallo : scrittaConsigliata(lab(hexRgb(fondo)));
+      var m = s && s.metallo ? s.metallo : scrittaConsigliata(fondo);
       var f = foil.filter(function (x) { return x.nome === m; })[0] || foil[0];
       testo = { hex: f.colore, nome: f.nome.toLowerCase(), metallo: f.nome };
     }
@@ -456,6 +451,18 @@
     b.addEventListener("click", function () { assegnaMetallo(b.dataset.metallo); });
   });
   $("abbina-colore-mano").addEventListener("input", function () { assegna(dove(), this.value); });
+  // Vestiti di esempio: basta un tocco per vedere come funziona, anche senza foto.
+  document.querySelectorAll("[data-vestito]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!dati) return;
+      $("abbina-lavoro").hidden = true;
+      $("abbina-palette").textContent = "";
+      scelta.scritta = null;
+      mostra("scritta");
+      document.querySelectorAll("[data-vestito]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      assegna("copertina", b.dataset.vestito);
+    });
+  });
   $("abbina-foto").addEventListener("change", function () { caricaFile(this.files[0]); });
 
   function immagineDa(dt) {
@@ -476,7 +483,7 @@
     }
   });
   $("abbina-incolla").addEventListener("input", function () { this.textContent = ""; });
-  if (window.matchMedia("(pointer: coarse)").matches) $("abbina-incolla").dataset.testo = "Tocca qui, poi Incolla";
+  if (window.matchMedia("(pointer: coarse)").matches) $("abbina-incolla").dataset.testo = "oppure tocca qui e incolla l'immagine";
 
   var zona = document.querySelector(".abbina__fonte.caricamento");
   ["dragenter", "dragover"].forEach(function (t) {

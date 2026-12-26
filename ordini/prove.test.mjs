@@ -662,3 +662,16 @@ test("indirizzi e richieste sbagliate", async () => {
   assert.equal((await chiama(s, "POST", "/api/ordini", Buffer.alloc(30000, 32))).stato, 413);
   assert.deepEqual(await chiama(s, "GET", "/api/salute"), { stato: 200, dati: { bene: true } });
 });
+
+test("materiali tolti o nascosti dal pannello: non si ordinano, e il colore esatto passa alla prima copertina rigida che resta", () => {
+  const cambia = (f) => { const d = structuredClone(dati); f(d.finiture.find((x) => x.nome === "Opaco"), d); return d; };
+  const opaca = { ...CONF, copertina: dati.copertine.find((c) => c.finitura === "Opaco").codice }, esatta = { ...CONF, copertina: null, copertina_esatta: "#1A7F4B" };
+  for (const d of [cambia((o) => { o.nascosta = true; }), cambia((o) => { o.prezzo = null; })]) {
+    assert.throws(() => configurazione(d, opaca), /non è disponibile/);
+    assert.equal(configurazione(d, esatta).copertina.finitura, "Lucido");
+    assert.ok(prezzo(d, configurazione(d, esatta)).totale > 0);
+  }
+  const leggera = cambia((o) => { o.tipo = "leggera"; });
+  assert.equal(configurazione(leggera, opaca).tipologia, "leggera");
+  assert.equal(configurazione(dati, opaca).tipologia, "rigida");
+});

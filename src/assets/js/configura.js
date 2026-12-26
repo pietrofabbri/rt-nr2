@@ -75,13 +75,28 @@
   function senzaPdf() { return scelto("file").value === "dopo"; }
   function lati() { return $("fronte-retro").checked ? "fronte-retro" : "fronte"; }
 
-  // Se la scritta si legge poco sul colore scelto, si dice quale metallo risalta di più.
-  function leggibilita(fondo, scritta) {
+  // Punteggio di lettura da 1 a 4 della scritta sulla copertina, per la scelta fatta e per ogni metallo.
+  var LETTURA = ["", "si legge male", "si legge poco", "si legge bene", "si legge benissimo"];
+  function lettura(fondo, scritta) {
+    var punti = Libro.lettura(fondo, scritta);
+    $("lettura").dataset.punti = punti;
+    $("lettura-punti").textContent = punti + " su 4";
+    $("lettura-testo").textContent = LETTURA[punti];
+    form.querySelectorAll('input[name="testo"]').forEach(function (r) {
+      r.closest(".scelta").querySelector("[data-lettura]").textContent = "lettura " + Libro.lettura(fondo, r.dataset.colore) + " su 4";
+    });
     var migliore = dati.colori_testo.slice().sort(function (x, y) { return Libro.contrasto(fondo, y.colore) - Libro.contrasto(fondo, x.colore); })[0];
-    var c = Libro.contrasto(fondo, scritta), poco = c < 3 && Libro.contrasto(fondo, migliore.colore) > c * 1.15;
-    $("leggibilita").textContent = poco ? "Su questo colore la scritta risalta di più in " + migliore.nome.toLowerCase() + "." : "";
-    $("leggibilita").hidden = !poco;
+    var meglio = Libro.lettura(fondo, migliore.colore), b = $("lettura-meglio");
+    b.hidden = punti >= 3 || meglio <= punti;
+    b.dataset.metallo = migliore.nome;
+    b.textContent = "Meglio " + migliore.nome.toLowerCase() + ": " + meglio + " su 4";
   }
+  $("lettura-meglio").addEventListener("click", function () {
+    $("hex-scritta").value = "";
+    var r = form.querySelector('input[name="testo"][value="' + this.dataset.metallo + '"]');
+    r.checked = true;
+    r.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 
   function prezzoStampa(facciate) {
     for (var i = 0; i < dati.stampa.length; i++) {
@@ -135,7 +150,7 @@
       return { nome: nomeC.charAt(0).toUpperCase() + nomeC.slice(1) + " su misura", prezzo: base.prezzo, colore: hexC, finitura: "Stampata", hex: hexC };
     }
     var r = scelto("copertina");
-    if (!r) { r = form.querySelector('input[name="copertina"][value="CP-030"]'); r.checked = true; }
+    if (!r) { r = form.querySelector('input[name="copertina"][value="' + PRIMA + '"]'); r.checked = true; }
     return perCodice[r.value];
   }
 
@@ -150,7 +165,8 @@
       Libro.euro(dati.abbinamento.prezzo_hex) + " in più a copia.";
   }
 
-  var ultimoMateriale = "CP-030";
+  var PRIMA = form.querySelector('input[name="copertina"][checked]').value; // quella già scelta all'apertura
+  var ultimoMateriale = PRIMA;
   function togliHex() {
     $("hex-copertina").value = "";
     $("hex-scritta").value = "";
@@ -163,7 +179,7 @@
     var hexS = $("hex-scritta").value;
     var foilRadio = scelto("testo");
     var decoro = $("decoro").checked;
-    leggibilita(c.colore, hexS || (foilRadio ? foilRadio.dataset.colore : "#C9A24A"));
+    lettura(c.colore, hexS || (foilRadio ? foilRadio.dataset.colore : "#C9A24A"));
     var facciate = parseInt($("facciate").value, 10);
     var copie = Math.min(50, Math.max(1, parseInt($("copie").value, 10) || 1));
     var max = dati.stampa[dati.stampa.length - 1].a;
@@ -171,7 +187,7 @@
     var prezzoConsegna = Number(cons.dataset.prezzo);
 
     libri.forEach(function (l) {
-      Libro.copertina(l, { colore: c.colore, foto: c.hex ? null : Libro.foto(c.codice), nome: c.nome, prezzo: Libro.euro(c.prezzo) });
+      Libro.copertina(l, { colore: c.colore, foto: c.hex ? null : c.foto_locale || c.foto, nome: c.nome, prezzo: Libro.euro(c.prezzo) });
       Libro.scritta(l, hexS || (foilRadio ? foilRadio.dataset.colore : "#C9A24A"), hexS || !foilRadio ? null : foilRadio.dataset.lamina);
       Libro.decoro(l, decoro);
     });

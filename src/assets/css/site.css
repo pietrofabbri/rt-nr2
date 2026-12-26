@@ -639,7 +639,6 @@ input[type="search"] { font: inherit; padding: .6rem .75rem; border: 1px solid v
 .modulo pre { margin: 0; white-space: pre-wrap; background: #fff; color: var(--ink); border: 1px solid var(--line); overflow-wrap: anywhere; }
 
 /* Configuratore: leggibilità della scritta, spiegazione dei colori del vestito */
-.leggibilita { margin: 0; background: var(--mark); padding: .4rem .8rem; text-align: center; }
 .abbina { border: 2px solid var(--oro); background: var(--paper); }
 .abbina summary { background: var(--mark); }
 .abbina__prezzo { color: var(--ink); }
@@ -825,7 +824,7 @@ html:has(.tappe) { scroll-padding-top: calc(var(--testata, 6rem) + 4.4rem); } /*
 .modulo, .esempio, .menu-tel nav { border-radius: var(--radius-lg); }
 .abbina { overflow: hidden; }
 .menu a[aria-current="page"] { border-bottom: 3px dashed var(--oro); }
-.leggibilita, input[type="search"], .calendario, .calendario td, .foglietto { border-radius: 8px; }
+input[type="search"], .calendario, .calendario td, .foglietto { border-radius: 8px; }
 .passo__n { font-family: var(--display); }
 .marchio__firma { font-family: var(--mano); font-size: 1.25rem; line-height: .9; }
 @media (prefers-reduced-motion: no-preference) {
@@ -847,3 +846,49 @@ html:has(.tappe) { scroll-padding-top: calc(var(--testata, 6rem) + 4.4rem); } /*
   .tabella--listino .pila { display: none; }
 }
 @media (max-width: 350px) { .testata .marchio__nome { font-size: 1.05rem; } .testata__in .bottone { padding: .6rem .5rem; outline-offset: -4px; } }
+
+/* Punteggio di lettura, da 1 a 4 */
+.lettura { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem .8rem; }
+.lettura p { margin: 0; }
+.lettura__scala { display: flex; gap: .25rem; }
+.lettura__scala i { width: 1.15rem; height: 1.5rem; border: 2px solid #4A2A1E; border-radius: 2px 5px 5px 2px; }
+.lettura[data-punti="1"] i:nth-child(-n+1) { background: #B3261E; }
+.lettura[data-punti="2"] i:nth-child(-n+2) { background: #E9A23B; }
+.lettura[data-punti="3"] i:nth-child(-n+3), .lettura[data-punti="4"] i { background: #3F7F62; }
+
+/* Parti dal tuo vestito: in evidenza, già aperto */
+.abbina { border: 0; background: var(--surface); }
+.abbina summary { background: none; padding: 1.2rem 1.4rem .4rem; }
+.abbina__nome { font-family: var(--display); font-size: 1.6rem; }
+.abbina__corpo { padding: 0 1.4rem 1.4rem; }
+.abbina__avvio { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.abbina__fonti { margin: 0; }
+.abbina__fonte.caricamento { background: var(--accent); color: #fff; border: 0; outline: 1.5px dashed rgba(255,246,230,.7); outline-offset: -6px; border-radius: var(--radius); }
+.abbina__fonte.caricamento :is(strong, .caricamento__nota) { color: #fff; }
+.abbina__fonte .caricamento__testo { font-size: 1.25rem; }
+.abbina__incolla { background: var(--paper); border-color: #A9853D; color: var(--muted); }
+.spiega { margin: .4rem 0 0; align-items: center; }
+.spiega__passi { font-weight: 700; }
+.vestiti { display: flex; flex-wrap: wrap; align-items: end; gap: .4rem .7rem; }
+.vestiti p { flex: 1 0 100%; margin: 0; }
+.vestito { width: 3.4rem; padding: .25rem; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.vestito:hover { background: var(--paper); }
+.vestito[aria-pressed="true"] { background: var(--paper); box-shadow: 0 0 0 2.5px var(--accent); }
+.vestito svg { display: block; width: 100%; height: auto; }
+.vestito path:first-child { fill: var(--v); stroke: #4A2A1E; stroke-width: 2.2; stroke-linejoin: round; }
+.vestito__luce { fill: #fff; }
+.vestito__tratto { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.8; stroke-linecap: round; }
+#abbina-dopo { margin-top: 1.2rem; }
+.vestito-riga { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; padding-top: 0; }
+.vestito-riga .spiega { grid-template-columns: minmax(0, 1fr); }
+.vestito-riga .spiega__passi { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; text-align: center; font-family: var(--mano); font-size: 1.4rem; line-height: 1.1; }
+@media (max-width: 900px) { .vestito-riga { grid-template-columns: minmax(0, 1fr); } }
+.abbina__proposte { grid-template-columns: minmax(0, 1fr); }
+.abbina__info { flex: 1 1 8rem; min-width: 0; }
+.abbina__lista li { flex-wrap: nowrap; }
+.abbina__lista .bottone { margin-left: 0; flex: none; }
+@media (max-width: 480px) {
+  .abbina__lista li { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .abbina__lista .bottone { grid-column: 1 / -1; }
+}
+.abbina__incolla:focus, .abbina__incolla:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
