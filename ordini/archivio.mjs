@@ -13,8 +13,8 @@ export class Archivio {
   async crea(o) {
     return leggi(await this.q(
       `INSERT INTO ordini (gettone, stato, creato, aggiornato, configurazione, cliente, totale_centesimi, consegna, laurea)
-       VALUES (?, 'da_caricare', ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
-      o.gettone, o.quando, o.quando, JSON.stringify(o.configurazione), JSON.stringify(o.cliente), o.totale, o.configurazione.consegna, o.configurazione.laurea).first());
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+      o.gettone, o.configurazione.senza_pdf ? "da_pagare" : "da_caricare", o.quando, o.quando, JSON.stringify(o.configurazione), JSON.stringify(o.cliente), o.totale, o.configurazione.consegna, o.configurazione.laurea).first());
   }
 
   async perGettone(g) { return leggi(await this.q("SELECT * FROM ordini WHERE gettone = ?", g).first()); }

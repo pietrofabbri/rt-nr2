@@ -1,107 +1,71 @@
 {% extends "base.html" %}
-{% from "copertina.html" import copertina %}
+{% from "copertina.html" import copertina with context %}
 {% set cop = dati.copertine | selectattr("codice", "equalto", "CP-030") | first %}
 {% set scelte = ["CP-030", "CP-073", "CP-072", "CP-056", "CP-010", "CP-084", "CP-034", "CP-017"] %}
-{% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
 {% block titolo %}Rilegatura tesi a Ferrara, fatta a mano | Volta la carta{% endblock %}
 {% block descrizione %}Stampa e rilegatura a mano della tesi a Ferrara. Scegli tra {{ dati.copertine|length }} copertine, carica il PDF, ritirala gratis in bottega o ricevila a casa.{% endblock %}
 
 {% block contenuto %}
+<div class="fascia">
 <section class="apertura">
   <div class="apertura__testo">
     <h1>La tua tesi, rilegata a mano a Ferrara</h1>
-    <dl class="apertura__dati">
-      <div><dt>Prezzo</dt><dd>da {{ dati.prezzo_min|euro }} più la stampa. 120 facciate, anche a colori: {{ (dati.prezzo_min + es120.prezzo)|euro }}.</dd></div>
-      <div><dt>Tempi</dt><dd><span id="data-ritiro">Ordini entro le {{ dati.ordini.ora_limite }}:00, la ritiri due giorni lavorativi dopo dalle {{ dati.ordini.ritiro_dalle }}:00.</span></dd></div>
-      <div><dt>Consegna</dt><dd>Ritiro gratis in bottega, oppure a casa con {{ dati.ordini.corriere }} a {{ dati.spedizione.prezzo|euro }}. I giorni di viaggio dipendono dal <a href="https://gls-group.com/IT/it/" target="_blank" rel="noopener">corriere</a>.</dd></div>
-    </dl>
-    <p class="apertura__azioni"><a class="bottone bottone--grande" href="configura.html">Crea la tua tesi</a> <a class="collegamento" href="#prezzi">Calcola il prezzo</a></p>
+    <p class="apertura__sotto">Scegli la copertina e mandaci il PDF: la stampiamo e la rileghiamo in bottega, in via Voltapaletto.</p>
+    <p class="apertura__azioni"><a class="bottone bottone--grande" href="configura.html">Crea la tua tesi</a></p>
     <p class="ultima" id="ultima" hidden>L'ultima copertina che hai guardato: <a id="ultima-link" href="configura.html"></a></p>
   </div>
-
   <div class="prova">
-    {{ copertina(cop, id="libro-home", grande=true) }}
-    <p class="prova__titolo">Prova un colore</p>
+    {{ copertina(cop, id="libro-home") }}
     <div class="campioni" role="radiogroup" aria-label="Prova una copertina">
       {% for codice in scelte %}
         {% set c = dati.copertine | selectattr("codice", "equalto", codice) | first %}
         <button type="button" class="campione" role="radio" aria-checked="{{ 'true' if codice == cop.codice else 'false' }}"
-          data-codice="{{ c.codice }}" data-nome="{{ c.nome }}" data-colore="{{ c.colore }}" data-finitura="{{ c.finitura|lower|replace(' ', '-') }}" data-prezzo="{{ c.prezzo|euro }}"
-          style="--cop: {{ c.colore }}" aria-label="{{ c.nome }}"></button>
+          data-codice="{{ c.codice }}" data-nome="{{ c.nome }}" data-colore="{{ c.colore }}" data-prezzo="{{ c.prezzo|euro }}"
+          style="--cop: {{ c.colore }}; background-image: url('{{ su }}{{ c.foto_locale }}')" aria-label="{{ c.nome }}"></button>
       {% endfor %}
     </div>
-    <a class="collegamento collegamento--piccolo" id="vai-configura" href="configura.html?copertina={{ cop.codice }}">Usa questa copertina</a>
+    <a class="collegamento" id="vai-configura" href="configura.html?copertina={{ cop.codice }}">Usa questa copertina</a>
   </div>
 </section>
+</div>
 
 <section class="sezione" id="come-funziona">
   <h2>Come funziona</h2>
   <ol class="fasi">
-    <li><strong>Scegli la copertina</strong> {{ dati.copertine|length }} colori, con la scritta in {{ dati.colori_testo|map(attribute="nome")|map("lower")|join(", ") }}.</li>
-    <li><strong>Carica il PDF</strong> Il sito conta le facciate e controlla il file. Poi lo guardiamo noi.</li>
-    <li><strong>La stampiamo e la rileghiamo</strong> La copertina è fatta a mano, in via Voltapaletto.</li>
-    <li><strong>La ritiri o la ricevi</strong> Ti scriviamo quando è pronta o quando parte.</li>
+    <li><strong>Scegli la copertina</strong> {{ dati.copertine|length }} colori, scritta in oro, argento, oro rosa o bronzo.</li>
+    <li><strong>Mandaci il PDF</strong> Subito o anche dopo aver ordinato.</li>
+    <li><strong>La facciamo noi</strong> A mano. Se sbagliamo, la rifacciamo gratis.</li>
+    <li><strong>La ritiri o la ricevi</strong> Ritiro gratis in bottega, corriere {{ dati.spedizione.prezzo|euro }}.</li>
   </ol>
 </section>
 
-<section class="sezione" id="prezzi">
-  <h2>Quanto costa</h2>
-  <div class="calcolo">
-    <form class="calcolo__campi" id="calcolo" action="configura.html" method="get">
-      <label>Facciate del PDF<input type="number" name="facciate" min="1" max="{{ (dati.stampa|last).a }}" value="120" inputmode="numeric"></label>
-      <label>Copertina<select name="fascia">{% for prezzo, gruppo in dati.finiture|groupby("prezzo") %}<option value="{{ prezzo }}">{{ gruppo|map(attribute="nome")|join(", ") }}</option>{% endfor %}</select></label>
-      <label>Copie<input type="number" name="copie" min="1" max="50" value="1" inputmode="numeric"></label>
-      <label>Consegna<select name="consegna">{% for c in dati.consegna|reverse %}<option value="{{ c.prezzo }}">{{ c.nome }}</option>{% endfor %}</select></label>
-      <p class="calcolo__totale" aria-live="polite">Totale <strong id="calcolo-totale">{{ (dati.prezzo_min + es120.prezzo)|euro }}</strong></p>
-      <button type="submit" class="bottone">Continua con questa tesi</button>
-    </form>
-    <table class="tabella">
-      <caption>Stampa, per ogni copia</caption>
-      <tbody>
-      {% for s in dati.stampa %}
-        <tr><th scope="row">{{ s.da }}-{{ s.a }} facciate</th><td>{{ s.prezzo|euro }}</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <p>Le pagine a colori costano come quelle in bianco e nero. <a href="prezzi.html">Il listino completo</a></p>
-</section>
-
-<section class="sezione" id="perche">
-  <h2>Perché farla da noi</h2>
-  <dl class="motivi">
-    <div><dt>Guardiamo il file</dt><dd>Prima il sito, poi una persona. Se qualcosa non va ti scriviamo.</dd></div>
-    <div><dt>Se sbagliamo noi, la rifacciamo</dt><dd>Gratis, e con la precedenza.</dd></div>
-    <div><dt>Siamo una bottega</dt><dd>Aperta al pubblico dal {{ dati.bottega.dal }}: puoi venire a vedere i colori.</dd></div>
-    <div><dt>Il colore del tuo vestito</dt><dd>Carichi una foto e trovi la copertina che ci sta bene. <a href="configura.html#abbina">Prova</a></dd></div>
-  </dl>
-</section>
-
 <section class="sezione">
-  <div class="affiancati">
-    <img src="assets/lavori/rubrica-700.webp" srcset="assets/lavori/rubrica-700.webp 700w, assets/lavori/rubrica-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 520px" alt="Rubrica rilegata in bottega, con il segnalibro in raso giallo" loading="lazy">
-    <div>
-      <h2>Non solo tesi</h2>
-      <p>Rileghiamo a mano anche album, libri firme e quaderni. Tra i lavori che ricordiamo volentieri ci sono un messale per Papa Francesco e un volume per il Presidente Mattarella.</p>
-      <p><a href="legatoria/index.html">La legatoria</a></p>
-    </div>
-  </div>
-</section>
-
-<section class="sezione">
-  <h2>Che cosa dicono di noi</h2>
-  <p class="voto"><strong>{{ dati.recensioni.media }}</strong> su 5, il voto medio della bottega su {{ dati.recensioni.fonte }}.</p>
-  <p class="nota">I giudizi li raccoglie {{ dati.recensioni.fonte }}: noi non controlliamo chi li scrive.</p>
-</section>
-
-<section class="sezione">
-  <h2>Le domande più frequenti</h2>
-  <div class="domande">
-    {% for d in [domande[0].domande[0], domande[0].domande[3], domande[1].domande[0], domande[3].domande[2]] %}
-    <details><summary>{{ d.domanda }}</summary><p>{{ d.risposta }}</p></details>
+  <h2>Le copertine più scelte</h2>
+  <ul class="copertine">
+    {% for c in dati.copertine if c.piu_scelto and c.disponibile %}
+    <li><a href="configura.html?copertina={{ c.codice }}"><span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ su }}{{ c.foto_locale }}" alt="" loading="lazy" width="310" height="440"></span><span>{{ c.nome }}</span></a></li>
     {% endfor %}
-  </div>
-  <p><a href="domande.html">Tutte le domande</a></p>
+  </ul>
+  <p><a href="copertine/index.html">Tutte le {{ dati.copertine|length }} copertine</a>. Vuoi il colore del tuo vestito? <a href="configura.html#abbina">Carica una foto</a>.</p>
+</section>
+
+<div class="fascia fascia--carta">
+<section class="sezione">
+  <h2>Facciamo anche album, quaderni e libri firme, su misura</h2>
+  <ul class="lavori">
+    {% for l in legatoria.lavori[:3] %}
+    <li><a href="legatoria/{{ l.slug }}.html"><img src="assets/lavori/{{ l.foto }}-700.webp" srcset="assets/lavori/{{ l.foto }}-700.webp 700w, assets/lavori/{{ l.foto }}-1400.webp 1400w" sizes="(max-width: 700px) 92vw, 360px" alt="{{ l.alt }}" loading="lazy"><strong>{{ l.nome }}</strong></a></li>
+    {% endfor %}
+  </ul>
+  <p><a href="legatoria/index.html">La legatoria</a></p>
+</section>
+</div>
+
+<section class="sezione">
+  <h2>Vieni in bottega</h2>
+  <p>{{ dati.bottega.indirizzo }}. {{ dati.bottega.orari }}. <a href="rilegatura-tesi-ferrara.html">Come arrivare e ritirare</a>.</p>
+  <p class="voto"><strong>{{ dati.recensioni.media }}</strong> su 5 è il voto medio su {{ dati.recensioni.fonte }}. <span class="nota">Non controlliamo chi scrive le recensioni.</span></p>
+  <p>Hai un dubbio? <a href="domande.html">Domande frequenti</a>.</p>
 </section>
 {% endblock %}
 

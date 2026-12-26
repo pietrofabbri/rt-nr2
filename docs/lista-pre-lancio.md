@@ -62,7 +62,7 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Oltre 500 facciate | PDF da 501 facciate | **corretto**: diceva «le abbiamo inserite nel prezzo» e lasciava proseguire senza totale | Claude |
 | Salto diretto al riepilogo | Clic su «6 Riepilogo» senza facciate | **corretto**: mostrava un totale vuoto | Claude |
 | Dati del cliente | Cercare nome, email, telefono, indirizzo | **corretto**: nome, email, telefono facoltativo e indirizzo. Provincia da un elenco, CAP controllato, niente testi tagliati di nascosto | Claude |
-| Pulsante «Paga e invia il PDF» | Clic nella versione di produzione | **pronto**. Senza chiavi il sito dice che gli ordini non sono attivi | Claude |
+| Pulsante «Ordina e paga» | Clic nella versione di produzione | **pronto**. Senza chiavi il sito dice che gli ordini non sono attivi | Claude |
 | Dati della fattura | Lasciarli vuoti e pagare | **corretto**: tutti i campi sono richiesti e controllati | Claude |
 | Caricamento del PDF, ordine, email, stato dell'ordine, pannello | Seguire gli otto passi di [architettura-produzione](architettura-produzione.md) | **pronto**: provati nel motore di Cloudflare in locale, con Stripe e Resend finti ([flusso-ordine](flusso-ordine.md)) | Claude |
 | Prezzo ricalcolato dal server | Ordine di prova con prezzo cambiato nel browser: deve valere quello del server | **ok**: totale cambiato, facciate false o codice inventato fermano l'ordine | Claude |
@@ -173,7 +173,7 @@ Verificati sui moduli normativi interni di Volta la carta, aggiornati tra ottobr
 | Recesso | Dire prima dell'acquisto che le tesi sono su misura e quindi escluse (art. 59 Codice del consumo) | **a metà**: bozza pronta, con la riga prima del pagamento | Claude, avvocato |
 | Pulsante di recesso online | Obbligatorio dal 19/06/2026 dove il recesso spetta | **da provare**: chiedere se serve per un sito che vende solo prodotti su misura | Avvocato |
 | Garanzia legale di 2 anni | Va citata nelle condizioni | **a metà**: bozza pronta. Manca l'avviso europeo ufficiale, che si scarica dal Ministero | Claude, avvocato |
-| Pulsante finale | Deve dire con chiarezza che si paga | **ok** «Paga e invia il PDF». Da telefono la barra dice «Paga» | Avvocato conferma |
+| Pulsante finale | Deve dire con chiarezza che si paga | **ok** «Ordina e paga». Da telefono la barra dice «Paga» | Avvocato conferma |
 | Prezzi con IVA | Scritta visibile vicino ai prezzi | **difetto**: non si legge mai «IVA inclusa» | Titolare conferma, Claude scrive |
 | Spese di spedizione prima del pagamento | Conto del configuratore | **ok** su computer, dal primo passo. **difetto** piccolo da telefono: in alto c'è solo il totale, i 9 € si leggono al passo «Consegna» | Claude |
 | Informativa privacy | Ordine, PDF della tesi, fornitori, tempi di conservazione | **a metà**: bozza pronta. Mancano alcuni tempi e le basi per i trasferimenti fuori dall'Unione | Claude scrive la bozza, consulente |

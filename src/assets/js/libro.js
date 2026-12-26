@@ -1,22 +1,28 @@
-// Aggiorna l'anteprima della copertina: colore, finitura, colore della scritta, decoro, testi.
+// Aggiorna il libro dal vivo: materiale, scritta, cornice e frontespizio del PDF.
 window.Libro = {
-  copertina: function (libro, c) {
+  copertina: function (libro, c) { // c.foto manca per il colore esatto: resta la tinta piena
     libro.style.setProperty("--cop", c.colore);
-    libro.dataset.finitura = c.finitura;
+    libro.querySelectorAll("[data-trama]").forEach(function (e) { e.style.backgroundImage = c.foto ? "url('" + c.foto + "')" : "none"; });
     var nome = libro.querySelector('[data-campo="copertina"]');
     var prezzo = libro.querySelector('[data-campo="prezzo"]');
     if (nome) nome.textContent = c.nome;
     if (prezzo) prezzo.textContent = c.prezzo;
   },
-  scritta: function (libro, colore) {
+  foto: function (codice) { return "assets/img/copertine/" + codice + ".webp"; },
+  // «lamina» è la foto del metallo; senza, la scritta è stampata a colore pieno.
+  scritta: function (libro, colore, lamina) {
     libro.style.setProperty("--foil", colore);
+    libro.querySelectorAll("[data-lamina]").forEach(function (e) { e.style.backgroundImage = lamina ? "url('assets/img/libro/foil-" + lamina + ".webp')" : "none"; });
   },
   decoro: function (libro, attivo) {
-    libro.querySelector(".libro__decoro").toggleAttribute("hidden", !attivo);
+    libro.querySelector(".libro__decoro").hidden = !attivo;
   },
-  testo: function (libro, campo, valore, predefinito) {
-    var el = libro.querySelector('[data-campo="' + campo + '"]');
-    if (el) el.textContent = valore.trim() || predefinito;
+  // La prima pagina del PDF, già ridotta alle sole lettere, al posto della scritta di esempio.
+  frontespizio: function (libro, immagine) {
+    var f = libro.querySelector(".libro__frontespizio");
+    f.style.webkitMaskImage = f.style.maskImage = immagine ? "url('" + immagine + "')" : "";
+    f.hidden = !immagine;
+    libro.querySelector(".libro__testi").hidden = !!immagine;
   },
   // Rapporto di contrasto tra due colori (WCAG): da 3 in su una scritta grande si legge bene.
   contrasto: function (a, b) {
@@ -29,8 +35,5 @@ window.Libro = {
   },
   euro: function (n) {
     return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + "\u00a0€"; // lo spazio non si spezza
-  },
-  classeFinitura: function (nome) {
-    return nome.toLowerCase().replace(/ /g, "-");
   }
 };

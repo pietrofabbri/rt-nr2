@@ -4,17 +4,18 @@
 {% block contenuto %}
 <article class="testo">
   <h1>Spedizioni</h1>
-  <p class="apertura__sotto">Spediamo con {{ dati.ordini.corriere }} in tutta Italia a {{ dati.spedizione.prezzo|euro }} per ordine, oppure ritiri gratis in bottega a Ferrara.</p>
-
-  <h2>Quando parte</h2>
-  <p>Ordini entro le {{ dati.ordini.ora_limite }}:00 di un giorno lavorativo e il pacco parte due giorni lavorativi dopo. Il corriere consegna di solito in {{ dati.ordini.consegna_corriere }}. Garantiamo la data di spedizione, non quella di arrivo.</p>
-  <p>Quando il pacco parte ti mandiamo il codice per seguirlo. Se il corriere ritarda, ce ne occupiamo noi.</p>
-
-  <h2>Ritiro in bottega</h2>
-  <p>Volta la carta, {{ dati.bottega.indirizzo }}. Orari: {{ dati.bottega.orari }}. Il ritiro è gratuito e la tesi ordinata entro le {{ dati.ordini.ora_limite }}:00 è pronta due giorni lavorativi dopo, dalle {{ dati.ordini.ritiro_dalle }}:00.</p>
-
-  <h2>Zone servite con raccomandata</h2>
-  <p>Nelle zone che il corriere raggiunge con difficoltà spediamo con posta raccomandata. Se preferisci il corriere anche lì, scrivici: concordiamo il costo.</p>
+  <ul class="riquadri">
+    <li><strong>{{ dati.spedizione.prezzo|euro }}</strong>In tutta Italia con {{ dati.ordini.corriere }}, per ordine.</li>
+    <li><strong>gratis</strong>Ritiro in bottega: {{ dati.bottega.indirizzo }}.</li>
+  </ul>
+  <h2>Quando arriva</h2>
+  <ol class="fasi">
+    <li><strong>Ordini con il PDF</strong> Entro le {{ dati.ordini.ora_limite }}:00 di un giorno lavorativo.</li>
+    <li><strong>Parte</strong> Due giorni lavorativi dopo. Questo lo garantiamo noi.</li>
+    <li><strong>Arriva</strong> Di solito in {{ dati.ordini.consegna_corriere }}. Dipende dal corriere: ti mandiamo il codice per seguirla.</li>
+  </ol>
+  <details class="domande"><summary><strong>Zone servite con posta raccomandata</strong></summary>
+  <p>Il corriere le raggiunge con difficoltà. Se lo preferisci comunque, scrivici: concordiamo il costo.</p>
   <ul class="colonne">
     <li>Venezia</li><li>Catanzaro</li><li>Cosenza</li><li>Crotone</li><li>Vibo Valentia</li><li>Reggio Calabria</li>
     <li>Agrigento</li><li>Caltanissetta</li><li>Catania</li><li>Enna</li><li>Messina</li><li>Palermo</li><li>Ragusa</li><li>Siracusa</li><li>Trapani</li>
@@ -26,6 +27,7 @@
     <li>Grosseto, CAP 58013</li>
     <li>Isola Bella</li>
   </ul>
+  </details>
 
   <h2>Estero</h2>
   <p>Scrivici a {{ rivela("email", dati.bottega.email) }} con l'indirizzo di consegna: ti diciamo costi e tempi.</p>

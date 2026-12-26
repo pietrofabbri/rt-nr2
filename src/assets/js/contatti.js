@@ -44,5 +44,10 @@
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest("button[data-v]");
     if (btn) rivela(btn);
+    var copia = e.target.closest && e.target.closest("[data-copia-email]");
+    if (copia) {
+      var email = decodifica(copia.dataset.copiaEmail), nota = copia.parentNode.querySelector(".copiata");
+      (navigator.clipboard ? navigator.clipboard.writeText(email) : Promise.reject()).then(function () { nota.textContent = "Copiata: " + email; }, function () { nota.textContent = email; });
+    }
   });
 })();

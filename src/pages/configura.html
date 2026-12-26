@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% from "copertina.html" import copertina %}
+{% from "copertina.html" import copertina with context %}
 {% set cop = dati.copertine | selectattr("codice", "equalto", "CP-030") | first %}
 {% set corriere = dati.consegna | selectattr("id", "equalto", "corriere") | first %}
+{% from "copia-email.html" import copia_email with context %}
 {% block titolo %}Crea la tua tesi: copertina, stampa e consegna | Volta la carta{% endblock %}
 {% block descrizione %}Carica il PDF: contiamo le facciate e controlliamo il file. Scegli la copertina tra {{ dati.copertine|length }} colori e vedi subito prezzo e data di spedizione.{% endblock %}
 
@@ -10,15 +11,15 @@
 <div class="configura">
   <aside class="configura__anteprima">
     <div class="configura__fisso">
-      {{ copertina(cop, id="libro-conf", grande=true) }}
-      <p class="leggibilita" id="leggibilita"></p>
+      {{ copertina(cop, id="libro-conf") }}
+      <p class="leggibilita" id="leggibilita" hidden></p>
+      <button type="button" class="bottone bottone--secondario" id="carica-qui">Carica il PDF e vedi il tuo frontespizio</button>
       <div class="conto" aria-live="polite">
         <dl>
           <div><dt>Copertina</dt><dd id="conto-copertina">{{ cop.prezzo|euro }}</dd></div>
           <div id="riga-abbinamento" hidden><dt>Colore esatto</dt><dd>{{ dati.abbinamento.prezzo_hex|euro }}</dd></div>
-          <div><dt>Stampa</dt><dd id="conto-stampa">—</dd></div>
-          <div class="conto__copia"><dt>Una copia</dt><dd id="conto-copia">—</dd></div>
-          <div><dt>Copie</dt><dd id="conto-copie">1</dd></div>
+          <div><dt>Stampa<span id="conto-facciate"></span></dt><dd id="conto-stampa">da {{ dati.stampa[0].prezzo|euro }}</dd></div>
+          <div id="riga-copie" hidden><dt>Copie</dt><dd id="conto-copie">1</dd></div>
           <div id="riga-decoro" hidden><dt>Cornice</dt><dd id="conto-decoro">{{ dati.decoro.prezzo|euro }}</dd></div>
           <div><dt id="conto-consegna-nome">Spedizione</dt><dd id="conto-consegna">{{ corriere.prezzo|euro }}</dd></div>
         </dl>
@@ -30,7 +31,6 @@
 
   <form class="configura__passi" id="configuratore" novalidate>
     <h1>Crea la tua tesi</h1>
-    <p class="passo__aiuto">È tutto in questa pagina, dalla copertina al pagamento. Il totale si aggiorna a ogni scelta.</p>
     <p class="avviso" id="chiusi" role="status" hidden></p>
     <p class="avviso" id="riprendi" role="status" hidden>Il tuo ordine <span id="riprendi-numero"></span> è pronto e il PDF è già arrivato: manca solo il pagamento di <span id="riprendi-totale"></span>. <a id="riprendi-link" href="ordine.html">Riprendi l'ordine</a></p>
     <nav class="tappe" aria-label="Parti dell'ordine"><ol>
@@ -43,22 +43,25 @@
 
     <section class="tappa" data-tappa="1" aria-labelledby="tappa-1">
       <h2 class="tappa__titolo" id="tappa-1">Copertina</h2>
+    {% set attive = dati.tipologie | selectattr("attiva") | list %}
+    {% if attive|length > 1 %}
     <fieldset class="passo">
       <legend>Tipo di rilegatura</legend>
       <div class="scelte scelte--tipo">
-        {% for t in dati.tipologie %}
-        <label class="scelta{% if not t.attiva %} scelta--spenta{% endif %}">
-          <input type="radio" name="tipologia" value="{{ t.id }}"{% if loop.first %} checked{% endif %}{% if not t.attiva %} disabled{% endif %}>
+        {% for t in attive %}
+        <label class="scelta">
+          <input type="radio" name="tipologia" value="{{ t.id }}"{% if loop.first %} checked{% endif %}>
           <span class="scelta__nome">{{ t.nome }}</span>
-          <span class="scelta__nota">{% if t.attiva %}da {{ dati.prezzo_min|euro }} a copia{% else %}In arrivo{% endif %}</span>
         </label>
         {% endfor %}
       </div>
     </fieldset>
+    {% else %}
+    <input type="hidden" name="tipologia" value="{{ attive[0].id }}">
+    {% endif %}
 
     <fieldset class="passo">
       <legend class="nascosto">Copertina</legend>
-      <p class="passo__aiuto">Avorio e bordeaux sono i più scelti. Molti abbinano il colore al vestito della laurea. Per vedere i colori dal vivo, il campionario è in bottega.</p>
       <p class="hex-stato" id="hex-stato" hidden>
         <span class="hex-stato__campioni"><span id="hex-stato-cop"></span><span id="hex-stato-scr"></span></span>
         <span id="hex-stato-testo"></span>
@@ -69,7 +72,7 @@
       <input type="hidden" id="hex-copertina-nome" value="">
       <input type="hidden" id="hex-scritta-nome" value="">
       <details class="abbina" id="abbina">
-        <summary><span class="abbina__nome">Trova i colori del tuo vestito</span> <span class="abbina__prezzo">gratis; il colore esatto costa {{ dati.abbinamento.prezzo_hex|euro }} in più a copia</span></summary>
+        <summary><span class="abbina__nome">Trova i colori del tuo vestito</span> <span class="abbina__prezzo">da una foto, gratis</span></summary>
         <div class="abbina__corpo">
           {% include "abbina-spiegazione.html" %}
           <p>Va bene una foto da qualsiasi negozio online o dal telefono. Basta il vestito, il viso non serve.</p>
@@ -140,26 +143,27 @@
           </div>
         </div>
       </details>
-      <div class="filtri">
-        <label class="filtri__colore">Materiale
-          <select id="filtro-finitura">
-            <option value="">Tutti i materiali</option>
-            <option value="__scelti">I più scelti</option>
-            {% for f in dati.finiture %}<option>{{ f.nome }}</option>{% endfor %}
-          </select>
-        </label>
-        <label class="filtri__colore">Colore
-          <select id="filtro-famiglia">
-            <option value="">Tutti i colori</option>
-            {% for fam in dati.famiglie %}<option>{{ fam }}</option>{% endfor %}
-          </select>
-        </label>
+      <div class="filtri" id="filtri">
+        <div class="filtri__gruppo" role="group" aria-label="Materiale">
+          <button type="button" class="filtro" data-finitura="__scelti" aria-pressed="true">I più scelti</button>
+          <button type="button" class="filtro" data-finitura="" aria-pressed="false">Tutti</button>
+          {% for f in dati.finiture if f.copertine %}
+          <button type="button" class="filtro filtro--foto" data-finitura="{{ f.nome }}" aria-pressed="false"><img src="{{ su }}assets/img/copertine/{{ f.copertine[f.copertine|length // 2] }}.webp" alt="" width="28" height="28" loading="lazy">{{ f.nome }}</button>
+          {% endfor %}
+        </div>
+        <div class="filtri__gruppo" role="group" aria-label="Colore">
+          <button type="button" class="filtro" data-famiglia="" aria-pressed="true">Tutti i colori</button>
+          {% for fam in dati.famiglie %}
+          {% set prime = dati.copertine | selectattr("famiglia", "equalto", fam) | selectattr("disponibile") | list %}
+          {% if prime %}<button type="button" class="filtro filtro--colore" data-famiglia="{{ fam }}" aria-pressed="false"><span style="--cop: {{ (prime | selectattr("piu_scelto") | list + prime)[0].colore }}"></span>{{ fam }}</button>{% endif %}
+          {% endfor %}
+        </div>
       </div>
       <div class="griglia" id="griglia" role="radiogroup" aria-label="Copertine">
         {% for c in dati.copertine if c.disponibile %}
-        <label class="tessera" data-finitura="{{ c.finitura }}" data-famiglia="{{ c.famiglia }}"{% if c.piu_scelto %} data-scelto{% endif %}>
+        <label class="tessera" data-finitura="{{ c.finitura }}" data-famiglia="{{ c.famiglia }}"{% if c.piu_scelto %} data-scelto{% else %} hidden{% endif %}>
           <input type="radio" name="copertina" value="{{ c.codice }}"{% if c.codice == cop.codice %} checked{% endif %}>
-          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="" loading="lazy" width="150" height="150"></span>
+          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="" loading="lazy" width="310" height="440"></span>
           <span class="tessera__nome">{{ c.nome }}</span>
           <span class="tessera__prezzo">{{ c.prezzo|euro }}</span>
         </label>
@@ -171,45 +175,51 @@
     <section class="tappa" data-tappa="2" aria-labelledby="tappa-2">
       <h2 class="tappa__titolo" id="tappa-2">Scritta</h2>
     <fieldset class="passo">
-      <legend>Scritta e decoro</legend>
+      <legend class="nascosto">Scritta e cornice</legend>
       <div class="scelte scelte--foil">
         {% for t in dati.colori_testo %}
         <label class="scelta scelta--foil">
-          <input type="radio" name="testo" value="{{ t.nome }}" data-colore="{{ t.colore }}"{% if loop.first %} checked{% endif %}>
-          <span class="foil" style="--foil: {{ t.colore }}"></span>
+          <input type="radio" name="testo" value="{{ t.nome }}" data-colore="{{ t.colore }}" data-lamina="{{ t.nome|lower|replace(' ', '-') }}"{% if loop.first %} checked{% endif %}>
+          <img class="foil" src="{{ su }}assets/img/libro/foil-{{ t.nome|lower|replace(' ', '-') }}.webp" alt="" width="120" height="60">
           <span class="scelta__nome">{{ t.nome }}</span>
         </label>
         {% endfor %}
       </div>
       <label class="interruttore">
         <input type="checkbox" name="decoro" id="decoro">
-        <span>Aggiungi la cornice decorativa: {{ dati.decoro.prezzo|euro }} sulla prima copia, {{ dati.decoro.prezzo_altre|euro }} su ognuna delle altre</span>
+        <span>Cornice decorativa, {{ dati.decoro.prezzo|euro }} <span class="campo__aiuto">({{ dati.decoro.prezzo_altre|euro }} dalla seconda copia)</span></span>
       </label>
       <label class="campo-note">Richieste per la copertina <span class="campo__aiuto">facoltativo</span>
         <textarea id="note" rows="2" maxlength="500" placeholder="Per esempio: lo stemma dell'università, un carattere diverso per la scritta"></textarea>
       </label>
     </fieldset>
 
-    <fieldset class="passo">
-      <legend>Anteprima della scritta</legend>
-      <p class="passo__aiuto">In copertina stampiamo il frontespizio del tuo PDF, sistemando noi gli allineamenti. Qui puoi vedere l'effetto.</p>
-      <div class="campi">
-        <label>Università<input type="text" data-anteprima="ateneo" placeholder="Università degli Studi" maxlength="60"></label>
-        <label>Titolo della tesi<input type="text" data-anteprima="titolo" placeholder="Titolo della tesi" maxlength="120"></label>
-        <label>Nome e cognome<input type="text" data-anteprima="nome" placeholder="Nome Cognome" maxlength="60"></label>
-        <label>Anno accademico<input type="text" data-anteprima="anno" placeholder="Anno accademico 2025/2026" maxlength="40"></label>
-      </div>
-    </fieldset>
     </section>
     <section class="tappa" data-tappa="3" aria-labelledby="tappa-3">
       <h2 class="tappa__titolo" id="tappa-3">Tesi e copie</h2>
     <fieldset class="passo">
-      <legend>Il PDF della tesi</legend>
-      <p class="passo__aiuto">Scegli il file: contiamo le facciate e controlliamo che sia pronto per la stampa. Il file resta sul tuo dispositivo finché non confermi l'ordine.</p>
+      <legend>Hai già il PDF?</legend>
+      <div class="scelte scelte--due">
+        <label class="scelta"><input type="radio" name="file" value="pdf" checked><span class="scelta__nome">Sì, lo carico</span><span class="scelta__nota">Contiamo noi le facciate. Stampa da {{ dati.stampa[0].prezzo|euro }} a copia.</span></label>
+        <label class="scelta"><input type="radio" name="file" value="dopo"><span class="scelta__nome">No, lo mando dopo</span><span class="scelta__nota">Stampa {{ dati.senza_pdf.prezzo|euro }} a copia, qualunque sia il numero di pagine.</span></label>
+      </div>
+      <div id="senza-pdf" hidden>
+        <ol class="fasi">
+          <li><strong>Ordini adesso</strong> Copertina, copie e consegna.</li>
+          <li><strong>Ci mandi il PDF</strong> Per email, quando è pronto.<br>{{ copia_email(dati.bottega.email) }}</li>
+          <li><strong>La prepariamo</strong> Se il PDF arriva entro le {{ dati.ordini.ora_limite }}:00 è pronta dopo 2 giorni lavorativi, altrimenti dopo 3.</li>
+          <li><strong>La ritiri o parte</strong> In bottega a Ferrara, o con il corriere.</li>
+        </ol>
+      </div>
+      <div id="con-pdf">
+      <details class="tariffe"><summary>Tariffe della stampa</summary>
+        <table class="tabella"><tbody>{% for f in dati.stampa %}<tr data-da="{{ f.da }}"><th scope="row">{{ f.da }}-{{ f.a }} facciate</th><td>{{ f.prezzo|euro }}</td></tr>{% endfor %}</tbody></table>
+        <p class="campo__aiuto">A colori o in bianco e nero, fronte o fronte e retro: stesso prezzo.</p>
+      </details>
       <label class="caricamento" id="caricamento">
         <input type="file" id="pdf" accept="application/pdf,.pdf">
         <span class="caricamento__testo"><strong>Scegli il PDF</strong> o trascinalo qui</span>
-        <span class="caricamento__nota">Un solo file, frontespizio compreso</span>
+        <span class="caricamento__nota">Un solo file, con il frontespizio. Resta sul tuo dispositivo finché non ordini.</span>
       </label>
       <div class="esito" id="esito" hidden aria-live="polite">
         <canvas class="esito__frontespizio" id="frontespizio" width="120" height="170" aria-label="Il frontespizio del tuo PDF"></canvas>
@@ -223,19 +233,14 @@
         <div class="sfoglia" id="sfoglia" tabindex="0" aria-label="Le pagine della tua tesi"></div>
         <p class="sfoglia__legenda"><span class="sfoglia__chiave sfoglia__chiave--colori"></span> pagina a colori, stesso prezzo del bianco e nero <span class="sfoglia__chiave sfoglia__chiave--bianca"></span> pagina bianca</p>
       </div>
-      <div class="campi campi--stampa">
-        <label>Facciate del PDF
-          <input type="number" id="facciate" inputmode="numeric" min="1" max="{{ (dati.stampa|last).a }}" placeholder="Es. 120" aria-describedby="facciate-aiuto">
-          <span class="campo__aiuto" id="facciate-aiuto">Si compila da sola quando scegli il PDF. Non hai ancora la versione finale? Scrivi il numero a mano. Oltre {{ (dati.stampa|last).a }} facciate scrivici per un preventivo.</span>
-        </label>
+      <input type="hidden" id="facciate" value="">
       </div>
     </fieldset>
     <fieldset class="passo">
       <legend>Stampa e copie</legend>
-      <p class="passo__aiuto">A colori o in bianco e nero, solo fronte o fronte e retro: il prezzo è lo stesso.</p>
       <label class="interruttore">
         <input type="checkbox" id="fronte-retro">
-        <span>Stampa fronte e retro (altrimenti stampiamo solo sul fronte)</span>
+        <span>Fronte e retro <span class="campo__aiuto">(stesso prezzo)</span></span>
       </label>
       <div class="campi campi--stampa">
         <label>Copie
@@ -306,9 +311,9 @@
         <label>Codice destinatario o PEC<input type="text" id="f-sdi" maxlength="80"></label>
         <label>Indirizzo<input type="text" id="f-indirizzo" autocomplete="street-address"></label>
       </div>
-      <p class="passo__aiuto" id="riepilogo">Indica il numero di facciate per vedere il totale.</p>
+      <p class="passo__aiuto" id="riepilogo">Carica il PDF per vedere il totale.</p>
       {% if legali %}<p>Prodotto su misura: non si può restituire, salvo difetti. Pagando accetti le <a href="condizioni-di-vendita.html" target="_blank" rel="noopener">condizioni di vendita</a>. Come usiamo dati e PDF: <a href="privacy.html" target="_blank" rel="noopener">privacy</a>.</p>{% endif %}
-      <button type="submit" class="bottone bottone--largo" id="ordina">Paga e invia il PDF</button>
+      <button type="submit" class="bottone bottone--largo" id="ordina">Ordina e paga</button>
       <div class="invio" id="invio" role="status" hidden><p id="invio-testo"></p><progress id="invio-barra" max="100" value="0" aria-label="Invio del PDF"></progress></div>
       <p class="tappa__errore" id="invio-errore" role="alert" tabindex="-1" hidden></p>
       <p class="garanzia">Controlliamo ogni tesi prima di spedirla. Se l'errore è nostro, la rifacciamo gratis.</p>
@@ -318,8 +323,9 @@
   </form>
 </div>
 <div class="barra-totale">
-  <p><span>Totale</span> <strong id="barra-totale">—</strong></p>
-  <button type="button" class="bottone bottone--piccolo" id="barra-avanti">Paga</button>
+  {{ copertina(cop, id="libro-mini", didascalia=false) }}
+  <p><span id="barra-etichetta">Da</span> <strong id="barra-totale">—</strong></p>
+  <button type="button" class="bottone bottone--piccolo" id="barra-avanti">Carica il PDF</button>
 </div>
 {% endblock %}
 

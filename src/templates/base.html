@@ -17,7 +17,7 @@
 <meta property="og:title" content="{{ self.titolo() }}">
 <meta property="og:description" content="{{ self.descrizione() }}">
 <link rel="icon" href="{{ su }}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="{{ su }}assets/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ su }}assets/fonts/alegreya-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ su }}assets/css/site.css">
 <script type="application/ld+json">{{ attivita()|tojson }}</script>
 {% block head %}{% endblock %}
@@ -33,7 +33,7 @@
   <details class="promessa" id="promessa" data-giorni='{{ {"ordini": {"giorni_lavorativi": dati.ordini.giorni_lavorativi, "ora_limite": dati.ordini.ora_limite, "giorni_massimi_lavorazione": dati.ordini.giorni_massimi_lavorazione}, "festivi": dati.festivi, "chiusure": dati.chiusure}|tojson }}'>
     <summary>
       <span class="foglietto" aria-hidden="true" hidden><span data-foglietto="mese"></span><strong data-foglietto="giorno"></strong></span>
-      <span>Ordina entro le {{ dati.ordini.ora_limite }}:00<span data-quando="ordine"></span>: ritiri <strong data-quando="pronta">due giorni lavorativi dopo</strong> dalle {{ dati.ordini.ritiro_dalle }}:00. <span class="promessa__corriere">Con il corriere parte lo stesso giorno.</span></span>
+      <span>Ordina con il PDF entro le {{ dati.ordini.ora_limite }}:00<span data-quando="ordine"></span>: ritiri <strong data-quando="pronta">due giorni lavorativi dopo</strong> dalle {{ dati.ordini.ritiro_dalle }}:00. <span class="promessa__corriere">Con il corriere parte lo stesso giorno.</span></span>
       <span class="promessa__apri">Calendario</span>
     </summary>
     <div class="calendario" id="calendario"></div>
@@ -44,7 +44,7 @@
       <span class="marchio__firma">tesi e legatoria</span>
     </a>
     {% set voci %}
-      <a href="{{ su }}index.html#come-funziona">Come funziona</a>
+      <a href="{{ su }}copertine/index.html"{% if pagina.startswith('copertine') %} aria-current="page"{% endif %}>Copertine</a>
       <a href="{{ su }}prezzi.html"{% if pagina == 'prezzi' %} aria-current="page"{% endif %}>Prezzi</a>
       <a href="{{ su }}rilegatura-tesi-ferrara.html"{% if pagina == 'rilegatura-tesi-ferrara' %} aria-current="page"{% endif %}>Ritiro a Ferrara</a>
       <a href="{{ su }}legatoria/index.html"{% if pagina.startswith('legatoria') %} aria-current="page"{% endif %}>Legatoria</a>

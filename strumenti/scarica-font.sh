@@ -7,7 +7,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$D"
 cd "$T"
 npm init -y >/dev/null
-npm i --ignore-scripts @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk >/dev/null
+npm i --ignore-scripts @fontsource/libre-caslon-display @fontsource/alegreya-sans >/dev/null
 cp node_modules/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2 "$D/caslon.woff2"
-cp node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2 "$D/hanken.woff2"
+for v in 400-normal 400-italic 700-normal; do cp "node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-$v.woff2" "$D/alegreya-$v.woff2"; done
 ls -la "$D"

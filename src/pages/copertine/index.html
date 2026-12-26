@@ -5,12 +5,12 @@
 {% block contenuto %}
 <article class="testo testo--largo">
   <h1>Le copertine</h1>
-  <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length }} finiture. Per vederli e toccarli dal vivo, il campionario è in bottega a Ferrara.</p>
+  <p class="apertura__sotto">{{ dati.copertine|length }} colori in {{ dati.finiture|length }} finiture. In bottega puoi toccarli.</p>
   <ul class="finiture">
   {% for f in dati.finiture if f.copertine %}
     <li>
       <a href="{{ f.slug }}.html">
-        <span class="finiture__campioni" aria-hidden="true">{% for c in dati.copertine if c.finitura == f.nome and c.disponibile %}{% if loop.index <= 12 %}<span style="--cop: {{ c.colore }}"></span>{% endif %}{% endfor %}</span>
+        <span class="finiture__campioni" aria-hidden="true">{% for c in dati.copertine if c.finitura == f.nome and c.disponibile %}{% if loop.index <= 8 %}<span style="--cop: {{ c.colore }}; background-image: url('{{ su }}{{ c.foto_locale }}')"></span>{% endif %}{% endfor %}</span>
         <strong>{{ f.nome }}</strong>
         <span class="finiture__nota">{{ f.copertine|length }} colori, {{ f.prezzo|euro }} più la stampa</span>
       </a>

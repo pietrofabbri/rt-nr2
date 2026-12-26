@@ -5,27 +5,31 @@
 {% block contenuto %}
 <div class="legatoria">
 <article class="testo testo--largo">
-  <h1>La legatoria</h1>
-  <p class="apertura__sotto">Carta, tela e pelle, cucite e incollate a mano in via Voltapaletto dal {{ dati.bottega.dal }}.</p>
+  <h1>Legatoria su misura</h1>
+  <p class="apertura__sotto">Qui non c'è niente di già pronto: ogni pezzo lo facciamo per te, a mano, dopo che l'hai scelto. Anche uno solo.</p>
+  <h2>Che cosa scegli tu</h2>
+  <ul class="riquadri">
+    <li><strong>La misura</strong>Da 4 × 6 cm a 50 × 70 cm.</li>
+    <li><strong>La carta</strong>Nepalese, fiorentina, d'Amalfi, Fabriano, riciclata.</li>
+    <li><strong>Il dorso</strong>Tela, seta, pelle o similpelle.</li>
+    <li><strong>La scritta</strong>Oro, argento, oro rosa o bronzo.</li>
+  </ul>
+  <h2>Che cosa facciamo</h2>
   <ul class="lavori">
   {% for l in legatoria.lavori %}
     <li><a href="{{ l.slug }}.html">
-      {% if not l.pronti %}<img src="{{ su }}assets/lavori/{{ l.foto }}-700.webp" alt="{{ l.alt }}" loading="lazy">{% endif %}
+      <img src="{{ su }}assets/lavori/{{ l.foto }}-700.webp" alt="{{ l.alt }}" loading="lazy">
       <strong>{{ l.nome }}</strong>
-      <span>{{ l.testo }}</span>
     </a></li>
   {% endfor %}
   </ul>
-  <h2>Come si fa un lavoro su misura</h2>
+  <h2>Come si ordina</h2>
   <ol class="fasi">
-    <li><strong>Ci racconti che cosa ti serve</strong> Bastano una misura indicativa e una data.</li>
-    <li><strong>Scegli carta e colori</strong> In bottega, oppure dalle foto che ti mandiamo.</li>
-    <li><strong>Ti diciamo prezzo e tempi</strong> Cominciamo solo quando ci dai l'ok.</li>
+    <li><strong>Ci scrivi</strong> Che cosa ti serve e per quando.</li>
+    <li><strong>Scegli i materiali</strong> In bottega o dalle foto che ti mandiamo.</li>
+    <li><strong>Ti diciamo il prezzo</strong> Cominciamo solo con il tuo ok.</li>
     <li><strong>Lo ritiri o te lo spediamo</strong></li>
   </ol>
-  <h2>Le carte e i materiali</h2>
-  <p>Carta nepalese lokta, carta fiorentina, carta d'Amalfi e Fabriano, carte riciclate o certificate; tela, seta, pelle e similpelle. Le scritte in copertina sono in oro, argento, oro rosa o bronzo. In bottega si possono toccare.</p>
-  <p>Cerchi la tesi? <a href="../configura.html">Crea la tua tesi</a>.</p>
 </article>
 </div>
 {% endblock %}

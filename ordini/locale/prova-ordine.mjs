@@ -354,7 +354,6 @@ try {
       assert.match(await esito(g), messaggio, nome);
       assert.equal(await g.locator("#sfoglia-box").isVisible(), false, `${nome}: niente miniature del file di prima`);
       await foto(g, "pdf-" + nome.replace(".pdf", ""));
-      await g.fill("#facciate", "40");
       await g.locator('[data-vai="4"]').click();
       await g.locator('label:has(input[value="ritiro"])').click();
       await g.fill("#c-nome", "Prova"); await g.fill("#c-email", "prova@example.com");

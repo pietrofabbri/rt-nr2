@@ -285,10 +285,6 @@ def main() -> None:
         avviso = AVVISO if (SRC / AVVISO).is_file() else None
         pagine += [(p.name, p.name, {"avviso": avviso}) for p in sorted((SRC / "legali").glob("*.html"))]
 
-    # Finché il nuovo configuratore non è pronto, il sito di prova principale mostra una foto al suo posto.
-    if os.environ.get("RT_CONFIGURATORE") == "foto" and not a.produzione:
-        pagine = [(rel, "configura-foto.html" if rel == "configura.html" else modello, extra) for rel, modello, extra in pagine]
-
     indirizzi = []
     for rel, modello, extra in pagine:
         nascosta = rel in NASCOSTE

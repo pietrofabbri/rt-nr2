@@ -1,0 +1,2 @@
+{# Pulsante che copia l'indirizzo: resta scritto accanto solo dopo il clic. #}
+{% macro copia_email(indirizzo) %}<button type="button" class="bottone bottone--secondario bottone--piccolo" data-copia-email="{{ offusca(indirizzo) }}">Copia email</button> <span class="copiata" role="status"></span>{% endmacro %}
