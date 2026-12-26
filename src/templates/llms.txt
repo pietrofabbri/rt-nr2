@@ -2,7 +2,7 @@
 
 > Legatoria a Ferrara, aperta al pubblico dal {{ dati.bottega.dal }}. Stampa e rilega a mano tesi di laurea, con ritiro gratuito in bottega ({{ dati.bottega.indirizzo }}) o spedizione in Italia a {{ dati.spedizione.prezzo|euro }}.
 
-Copertina rigida da {{ dati.prezzo_min|euro }} a copia più la stampa, da {{ (dati.stampa|first).prezzo|euro }} a {{ (dati.stampa|last).prezzo|euro }} secondo le facciate. Le pagine a colori non costano di più. Tempi: spesso in giornata, al più tardi {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi.
+Copertina rigida da {{ dati.prezzo_min|euro }} a copia più la stampa, da {{ (dati.stampa|first).prezzo|euro }} a {{ (dati.stampa|last).prezzo|euro }} secondo le facciate. Le pagine a colori non costano di più. Tempi: ordine entro le {{ dati.ordini.ora_limite }}:00 di un giorno lavorativo, ritiro dalle {{ dati.ordini.ritiro_dalle }}:00 o spedizione due giorni lavorativi dopo.
 
 - [Prezzi]({{ dominio }}/prezzi)
 - [Copertine]({{ dominio }}/copertine/)

@@ -12,7 +12,7 @@
     <h1>La tua tesi, rilegata a mano a Ferrara</h1>
     <dl class="apertura__dati">
       <div><dt>Prezzo</dt><dd>da {{ dati.prezzo_min|euro }} più la stampa. 120 facciate, anche a colori: {{ (dati.prezzo_min + es120.prezzo)|euro }}.</dd></div>
-      <div><dt>Tempi</dt><dd><span id="data-ritiro">Spesso in giornata, al più tardi in {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi.</span></dd></div>
+      <div><dt>Tempi</dt><dd><span id="data-ritiro">Ordini entro le {{ dati.ordini.ora_limite }}:00, la ritiri due giorni lavorativi dopo dalle {{ dati.ordini.ritiro_dalle }}:00.</span></dd></div>
       <div><dt>Consegna</dt><dd>Ritiro gratis in bottega, oppure a casa con {{ dati.ordini.corriere }} a {{ dati.spedizione.prezzo|euro }}. I giorni di viaggio dipendono dal <a href="https://gls-group.com/IT/it/" target="_blank" rel="noopener">corriere</a>.</dd></div>
     </dl>
     <p class="apertura__azioni"><a class="bottone bottone--grande" href="configura.html">Crea la tua tesi</a> <a class="collegamento" href="#prezzi">Calcola il prezzo</a></p>
@@ -105,4 +105,4 @@
 </section>
 {% endblock %}
 
-{% block script %}<script src="assets/js/libro.js" defer></script><script src="assets/js/date.js" defer></script><script src="assets/js/home.js" defer></script>{% endblock %}
+{% block script %}<script src="assets/js/libro.js" defer></script><script src="assets/js/home.js" defer></script>{% endblock %}

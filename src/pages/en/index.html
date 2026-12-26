@@ -19,7 +19,7 @@
     <tr><th scope="row">Courier, per order</th><td>{{ dati.spedizione.prezzo|euro }}</td></tr>
   </tbody></table>
   <h2>How long it takes</h2>
-  <p>Orders placed before {{ dati.ordini.ora_limite }}:00 on a working day are often ready the same day, and at the latest {{ dati.ordini.giorni_massimi_lavorazione }} working days later. Delivery then depends on the courier, usually 24-48 working hours.</p>
+  <p>Order before {{ dati.ordini.ora_limite }}:00 on a working day: collect it from {{ dati.ordini.ritiro_dalle }}:00 two working days later, or we ship it that day. Delivery then depends on the courier, usually 24-48 working hours.</p>
   <h2>Questions?</h2>
   <p>Shop hours: 9-12:30 and 15-18:30. {{ rivela("tel", dati.bottega.telefono, "Show phone number") }} · {{ rivela("email", dati.bottega.email, "Show email") }}</p>
   <p><a class="bottone" href="../configura.html">Create your thesis</a></p>

@@ -93,20 +93,17 @@
     return null;
   }
 
-  // Data di spedizione o di ritiro. Entro le 12 spesso parte in giornata, ma non è garantito:
-  // la data garantita è al più tardi dopo i giorni massimi di lavorazione.
+  // Data di spedizione o di ritiro: chi ordina entro l'ora limite la trova pronta due giorni lavorativi dopo.
   function aggiornaDate(consegna) {
     var primo = DateRT.spedizione(dati, new Date());
     var ultimo = DateRT.aggiungiLavorativi(dati, primo, dati.ordini.giorni_massimi_lavorazione);
-    var oggi = DateRT.iso(new Date()) === DateRT.iso(primo);
-    var quando = (oggi ? "spesso già oggi" : "a volte già " + DateRT.fmt(primo)) + ", al più tardi " + DateRT.fmt(ultimo);
     var testo, breve, avviso = "";
     if (consegna === "ritiro") {
-      testo = "Pronta per il ritiro in via Voltapaletto 25: " + quando + ".";
-      breve = "Ritiro entro " + DateRT.fmt(ultimo);
+      testo = "La ritiri " + DateRT.fmt(ultimo) + " dalle " + dati.ordini.ritiro_dalle + ":00, in via Voltapaletto 25.";
+      breve = "Ritiro " + DateRT.fmt(ultimo);
     } else {
-      testo = "Spedizione: " + quando + ". Il corriere consegna di solito in 24-48 ore lavorative dalla spedizione: garantiamo la data di spedizione, non quella di arrivo.";
-      breve = "Spedizione entro " + DateRT.fmt(ultimo);
+      testo = "Parte " + DateRT.fmt(ultimo) + ". Poi il corriere impiega di solito 24-48 ore lavorative, ma l'arrivo dipende da lui.";
+      breve = "Parte " + DateRT.fmt(ultimo);
     }
     var laurea = $("laurea").value;
     if (laurea) {
