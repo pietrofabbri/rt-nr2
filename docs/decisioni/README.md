@@ -29,6 +29,7 @@ Una decisione = un file numerato, creato con `python3 strumenti/nuova-decisione.
 | [0012](0012-configuratore-con-il-libro-vero-ordine-senza-pdf-aspetto-cal.md) | Configuratore con il libro vero, ordine senza PDF, aspetto caldo | proposto | 2026-12-26 |
 | [0013](0013-foto-grande-in-apertura-e-aspetto-da-bottega.md) | Foto grande in apertura e aspetto da bottega | proposto | 2026-12-26 |
 | [0014](0014-vestito-in-evidenza-punteggio-di-lettura-e-materiali-dal-pan.md) | Vestito in evidenza, punteggio di lettura e materiali dal pannello | accettato | 2026-12-26 |
+| [0015](0015-stesso-stile-in-tutte-le-pagine-delle-tesi.md) | Stesso stile in tutte le pagine delle tesi | accettato | 2026-12-26 |
 
 <!-- indice:fine -->
 
