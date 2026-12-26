@@ -1,17 +1,23 @@
 {% extends "base.html" %}
-{% block titolo %}Contatti e orari | rilegaretesi{% endblock %}
-{% block descrizione %}Scrivi o chiama rilegaretesi, il servizio di stampa e rilegatura tesi di Volta la carta in via Voltapaletto a Ferrara.{% endblock %}
+{% from "modulo.html" import modulo with context %}
+{% block titolo %}Contatti e orari | Volta la carta{% endblock %}
+{% block descrizione %}Telefono, email, orari e indirizzo di Volta la carta, tesi e legatoria in via Voltapaletto a Ferrara.{% endblock %}
 {% block contenuto %}
-<article class="testo">
+<article class="testo testo--largo">
   <h1>Contatti</h1>
-  <p class="apertura__sotto">Per dubbi sul file, sui tempi o per un preventivo oltre {{ (dati.stampa|last).a }} facciate, scrivici o chiamaci.</p>
-  <h2>Email</h2>
-  <p><a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a></p>
-  <h2>Telefono</h2>
-  <p><a href="tel:+390532208932">{{ dati.bottega.telefono }}</a>, negli orari della bottega.</p>
-  <h2>Bottega</h2>
-  <p>Volta la carta<br>{{ dati.bottega.indirizzo }}<br>Orari: {{ dati.bottega.orari }}</p>
-  <h2>Dati dell'attività</h2>
-  <p>{{ dati.bottega.ragione_sociale }}<br>P.IVA {{ dati.bottega.piva }}</p>
+  <p class="apertura__sotto">Se la laurea è vicina, telefona: facciamo prima.</p>
+  <table class="tabella tabella--testo"><tbody>
+    <tr><th scope="row">Telefono</th><td>{{ rivela("tel", dati.bottega.telefono) }}</td></tr>
+    <tr><th scope="row">Email</th><td>{{ rivela("email", dati.bottega.email) }}</td></tr>
+    <tr><th scope="row">Orari</th><td>{{ dati.bottega.orari }}. La bottega è aperta al pubblico.</td></tr>
+    <tr><th scope="row">Indirizzo</th><td>{{ dati.bottega.indirizzo }}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Apri la mappa</a></td></tr>
+    <tr><th scope="row">P.IVA</th><td>{{ dati.bottega.piva }}</td></tr>
+  </tbody></table>
+  {% call modulo("Scrivici", "Domanda dal sito", "Buongiorno,") %}
+  <label>Di che cosa si tratta
+    <select data-etichetta="Argomento"><option>Un dubbio sul file della tesi</option><option>Tempi e consegna</option><option>Un preventivo oltre {{ (dati.stampa|last).a }} facciate</option><option>Un ordine già fatto</option><option>Un lavoro di legatoria</option><option>Altro</option></select></label>
+  <label>Il messaggio<textarea rows="5" maxlength="1500" data-etichetta="Messaggio" required></textarea></label>
+  {% endcall %}
 </article>
 {% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

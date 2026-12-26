@@ -58,7 +58,7 @@ for (const a of ["prova", "produzione"]) {
 
   // Ordine con un PDF in due pezzi
   const byte = Buffer.concat([Buffer.from("%PDF-1.4\n%"), Buffer.alloc(PEZZO, 65), Buffer.from("\n%%EOF")]);
-  const ordine = { configurazione: { tipologia: "rigida", copertina: "CP-030", scritta: "Oro", decoro: true, note: "", facciate: 120, lati: "fronte", copie: 2, consegna: "ritiro", laurea: null }, cliente: { nome: "Cliente Prova", email: "cliente@example.com", telefono: "" }, totale_centesimi: 8200 };
+  const ordine = { configurazione: { tipologia: "rigida", copertina: "CP-030", scritta: "Oro", decoro: true, note: "", facciate: 120, lati: "fronte", copie: 2, consegna: "ritiro", laurea: null }, cliente: { nome: "Cliente Prova", email: "cliente@example.com", telefono: "" }, totale_centesimi: 9100 };
   assert.equal((await chiama("POST", "/api/ordini", { ...ordine, totale_centesimi: 1 })).stato, 409);
   async function finoAllaCassa() {
     const { dati: o, stato } = await chiama("POST", "/api/ordini", ordine);
@@ -73,7 +73,7 @@ for (const a of ["prova", "produzione"]) {
   }
   const o = await finoAllaCassa(), s = sessioni.get(o.sessione);
   assert.equal(s.auth, "Bearer sk_test_finta");
-  assert.deepEqual([s.amount_total, s.campi.mode, s.campi["adaptive_pricing[enabled]"], s.campi.success_url], [8200, "payment", "false", `${sito}/ordine?pagato#${o.gettone}`]);
+  assert.deepEqual([s.amount_total, s.campi.mode, s.campi["adaptive_pricing[enabled]"], s.campi.success_url], [9100, "payment", "false", `${sito}/ordine?pagato#${o.gettone}`]);
   const ore = (s.expires_at - Date.now() / 1000) / 3600;
   assert.ok(ore > 0.5 && ore < 24, "Stripe accetta scadenze tra 30 minuti e 24 ore");
   assert.equal((await chiama("POST", "/api/stripe-hook", { type: "x" }, { "Stripe-Signature": "t=1,v1=0" })).stato, 400);

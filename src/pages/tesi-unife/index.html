@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titolo %}Rilegatura tesi Unife: dipartimenti e sedi | Volta la carta{% endblock %}
+{% block descrizione %}La tesi per chi si laurea all'Università di Ferrara: consigli per ogni dipartimento, sedi fuori città, frontespizio, prezzi e ritiro in centro.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Tesi Unife", "/tesi-unife/")])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  <h1>Tesi dell'Università di Ferrara</h1>
+  <p class="apertura__sotto">Scegli il tuo dipartimento: trovi un consiglio per il file, un esempio di prezzo e come fare il frontespizio.</p>
+  <h2>Dipartimenti</h2>
+  <ul class="elenco">{% for x in unife.dipartimenti %}<li><a href="{{ x.slug }}.html">{{ x.nome }}</a></li>{% endfor %}</ul>
+  <h2>Studi fuori Ferrara?</h2>
+  <ul class="elenco">{% for x in unife.sedi %}<li><a href="{{ x.slug }}.html">{{ x.nome }}, {{ x.corso }}</a></li>{% endfor %}</ul>
+  <p>Da ogni altra città ordini allo stesso modo e ricevi la tesi a casa: vedi <a href="../spedizioni.html">Spedizioni</a>.</p>
+  <h2>Guide utili</h2>
+  <ul class="elenco"><li><a href="../guide/frontespizio-unife.html">Il frontespizio Unife</a></li><li><a href="../guide/impaginare-la-tesi.html">Impaginare la tesi</a></li><li><a href="../guide/quante-copie.html">Quante copie stampare</a></li></ul>
+  <p class="nota">Volta la carta è una legatoria privata e non fa parte dell'Università di Ferrara. L'elenco dei dipartimenti viene dal <a href="{{ unife.fonte_dipartimenti }}" rel="noopener">sito dell'ateneo</a>, le sedi dai <a href="{{ unife.fonte_sedi }}" rel="noopener">bandi 2026/27</a>.</p>
+</article>
+{% endblock %}

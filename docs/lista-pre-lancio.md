@@ -52,8 +52,8 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 
 | Che cosa | Come si controlla | Esito al 24/12 | Chi |
 | --- | --- | --- | --- |
-| Configuratore, sei passi | Percorso completo con un PDF di 120 facciate, da telefono e computer | **ok** | Claude |
-| Calcolo del prezzo | 2 copie Lucido Bordeaux, 120 facciate, cornice, corriere: 2 × (29 + 9 + 3) + 9 | **ok**: 91 € | Claude |
+| Configuratore, pagina unica | Percorso completo con un PDF di 120 facciate, da telefono e computer | **ok** | Claude |
+| Calcolo del prezzo | 2 copie Lucido Bordeaux, 120 facciate, cornice, corriere: 2 × (29 + 9) + 10 + 5 + 9 | **ok**: 100 € | Claude |
 | Prezzo del colore esatto | Foto di un abito verde di prova, una copia da 120 facciate | **ok**: 57 €, cioè 29 + 9 + 10 + 9 | Claude |
 | Prezzi e copertine aggiornati | Confrontare `src/data/catalogo.json` (copia del 24/10/2026) con il Registro VLC | **da provare** | Pietro |
 | PDF finto, protetto o danneggiato | Un file di testo rinominato e un PDF con password | **ok**: messaggi chiari | Claude |

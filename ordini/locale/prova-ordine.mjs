@@ -60,17 +60,17 @@ async function scegliPdf(g, via, tempo = 60000) {
   await g.setInputFiles("#pdf", via);
   await g.waitForFunction(() => document.querySelector("#esito-controlli li"), null, { timeout: tempo });
 }
-// Riempie i sei passi e si ferma sul riepilogo, prima di pagare
+// Riempie la pagina e si ferma sul riepilogo, prima di pagare
 async function finoAlRiepilogo(g, { pdf = normale, corriere = true, copie = 1, email = "cliente@example.com" } = {}) {
   await g.goto(sito + "/configura");
   await scegliPdf(g, pdf);
-  await g.locator('[data-vai="4"]').click();
+  await g.locator('[data-vai="3"]').click();
   for (let i = 1; i < copie; i++) await g.locator('[data-copie="1"]').click();
-  await g.locator('[data-vai="5"]').click();
+  await g.locator('[data-vai="4"]').click();
   if (!corriere) await g.locator('label:has(input[value="ritiro"])').click();
   await g.fill("#c-nome", "Cliente di Prova"); await g.fill("#c-email", email);
   if (corriere) { await g.fill("#c-via", "Via di Prova 1"); await g.fill("#c-cap", "44121"); await g.fill("#c-citta", "Ferrara"); await g.selectOption("#c-provincia", "FE"); }
-  await g.locator('[data-vai="6"]').click();
+  await g.locator('[data-vai="5"]').click();
   await g.locator("#ordina").waitFor();
 }
 const allaCassa = (g, tempo = 60000) => g.waitForURL("**/cassa/**", { timeout: tempo });
@@ -255,8 +255,8 @@ try {
     assert.equal(await g.locator("#esito").isVisible(), false);
     // Quello che si vede scritto e quello che si paga devono essere la stessa cosa
     assert.equal(await g.locator("#conto-copie").textContent(), await g.inputValue("#copie"));
-    await g.locator('[data-vai="6"]').click();
-    if (await g.locator('[data-tappa="6"]').isVisible()) assert.equal(await g.locator("#campi-fattura").isVisible(), await g.isChecked("#vuole-fattura"), "campi della fattura e spunta d'accordo");
+    await g.locator('[data-vai="5"]').click();
+    assert.equal(await g.locator("#campi-fattura").isVisible(), await g.isChecked("#vuole-fattura"), "campi della fattura e spunta d'accordo");
     await g.chiudi();
   });
 
@@ -321,13 +321,12 @@ try {
     const g = await apri(computer, { motoreBrowser: conMemoria });
     await finoAlRiepilogo(g, { corriere: false, email: "ripensa@example.com" });
     await g.click("#ordina"); await allaCassa(g); await indietro(g);
-    await g.locator('[data-vai="4"]').click(); await g.locator('[data-copie="1"]').click();
-    await g.locator('[data-vai="1"]').click();
+    await g.locator('[data-vai="3"]').click(); await g.locator('[data-copie="1"]').click();
     await scegliPdf(g, PDF("nome-" + "molto_lungo_senza_spazi_".repeat(8) + ".pdf", creaPdf(Array.from({ length: 90 }, () => ({})))));
     await g.waitForFunction(() => document.getElementById("facciate").value === "90");
     await g.setViewportSize({ width: 320, height: 700 });
     assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nome lungo del file, passo 1");
-    await g.locator('[data-vai="6"]').click();
+    await g.locator('[data-vai="5"]').click();
     assert.ok(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nome lungo del file, riepilogo");
     await foto(g, "nome-lungo");
     await g.click("#ordina"); await allaCassa(g);
@@ -356,13 +355,12 @@ try {
       assert.equal(await g.locator("#sfoglia-box").isVisible(), false, `${nome}: niente miniature del file di prima`);
       await foto(g, "pdf-" + nome.replace(".pdf", ""));
       await g.fill("#facciate", "40");
-      await g.locator('[data-vai="5"]').click();
+      await g.locator('[data-vai="4"]').click();
       await g.locator('label:has(input[value="ritiro"])').click();
       await g.fill("#c-nome", "Prova"); await g.fill("#c-email", "prova@example.com");
-      await g.locator('[data-vai="6"]').click();
       await g.click("#ordina");
-      assert.ok(await g.locator('[data-tappa="1"]').isVisible(), `${nome}: si torna al passo del PDF`);
-      assert.match(await g.locator('[data-tappa="1"] .tappa__errore').innerText(), /PDF/);
+      assert.equal(await g.evaluate(() => document.activeElement.id), "tappa-3", `${nome}: si torna alla parte del PDF`);
+      assert.match(await g.locator('[data-tappa="3"] .tappa__errore').innerText(), /PDF/);
     }
     // Rovinato a metà: si legge lo stesso, oppure lo si dice. Mai fermo su «controllo in corso»
     await scegliPdf(g, PDF("a-meta.pdf", buono.subarray(0, buono.length * 0.6)));

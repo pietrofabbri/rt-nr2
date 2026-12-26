@@ -50,14 +50,14 @@ try {
   await finche("facciate contate", "return document.getElementById('facciate').value === '34'");
   await finche("pagine a colori contate", "return /9 pagine a colori/.test(document.getElementById('esito-controlli').textContent)");
   await foto("1-pdf");
-  await clicca('.tappe [data-vai="4"]'); await clicca('[data-copie="1"]');
-  await clicca('.tappe [data-vai="5"]');
+  await clicca('.tappe [data-vai="3"]'); await clicca('[data-copie="1"]');
+  await clicca('.tappe [data-vai="4"]');
   await scrivi("#c-nome", "Cliente WebKit"); await scrivi("#c-email", "webkit@example.com");
   await scrivi("#c-via", "Via di Prova 1"); await scrivi("#c-cap", "44121"); await scrivi("#c-citta", "Ferrara");
   await js("const e=document.getElementById('c-provincia');e.value='FE';e.dispatchEvent(new Event('change',{bubbles:true}))");
   await foto("2-consegna");
-  await clicca('.tappe [data-vai="6"]');
-  await finche("riepilogo", "return !document.querySelector('[data-tappa=\"6\"]').hidden");
+  await clicca('.tappe [data-vai="5"]');
+  await finche("riepilogo", "return document.getElementById('riepilogo-ordine').textContent.includes('Cliente WebKit')");
   assert.ok(await js("return document.documentElement.scrollWidth <= innerWidth"), "più larga dello schermo");
   await foto("3-riepilogo");
   await clicca("#ordina");
@@ -69,7 +69,7 @@ try {
   await finche("ritorno", "return location.pathname === '/configura' && document.readyState === 'complete'");
   await aspetta(1500);
   await foto("4-indietro");
-  const ricordata = await js("return !document.querySelector('[data-tappa=\"6\"]').hidden");
+  const ricordata = await js("return document.getElementById('riepilogo-ordine').textContent.includes('Cliente WebKit')");
   console.log("Tornando indietro la pagina è", ricordata ? "ricordata" : "ricaricata");
   if (ricordata) await clicca("#ordina"); else { await finche("invito a riprendere", "return !document.getElementById('riprendi').hidden"); await clicca("#riprendi-link"); await finche("pulsante per pagare", "const b=document.getElementById('ordine-paga');return b && b.offsetParent && !b.disabled"); await clicca("#ordine-paga"); }
   await finche("di nuovo alla cassa", "return /finta\\/cassa/.test(location.pathname)");

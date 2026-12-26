@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titolo %}Frontespizio tesi Unife: che cosa scrivere | Volta la carta{% endblock %}
+{% block descrizione %}Le voci del frontespizio della tesi all'Università di Ferrara, nell'ordine del modello ufficiale, con un disegno e gli errori da evitare.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Il frontespizio Unife", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Il frontespizio Unife</span></nav>
+  <h1>Il frontespizio della tesi Unife</h1>
+  <p class="apertura__sotto">È la prima pagina del PDF. Diventa anche la scritta della copertina, quindi conviene ricontrollarla due volte.</p>
+
+  <div class="affiancati">
+    <div>
+      <h2>Che cosa ci va</h2>
+      <ol class="guida__passi">
+        <li>Il nome dell'università e del corso di laurea.</li>
+        <li>Il titolo della tesi.</li>
+        <li>Relatrice o relatore.</li>
+        <li>Se ci sono, secondo relatore e correlatore.</li>
+        <li>Il tuo nome.</li>
+        <li>L'anno accademico.</li>
+      </ol>
+      <p>Il modello da compilare è sul sito dell'ateneo: <a href="https://www.unife.it/it/studiare/laurearsi/prova-finale/tesi-fac-simile-frontespizio.pdf" rel="noopener">fac-simile del frontespizio (PDF)</a>.</p>
+    </div>
+    <div class="foglio" aria-hidden="true"><p>Università degli Studi di Ferrara</p><p>Corso di Laurea in …</p><p class="foglio__titolo">Titolo della tesi</p><p class="foglio__due"><span>Relatrice<br>Prof.ssa …</span><span>Laureando<br>…</span></p><p>Anno Accademico …</p></div>
+  </div>
+  <h2>Prima di mandarlo</h2>
+  <ul>
+    <li>Il titolo è identico a quello che hai consegnato all'università?</li>
+    <li>I nomi dei docenti sono scritti giusti, con il titolo corretto?</li>
+    <li>L'anno accademico è quello della tua sessione?</li>
+    <li>Il frontespizio è la prima pagina del PDF, senza fogli bianchi davanti?</li>
+  </ul>
+  <p>In copertina riprendiamo queste parole e sistemiamo solo gli spazi.</p>
+  <p><a class="bottone" href="../configura.html">Crea la tua tesi</a></p>
+  <section class="guida__fonti"><h2>Fonte</h2><p><a href="https://www.unife.it/it/studiare/laurearsi/prova-finale" rel="noopener">Università di Ferrara: prova finale</a>, aperta il 26 dicembre 2026. Se il tuo corso dà regole diverse, valgono quelle.</p></section>
+</article>
+{% endblock %}

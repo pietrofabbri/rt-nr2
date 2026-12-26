@@ -1,0 +1,93 @@
+{
+ "nota": "Domande frequenti. Le risposte sono HTML e possono usare i dati del catalogo ({{ dati… }}). Da qui nascono la pagina e i dati per i motori di ricerca.",
+ "gruppi": [
+  {
+   "titolo": "Tempi e consegna",
+   "domande": [
+    {
+     "domanda": "Quando è pronta la tesi?",
+     "risposta": "Se ordini entro le {{ dati.ordini.ora_limite }} di un giorno lavorativo, spesso in giornata. La data sicura è al più tardi {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi dopo, e la vedi prima di pagare."
+    },
+    {
+     "domanda": "Quanto ci mette il corriere?",
+     "risposta": "{{ dati.ordini.corriere }} consegna di solito in {{ dati.ordini.consegna_corriere }}, non di sabato, domenica e festivi. Noi garantiamo il giorno in cui la tesi parte; quello in cui arriva dipende dal corriere."
+    },
+    {
+     "domanda": "Mi laureo tra pochi giorni: faccio in tempo?",
+     "risposta": "Quasi sempre, soprattutto se vieni a ritirarla. Se la data è molto vicina chiamaci prima di ordinare: il numero è nella pagina <a href=\"contatti.html\">Contatti</a>."
+    },
+    {
+     "domanda": "Può ritirarla un'altra persona?",
+     "risposta": "Sì. Inoltrale l'email che dice che la tesi è pronta: in bottega basta mostrarla. I dettagli sono nella pagina <a href=\"rilegatura-tesi-ferrara.html#delega\">Ritiro a Ferrara</a>."
+    }
+   ]
+  },
+  {
+   "titolo": "Il file",
+   "domande": [
+    {
+     "domanda": "Che file devo mandare?",
+     "risposta": "Un solo PDF in A4, con il frontespizio come prima pagina. Il sito conta le facciate e ti avvisa se trova pagine bianche, orizzontali o di un'altra misura."
+    },
+    {
+     "domanda": "Come faccio il PDF?",
+     "risposta": "Ci sono guide brevi per <a href=\"guide/pdf-da-word.html\">Word</a>, <a href=\"guide/pdf-da-google-documenti.html\">Google Documenti</a> e <a href=\"guide/pdf-da-latex.html\">LaTeX</a>."
+    },
+    {
+     "domanda": "Controllate il file prima di stampare?",
+     "risposta": "Il sito lo controlla subito, e in bottega lo guardiamo prima della stampa. Non correggiamo il testo: rileggi la tesi prima di mandarla."
+    },
+    {
+     "domanda": "Potete impaginarla voi?",
+     "risposta": "Sì, anche se poi la stampi altrove. Leggi <a href=\"impaginazione.html\">come funziona l'impaginazione</a>."
+    }
+   ]
+  },
+  {
+   "titolo": "La copertina",
+   "domande": [
+    {
+     "domanda": "Che cosa c'è scritto sulla copertina?",
+     "risposta": "Quello che c'è nella prima pagina del tuo PDF. Noi sistemiamo solo gli spazi, il testo resta il tuo."
+    },
+    {
+     "domanda": "I colori sono quelli che vedo sullo schermo?",
+     "risposta": "Si avvicinano, ma ogni schermo li mostra a modo suo. In bottega c'è il campionario da vedere e toccare."
+    },
+    {
+     "domanda": "Posso averla del colore del mio vestito?",
+     "risposta": "Sì. Carica una foto del vestito mentre crei la tesi e ti mostriamo i materiali più vicini, al prezzo normale. Se vuoi proprio quel colore, lo stampiamo: costa {{ dati.abbinamento.prezzo_hex|euro }} in più a copia."
+    },
+    {
+     "domanda": "Quanto costa la cornice decorativa?",
+     "risposta": "{{ dati.decoro.prezzo|euro }} sulla prima copia e {{ dati.decoro.prezzo_altre|euro }} su ognuna delle altre."
+    }
+   ]
+  },
+  {
+   "titolo": "Pagamento ed errori",
+   "domande": [
+    {
+     "domanda": "Come si paga?",
+     "risposta": "Dal sito, quando ordini. Il totale che vedi è quello che paghi."
+    },
+    {
+     "domanda": "Posso avere la fattura?",
+     "risposta": "Sì: spunta la casella prima di pagare e scrivi i dati."
+    },
+    {
+     "domanda": "Ho mandato il file sbagliato: che faccio?",
+     "risposta": "Chiamaci subito. Finché la tesi non è in lavorazione si può cambiare. Dopo bisogna ristamparla, e la ristampa si paga."
+    },
+    {
+     "domanda": "E se l'errore è vostro?",
+     "risposta": "La rifacciamo gratis e le diamo la precedenza."
+    },
+    {
+     "domanda": "Posso restituirla?",
+     "risposta": "No, perché è fatta apposta per te. Se ha un difetto, la rifacciamo."
+    }
+   ]
+  }
+ ]
+}

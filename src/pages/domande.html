@@ -1,66 +1,18 @@
 {% extends "base.html" %}
-{% block titolo %}Domande frequenti su stampa e rilegatura della tesi | rilegaretesi{% endblock %}
-{% block descrizione %}Tempi di spedizione e ritiro, file PDF, frontespizio, impaginazione, errori e pagamenti per stampare e rilegare la tesi di laurea.{% endblock %}
+{% block titolo %}Domande frequenti su stampa e rilegatura della tesi | Volta la carta{% endblock %}
+{% block descrizione %}Tempi, ritiro, file PDF, copertina, pagamento ed errori: risposte brevi alle domande più frequenti sulla tesi.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ domande_strutturate(domande)|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <article class="testo">
   <h1>Domande frequenti</h1>
-
-  <h2>Tempi</h2>
-  <ul>
-    <li>Gli ordini completi che arrivano <strong>entro le {{ dati.ordini.ora_limite }} di un giorno lavorativo spesso partono in giornata</strong>, senza costi in più. Non possiamo garantirlo sempre: la data garantita è al più tardi {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi dopo, e il configuratore te la mostra prima di pagare.</li>
-    <li>Il corriere {{ dati.ordini.corriere }} consegna di solito in {{ dati.ordini.consegna_corriere }}. Garantiamo la data di spedizione, non quella di arrivo, che dipende dal corriere.</li>
-    <li>Il corriere non consegna sabato, domenica e festivi.</li>
-    <li>Ti chiediamo il giorno della laurea perché lavoriamo le tesi in quell'ordine.</li>
-    <li>Se la laurea è molto vicina, scegli il ritiro in bottega o chiamaci allo <a href="tel:+390532208932">0532 208932</a>.</li>
-  </ul>
-  <p>Quando il pacco parte ricevi un'email con il codice per seguirlo. Lascia un numero di telefono: aiuta il corriere. Se il corriere ritarda, ce ne occupiamo noi.</p>
-
-  <h2>Ritiro in bottega</h2>
-  <p>Puoi ritirare la tesi gratis da Volta la carta, {{ dati.bottega.indirizzo }}, negli orari {{ dati.bottega.orari }}. In bottega c'è anche il campionario delle copertine da vedere e toccare.</p>
-
-  <h2>Il file della tesi</h2>
-  <ul>
-    <li>Carichi <strong>un solo PDF</strong>, frontespizio compreso. Il sito conta le facciate e ti avvisa se trova pagine bianche, pagine orizzontali o un formato diverso dall'A4.</li>
-    <li>Hai solo il file di Word? Aprilo e scegli File › Salva con nome › PDF. Con Google Documenti: File › Scarica › Documento PDF.</li>
-    <li>Prima di stampare controlliamo comunque il file in bottega. Se qualcosa non va, ti avvisiamo.</li>
-    <li>Il file entra subito in lavorazione: ricontrollalo prima di caricarlo.</li>
-  </ul>
-
-  <h2>Il frontespizio e la copertina</h2>
-  <p>La scritta in copertina è il frontespizio, cioè la prima pagina del PDF: titolo, nome, relatore, anno accademico. Di solito il modello lo dà il tuo ateneo.</p>
-  <p>Non la riscriviamo: la prendiamo dal tuo file e sistemiamo noi gli allineamenti perché stia bene in copertina. Interveniamo solo sulla copertina; la pagina interna resta come l'hai inviata.</p>
-  <p>Vuoi lo stemma dell'università o un carattere diverso per la scritta? Scrivilo nelle richieste per la copertina quando ordini.</p>
-
-  <h2>Colori</h2>
-  <p>I colori sullo schermo sono abbastanza fedeli, ma dipendono dal monitor. Per vederli dal vivo, il campionario è in bottega. I più scelti sono avorio e bordeaux.</p>
-
-  <h2>Abbinare la copertina al vestito</h2>
-  <p>Nel configuratore carica uno screenshot del vestito, da qualsiasi negozio online, o una foto. Il sito trova i colori del capo: puoi usarne uno per la copertina e uno per la scritta. Ti proponiamo i nostri materiali più vicini al prezzo normale; la scritta a caldo esiste in oro, oro rosa, argento e bronzo.</p>
-  <p>Se vuoi proprio quel colore, stampiamo e plastifichiamo la copertina nel colore esatto del vestito, anche con la scritta nel colore che scegli: costa {{ dati.abbinamento.prezzo_hex|euro }} in più a copia. Basta il vestito, il viso non serve.</p>
-
-  <h2>Consigli per l'impaginazione</h2>
-  <p>Gli errori più comuni riguardano il frontespizio e il fronte e retro.</p>
-  <p><strong>Fronte e retro.</strong> Tieni margini laterali identici, tra 2 e 3 cm. In alternativa imposta le pagine simmetriche con 0,5 cm di margine per la rilegatura. Ogni parte (frontespizio, dedica, indice, introduzione, capitoli, conclusioni, bibliografia, ringraziamenti) deve iniziare su una facciata dispari: se serve, aggiungi una pagina bianca prima. Metti il numero di pagina centrato, le dediche subito dopo il frontespizio e i ringraziamenti alla fine.</p>
-  <p><strong>Solo fronte.</strong> Le pagine vanno in sequenza, senza pagine bianche in mezzo, rispettando i margini.</p>
-  <p>Le istruzioni passo per passo: <a href="guide/fronte-retro.html">fronte e retro</a>, PDF da <a href="guide/pdf-da-word.html">Word</a>, <a href="guide/pdf-da-google-documenti.html">Google Documenti</a> e <a href="guide/pdf-da-latex.html">LaTeX</a>.</p>
-  <p>Dopo aver esportato il PDF, riaprilo e controllalo pagina per pagina.</p>
-
-  <h2>Errori, resi e annullamenti</h2>
-  <ul>
-    <li>Controlliamo ogni tesi prima di spedirla o consegnarla. <strong>Se l'errore è nostro</strong>, per esempio un nome sbagliato in copertina o una copertina rovinata, <strong>la rifacciamo gratis</strong>.</li>
-    <li>Se l'errore è nel file inviato, la ristampa si paga; scrivici e troviamo insieme una soluzione.</li>
-    <li>Le tesi sono fatte su misura, quindi non si possono restituire.</li>
-    <li>Per annullare un ordine chiamaci subito: se non l'abbiamo ancora lavorato, lo fermiamo.</li>
-    <li>Se trovi un problema alla consegna, scrivici entro poche ore: con una laurea in vista c'è poco tempo per rimediare.</li>
-  </ul>
-
-  <h2>Pagamenti e fattura</h2>
-  <p>Paghi online con carta. Il prezzo che vedi è quello che paghi. Se ti serve la fattura, per esempio per un'azienda, un ente o un dipartimento, indica i dati quando ordini.</p>
-
-  <h2>Carta</h2>
-  <p>Stampiamo su carta Navigator da 80 g/m². Su richiesta usiamo grammature maggiori o carte speciali. I decori delle copertine floreali sono disegni originali, protetti da copyright.</p>
-
-  <h2>Hai altri dubbi?</h2>
-  <p>Scrivici a <a href="mailto:info@rilegaretesi.it">info@rilegaretesi.it</a> o chiamaci allo <a href="tel:+390532208932">0532 208932</a> negli orari {{ dati.bottega.orari }}.</p>
+  {% for g in domande %}
+  <h2>{{ g.titolo }}</h2>
+  <div class="domande">
+    {% for d in g.domande %}
+    <details><summary>{{ d.domanda }}</summary><p>{{ d.risposta }}</p></details>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <p>Non hai trovato la risposta? <a href="contatti.html">Scrivici o chiamaci</a>.</p>
 </article>
 {% endblock %}

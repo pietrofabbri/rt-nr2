@@ -1,0 +1,74 @@
+{
+ "nota": "Sezione legatoria. Testi dal sito della bottega e dal Catalogo-Listino 2026. I prezzi del listino sono per i rivenditori e non si mostrano: per i prezzi al pubblico manca la conferma del titolare. Foto: lavori della bottega.",
+ "lavori": [
+  {
+   "slug": "libri-firme-e-album",
+   "nome": "Libri firme e album",
+   "foto": "album-pavone",
+   "alt": "Album con dorso in pelle e piatti in carta pavone",
+   "testo": "Per matrimoni, nascite, feste, mostre e cerimonie. Li rileghiamo a mano nella misura che ti serve.",
+   "voci": [
+    "Album fotografici in carta decorata, con una finestra o un decoro in copertina",
+    "Libri firme con il nome o la data in copertina",
+    "Dorso in tela, seta o pelle"
+   ],
+   "scelte": "formato, numero di pagine, carta della copertina, scritta"
+  },
+  {
+   "slug": "quaderni-e-taccuini",
+   "nome": "Quaderni e taccuini",
+   "foto": "rubrica",
+   "alt": "Rubrica rilegata in bottega, con il segnalibro in raso giallo",
+   "testo": "Ricettari, diari di viaggio, rubriche e quaderni per appunti, in carte che si riconoscono al tatto.",
+   "voci": [
+    "Quaderni in carta nepalese, decorata o fiorentina",
+    "Quaderni con copertina in cartoncino, anche con le alette",
+    "Blocchetti per appunti",
+    "Rubriche e agende"
+   ],
+   "scelte": "formato, righe o fogli bianchi, carta della copertina, segnalibro"
+  },
+  {
+   "slug": "bomboniere-e-regali-di-laurea",
+   "nome": "Bomboniere e regali di laurea",
+   "foto": "carta-fiorentina",
+   "alt": "Album in carta fiorentina con dorso in tela verde",
+   "testo": "Piccoli oggetti di carta da regalare il giorno della laurea, anche nei colori della tesi.",
+   "voci": [
+    "Segnalibri perlati o in carta fatta a mano",
+    "Quadernetti in carta decorata",
+    "Biglietti con busta, anche piegati a origami"
+   ],
+   "scelte": "oggetto, numero di pezzi, colori, nome e data"
+  },
+  {
+   "slug": "copie-uniche-e-piccole-tirature",
+   "nome": "Copie uniche e piccole tirature",
+   "foto": "incisione",
+   "alt": "Fiori incisi e colorati su una copertina blu",
+   "testo": "Volumi di pregio, regali importanti, edizioni in poche copie. Abbiamo rilegato anche un messale per Papa Francesco e un volume per il Presidente Mattarella.",
+   "voci": [
+    "Rilegature in pelle, seta o tela",
+    "Titoli a caldo in oro, oro rosa, argento o bronzo",
+    "Una copia sola, oppure poche decine"
+   ],
+   "scelte": "testo o file, formato, materiale, scritta, numero di copie"
+  },
+  {
+   "slug": "articoli-pronti",
+   "nome": "Articoli pronti",
+   "foto": "carta-fiorentina",
+   "alt": "Album in carta fiorentina con dorso in tela verde",
+   "testo": "Oggetti di carta già pronti, da prendere in bottega o da farsi spedire.",
+   "voci": [
+    "Segnalibri perlati, in carta fatta a mano o magnetici",
+    "Cartoline perlate e riproduzioni su carta d'Amalfi",
+    "Magneti in metallo",
+    "Biglietti con busta in carta Fabriano, d'Amalfi o nepalese",
+    "Quaderni e blocchetti per appunti"
+   ],
+   "scelte": "articolo, numero di pezzi, ritiro o spedizione",
+   "pronti": true
+  }
+ ]
+}

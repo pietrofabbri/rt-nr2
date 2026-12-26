@@ -51,7 +51,9 @@ export async function avvia(porta = 8790) {
   execFileSync("python3", [build, "--produzione", "--uscita", cartella, "--api-ordini", "/api"]);
   if (!porta) porta = await new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); }); // 0: la prima libera
   const base = `http://localhost:${porta}`;
-  const s = serviziFinti({ sito: base, dati: JSON.parse(readFileSync(join(cartella, "assets/catalogo.json"), "utf8")) });
+  // Il catalogo pubblico non contiene i recapiti: le email li prendono dai dati del progetto, come il programma vero.
+  const { bottega } = JSON.parse(readFileSync(new URL("../../src/data/catalogo.json", import.meta.url), "utf8"));
+  const s = serviziFinti({ sito: base, dati: { ...JSON.parse(readFileSync(join(cartella, "assets/catalogo.json"), "utf8")), bottega } });
   const statico = sito(cartella);
 
   async function finte(r, url) {

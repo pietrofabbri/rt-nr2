@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titolo %}Impaginare la tesi: margini, numeri, indice | Volta la carta{% endblock %}
+{% block descrizione %}Come impaginare la tesi da soli: formato A4, margini, ordine delle parti, numeri di pagina e indice automatico, con uno schema.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Impaginare la tesi", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Impaginare la tesi</span></nav>
+  <h1>Impaginare la tesi</h1>
+  <p class="apertura__sotto">Se il tuo corso dà delle regole, segui quelle. Altrimenti questa è una base che funziona.</p>
+
+  <h2>Le misure</h2>
+  <table class="tabella"><tbody>
+    <tr><th scope="row">Formato</th><td>A4, verticale</td></tr>
+    <tr><th scope="row">Margini a destra e a sinistra</th><td>uguali, tra 2 e 3 cm</td></tr>
+    <tr><th scope="row">Numero di pagina</th><td>in basso, al centro</td></tr>
+  </tbody></table>
+  <h2>L'ordine delle parti</h2>
+  <ol class="ordine-parti">
+    <li>Frontespizio</li><li>Dedica</li><li>Indice</li><li>Introduzione</li><li>Capitoli</li><li>Conclusioni</li><li>Bibliografia</li><li>Ringraziamenti</li>
+  </ol>
+  <p>Se stampi fronte e retro, ogni parte comincia su una pagina dispari, quella di destra: <a href="fronte-retro.html">ecco come fare</a>.</p>
+  <h2>In Word, in quattro passaggi</h2>
+  <ol class="guida__passi">
+    <li>Dai ai titoli lo stile Titolo 1, Titolo 2 e così via.</li>
+    <li>Crea l'indice da Riferimenti › Sommario: si compila da solo.</li>
+    <li>Fai cominciare i capitoli con un'interruzione, non andando a capo tante volte.</li>
+    <li>Aggiorna l'indice ed <a href="pdf-da-word.html">esporta il PDF</a>.</li>
+  </ol>
+  <h2>Non hai tempo?</h2>
+  <p>La impaginiamo noi, anche se poi la stampi altrove: <a href="../impaginazione.html">leggi come funziona</a>.</p>
+</article>
+{% endblock %}

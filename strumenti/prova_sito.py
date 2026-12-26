@@ -125,6 +125,7 @@ def prova_legali(t: Path) -> None:
         verifica("condizioni-di-vendita" in pagine["configura.html"].link, "legali: manca il richiamo prima del pagamento")
         testo = (t / "legali/condizioni-di-vendita.txt").read_text(encoding="utf-8")
         verifica(testo.startswith("Condizioni di vendita\n") and "<" not in testo and "su misura" in testo and "Bozza" not in testo, "legali: testo da allegare")
+        verifica("Mostra l'email" not in testo and "Mostra il telefono" not in testo, "legali: nel testo da allegare mancano i recapiti")
 
 
 def main() -> int:
@@ -156,6 +157,7 @@ def main() -> int:
             nota = "da confermare prima del lancio|foto provvisorie|versione di prova"
             verifica(not re.search(nota, (prod / rel).read_text(encoding="utf-8"), re.I), f"{rel}: nota interna visibile in produzione")
             verifica(p.h1 == 1, f"{rel}: {p.h1} h1")
+            verifica(not re.search(r"0532 ?208932|info@rilegaretesi", (prod / rel).read_text(encoding="utf-8")), f"{rel}: recapito in chiaro")
             if rel in nascoste:
                 verifica("noindex" in p.meta.get("robots", "") and not p.canonical, f"{rel}: va nascosta")
                 continue

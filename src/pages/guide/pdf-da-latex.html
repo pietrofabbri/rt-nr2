@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block titolo %}Tesi in LaTeX: A4, fronte e retro, PDF per la stampa | rilegaretesi{% endblock %}
+{% block titolo %}Tesi in LaTeX: A4, fronte e retro, PDF per la stampa | Volta la carta{% endblock %}
 {% block descrizione %}Le impostazioni LaTeX per stampare e rilegare la tesi: carta A4, twoside, spazio per la rilegatura, capitoli a destra, PDF da Overleaf.{% endblock %}
-{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Guide", "/guide/"), ("PDF da LaTeX", percorso)])|tojson }}</script>{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("PDF da LaTeX", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <article class="testo">
   <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da LaTeX</span></nav>

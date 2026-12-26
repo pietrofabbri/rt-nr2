@@ -1,0 +1,131 @@
+{
+ "nota": "Dipartimenti dal sito dell'Università di Ferrara (www.unife.it, dicembre 2026). Sedi: solo quelle confermate dai bandi di ateneo 2026/27. «nota» è un consiglio della bottega legato al tipo di tesi, non una regola del dipartimento.",
+ "fonte_dipartimenti": "https://www.unife.it/en/research/research-within-departments",
+ "fonte_sedi": "https://www.unife.it/it/iscriviti/iscriversi/immatricolarsi/bandi-e-allegati-2026-27/frequenza-e-classi-cds-2026-27.pdf",
+ "dipartimenti": [
+  {
+   "slug": "architettura",
+   "nome": "Architettura",
+   "di": "di Architettura",
+   "nota": "Piante, sezioni e fotografie si stampano a colori senza costi in più. Le tavole orizzontali le stampiamo ruotate, come nei libri. Una tavola in A3 viene ridotta in A4: controlla che le scritte piccole si leggano ancora.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 180
+  },
+  {
+   "slug": "scienze-chimiche-farmaceutiche-e-agrarie",
+   "nome": "Scienze Chimiche, Farmaceutiche ed Agrarie",
+   "di": "di Scienze Chimiche, Farmaceutiche ed Agrarie",
+   "nota": "Spettri, strutture e grafici vanno inseriti come immagini ad alta risoluzione: uno screenshot sullo schermo sembra nitido, ma sulla carta si sgrana.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 120
+  },
+  {
+   "slug": "economia-e-management",
+   "nome": "Economia e Management",
+   "di": "di Economia e Management",
+   "nota": "Le tabelle larghe stanno meglio su una pagina orizzontale. I grafici a colori non cambiano il prezzo.",
+   "guida": "guide/pdf-da-word",
+   "facciate": 120
+  },
+  {
+   "slug": "ingegneria",
+   "nome": "Ingegneria",
+   "di": "di Ingegneria",
+   "nota": "Se scrivi in LaTeX imposta il formato A4 e controlla che i caratteri siano inclusi nel PDF. Schemi e disegni tecnici a colori costano come il testo nero.",
+   "guida": "guide/pdf-da-latex",
+   "facciate": 120
+  },
+  {
+   "slug": "scienze-dell-ambiente-e-della-prevenzione",
+   "nome": "Scienze dell'Ambiente e della Prevenzione",
+   "di": "di Scienze dell'Ambiente e della Prevenzione",
+   "nota": "Mappe e carte tematiche si capiscono dai colori: stampale pure a colori, il prezzo è lo stesso. Guarda che la legenda resti leggibile in A4.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 120
+  },
+  {
+   "slug": "studi-umanistici",
+   "nome": "Studi Umanistici",
+   "di": "di Studi Umanistici",
+   "nota": "Le tesi con molte note sono spesso lunghe. Con il fronte e retro il volume è più sottile e il prezzo non cambia: ricorda solo di far cominciare i capitoli a destra.",
+   "guida": "guide/fronte-retro",
+   "facciate": 180
+  },
+  {
+   "slug": "giurisprudenza",
+   "nome": "Giurisprudenza",
+   "di": "di Giurisprudenza",
+   "nota": "Sono spesso le tesi più lunghe. Il fronte e retro dimezza lo spessore senza cambiare il prezzo. Oltre le 500 facciate facciamo un preventivo.",
+   "guida": "guide/fronte-retro",
+   "facciate": 250
+  },
+  {
+   "slug": "scienze-della-vita-e-biotecnologie",
+   "nome": "Scienze della Vita e Biotecnologie",
+   "di": "di Scienze della Vita e Biotecnologie",
+   "nota": "Le immagini al microscopio e i gel vanno inseriti nel documento a piena risoluzione. Le pagine a colori non costano di più.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 120
+  },
+  {
+   "slug": "matematica-e-informatica",
+   "nome": "Matematica e Informatica",
+   "di": "di Matematica e Informatica",
+   "nota": "Per chi scrive in LaTeX c'è una guida con le opzioni giuste per la stampa, anche con Overleaf. Il codice con lo sfondo scuro consuma la leggibilità: sulla carta è meglio lo sfondo bianco.",
+   "guida": "guide/pdf-da-latex",
+   "facciate": 120
+  },
+  {
+   "slug": "scienze-mediche",
+   "nome": "Scienze Mediche",
+   "di": "di Scienze Mediche",
+   "nota": "Radiografie e fotografie cliniche si stampano a colori senza sovrapprezzo. Prima di mandare il file controlla che non ci siano nomi o dati dei pazienti.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 120
+  },
+  {
+   "slug": "neuroscienze-e-riabilitazione",
+   "nome": "Neuroscienze e Riabilitazione",
+   "di": "di Neuroscienze e Riabilitazione",
+   "nota": "Questionari e schede messi in appendice sono spesso scansioni: raddrizzali e portali in A4 prima di unirli alla tesi.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 120
+  },
+  {
+   "slug": "fisica-e-scienze-della-terra",
+   "nome": "Fisica e Scienze della Terra",
+   "di": "di Fisica e Scienze della Terra",
+   "nota": "Grafici e carte geologiche a colori non cambiano il prezzo. Se usi LaTeX, nella guida trovi le opzioni per margini e fronte e retro.",
+   "guida": "guide/pdf-da-latex",
+   "facciate": 120
+  },
+  {
+   "slug": "medicina-traslazionale-e-per-la-romagna",
+   "nome": "Medicina Traslazionale e per la Romagna",
+   "di": "di Medicina Traslazionale e per la Romagna",
+   "nota": "Se frequenti lontano da Ferrara, ordina dal sito e fatti spedire la tesi: scrivi il giorno della laurea, così ti avvisiamo se i tempi sono stretti.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 120
+  }
+ ],
+ "sedi": [
+  {
+   "slug": "rovigo",
+   "nome": "Rovigo",
+   "sede": true,
+   "corso": "Giurisprudenza",
+   "nota": "A Rovigo si tiene il corso di Giurisprudenza dell'Università di Ferrara. Sono tesi spesso lunghe: con il fronte e retro il volume è più sottile e il prezzo non cambia.",
+   "guida": "guide/fronte-retro",
+   "facciate": 250
+  },
+  {
+   "slug": "adria",
+   "nome": "Adria",
+   "sede": true,
+   "corso": "Infermieristica",
+   "nota": "Ad Adria si tiene il corso di Infermieristica dell'Università di Ferrara. Se in appendice hai questionari o schede scansionate, portali in A4 prima di unirli alla tesi.",
+   "guida": "guide/errori-nel-pdf",
+   "facciate": 60
+  }
+ ]
+}

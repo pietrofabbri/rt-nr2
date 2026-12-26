@@ -7,10 +7,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$D"
 cd "$T"
 npm init -y >/dev/null
-npm i --ignore-scripts @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk @fontsource-variable/bricolage-grotesque >/dev/null
+npm i --ignore-scripts @fontsource/libre-caslon-display @fontsource-variable/hanken-grotesk >/dev/null
 cp node_modules/@fontsource/libre-caslon-display/files/libre-caslon-display-latin-400-normal.woff2 "$D/caslon.woff2"
 cp node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2 "$D/hanken.woff2"
-F=node_modules/@fontsource-variable/bricolage-grotesque/files
-B="$(ls "$F" | grep -E '^bricolage-grotesque-latin-(wght|standard|full)-normal\.woff2$' | head -1)"
-cp "$F/$B" "$D/bricolage.woff2"
 ls -la "$D"

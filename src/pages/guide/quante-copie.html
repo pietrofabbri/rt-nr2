@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titolo %}Quante copie della tesi stampare | Volta la carta{% endblock %}
+{% block descrizione %}Come decidere quante copie della tesi far rilegare: chi la riceve, che cosa chiedere al corso e quanto costa ogni copia in più.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Quante copie", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Quante copie</span></nav>
+  <h1>Quante copie stampare</h1>
+  <p class="apertura__sotto">Dipende dal tuo corso e da chi vuoi ringraziare. Ecco come fare il conto.</p>
+
+  <h2>Fai l'elenco</h2>
+  <table class="tabella"><tbody>
+    <tr><th scope="row">Per te</th><td>1 copia</td></tr>
+    <tr><th scope="row">Per relatrice o relatore</th><td>chiedi se la vuole stampata</td></tr>
+    <tr><th scope="row">Per la segreteria o la commissione</th><td>guarda le regole del corso</td></tr>
+    <tr><th scope="row">Per la famiglia</th><td>come preferisci</td></tr>
+  </tbody></table>
+  <p>Molti corsi chiedono solo il file. Prima di stampare copie per l'università, controlla le istruzioni della tua sessione.</p>
+  {% set p = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
+  {% set una = dati.prezzo_min + p.prezzo %}
+  <h2>Quanto costano</h2>
+  <p>Una tesi di 120 facciate con la copertina da {{ dati.prezzo_min|euro }}, ritirata in bottega:</p>
+  <table class="tabella"><tbody>
+    {% for n in [1, 2, 3, 5] %}<tr><th scope="row">{{ n }} {{ "copia" if n == 1 else "copie" }}</th><td>{{ (una * n)|euro }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p>Meglio ordinarle tutte insieme: si paga una sola spedizione e le copertine sono uguali.</p>
+  <p><a class="bottone" href="../configura.html">Crea la tua tesi</a></p>
+</article>
+{% endblock %}

@@ -1,25 +1,27 @@
 {% extends "base.html" %}
-{% block titolo %}Chi siamo: Volta la carta, legatoria a Ferrara dal {{ dati.bottega.dal }} | rilegaretesi{% endblock %}
-{% block descrizione %}rilegaretesi è il servizio online di Volta la carta, legatoria e casa editrice in via Voltapaletto a Ferrara, che rilega tesi a mano dal {{ dati.bottega.dal }}.{% endblock %}
+{% block titolo %}Chi siamo: legatoria a Ferrara dal {{ dati.bottega.dal }} | Volta la carta{% endblock %}
+{% block descrizione %}Volta la carta è una bottega in via Voltapaletto a Ferrara: rileghiamo a mano tesi, album e libri dal {{ dati.bottega.dal }}.{% endblock %}
 {% block contenuto %}
-<article class="testo">
-  <h1>Chi siamo</h1>
-  <p class="apertura__sotto">rilegaretesi è il servizio online di Volta la carta, bottega in {{ dati.bottega.indirizzo }}.</p>
-  <p>Volta la carta nasce nel {{ dati.bottega.dal }} come copisteria. Qui abbiamo imparato a rilegare a mano tesi di laurea e album fotografici, e per anni abbiamo prodotto anche segnalibri, cartoline e stampe per i bookshop dei musei.</p>
-  <p>Dalle dispense preparate per i professori siamo passati a pubblicarne i libri: oggi siamo anche casa editrice, con titoli adottati nei corsi universitari. In negozio trovi i nostri libri e i ricordi di Ferrara che produciamo noi.</p>
-  <p>Tra i lavori di cui andiamo più fieri ci sono un messale per Papa Francesco e un volume che un ente ha donato al Presidente della Repubblica Sergio Mattarella.</p>
-
-  <h2>Come lavoriamo</h2>
+<article class="testo testo--largo">
+  <div class="affiancati">
+    <div>
+      <h1>Chi siamo</h1>
+      <p class="apertura__sotto">Noi della bottega siamo in via Voltapaletto, nel centro di Ferrara, dal {{ dati.bottega.dal }}.</p>
+      <p>Abbiamo cominciato come copisteria. Rilegando tesi e album abbiamo imparato il mestiere, e per anni abbiamo fatto anche segnalibri e cartoline per i negozi dei musei.</p>
+      <p>Dalle dispense per i professori siamo passati ai libri: oggi siamo anche <a href="{{ siti[0].url }}" rel="noopener">casa editrice</a>.</p>
+    </div>
+    <img src="assets/lavori/album-pavone-700.webp" srcset="assets/lavori/album-pavone-700.webp 700w, assets/lavori/album-pavone-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 460px" alt="Album con dorso in pelle e piatti in carta pavone, rilegato in bottega">
+  </div>
+  <h2>Due lavori che ricordiamo volentieri</h2>
+  <p>Un messale per Papa Francesco, e un volume che un ente ha donato al Presidente della Repubblica Sergio Mattarella.</p>
+  <h2>Come lavoriamo sulla tua tesi</h2>
   <ul>
-    <li>Le copertine delle tesi sono fatte a mano, in bottega.</li>
-    <li>La scritta in oro, oro rosa, argento o bronzo è stampata a caldo.</li>
-    <li>Controlliamo il file prima di stampare e ogni tesi prima di consegnarla.</li>
-    <li>Lavoriamo in ordine di data di laurea, per arrivare in tempo.</li>
-    <li>Se l'errore è nostro, rifacciamo la tesi gratis.</li>
+    <li>La copertina è fatta a mano, in bottega. La scritta è stampata a caldo.</li>
+    <li>Guardiamo il file prima di stampare e la tesi prima di consegnarla.</li>
+    <li>Seguiamo le date di laurea: chi si laurea prima passa prima.</li>
+    <li>Se sbagliamo noi, la rifacciamo gratis.</li>
   </ul>
-
   <h2>Vieni a trovarci</h2>
-  <p>Volta la carta, {{ dati.bottega.indirizzo }}. Orari: {{ dati.bottega.orari }}. Telefono <a href="tel:+390532208932">{{ dati.bottega.telefono }}</a>.</p>
-  <p><a class="collegamento" href="https://voltalacarta.it">Il sito di Volta la carta</a></p>
+  <p>La bottega è aperta al pubblico: {{ dati.bottega.indirizzo }}, {{ dati.bottega.orari }}. <a href="rilegatura-tesi-ferrara.html">Come arrivare e ritirare</a>.</p>
 </article>
 {% endblock %}

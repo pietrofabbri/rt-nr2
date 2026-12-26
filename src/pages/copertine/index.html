@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block titolo %}Copertine per la tesi: {{ dati.finiture|length }} finiture, {{ dati.copertine|length }} colori | rilegaretesi{% endblock %}
+{% block titolo %}Copertine per la tesi: {{ dati.finiture|length }} finiture, {{ dati.copertine|length }} colori | Volta la carta{% endblock %}
 {% block descrizione %}Tutte le copertine rigide per la tesi, divise per finitura: opaco, lucido, effetto pelle, telato, metallizzato e altre. Da {{ dati.prezzo_min|euro }} a copia più la stampa.{% endblock %}
-{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Copertine", "/copertine/")])|tojson }}</script>{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Copertine", "/copertine/")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <article class="testo testo--largo">
   <h1>Le copertine</h1>
