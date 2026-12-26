@@ -87,7 +87,6 @@ def attivita(dati: dict) -> dict:
         "@type": "LocalBusiness",
         "@id": DOMINIO + "/#bottega",
         "name": "rilegaretesi, Volta la carta",
-        "legalName": b["ragione_sociale"],
         "description": "Stampa e rilegatura artigianale di tesi di laurea a Ferrara, con ritiro in bottega e spedizione in tutta Italia.",
         "url": DOMINIO + "/",
         "telephone": "+39 " + b["telefono"],
