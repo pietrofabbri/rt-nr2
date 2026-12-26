@@ -25,6 +25,7 @@ Una decisione = un file numerato, creato con `python3 strumenti/nuova-decisione.
 | [0008](0008-stile-grafico-legatoria-e-sito-pensato-per-ferrara-senza-pub.md) | Stile grafico Legatoria e sito pensato per Ferrara senza pubblicità | accettato | 2026-11-09 |
 | [0009](0009-aspetto-contemporaneo-del-sito.md) | Aspetto contemporaneo del sito | proposto | 2026-11-09 |
 | [0010](0010-dominio-temporaneo-su-cloudflare-pages.md) | Dominio temporaneo su Cloudflare Pages | accettato | 2026-12-20 |
+| [0011](0011-sito-delle-tesi-secondo-le-scelte-di-vittoria.md) | Sito delle tesi secondo le scelte di Vittoria | accettato | 2026-12-26 |
 
 <!-- indice:fine -->
 

@@ -2,7 +2,7 @@
 
 <!-- Generato da strumenti/indici.py: le modifiche qui dentro vengono sovrascritte. -->
 
-20 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
+21 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
 Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 
 ## (radice)
@@ -25,6 +25,7 @@ Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 - docs/decisioni/0008-stile-grafico-legatoria-e-sito-pensato-per-ferrara-senza-pub.md · Stile grafico Legatoria e sito pensato per Ferrara senza pubblicità · accettato · Si adotta lo stile Legatoria; il sito punta sulla clientela di Ferrara e dintorni, senza pubblicità, con un'esperienza migliore dei concorrenti nazion
 - docs/decisioni/0009-aspetto-contemporaneo-del-sito.md · Aspetto contemporaneo del sito · proposto · Il sito passa a un aspetto attuale: Bricolage Grotesque per i titoli, angoli arrotondati, palco della copertina che prende il colore scelto; il caratt
 - docs/decisioni/0010-dominio-temporaneo-su-cloudflare-pages.md · Dominio temporaneo su Cloudflare Pages · accettato · Il sito delle tesi si prova anche su voltalacarta-tesi.pages.dev, pubblicato dall'Action insieme a GitHub Pages.
+- docs/decisioni/0011-sito-delle-tesi-secondo-le-scelte-di-vittoria.md · Sito delle tesi secondo le scelte di Vittoria · accettato · Nome Volta la carta, ordine in una pagina sola, inchiostro e oro, legatoria e pagine Unife; cornice a 10 euro la prima copia e 5 le altre.
 - docs/decisioni/README.md · Decisioni del progetto · attivo · Una decisione = un file numerato, creato con python3 strumenti/nuova-decisione.py "Titolo".
 - docs/flusso-ordine.md · Flusso d'ordine: come funziona · proposto · Il percorso dall'invio del PDF alla consegna: stati, regole, guasti previsti, prove. Pronto e provato in locale; mancano i conti e le scelte in fondo.
 - docs/guida-lancio.md · Guida al lancio, passo per passo · proposto · Per Pietro: aprire i conti, mettere le chiavi, pubblicare la prova, fare un ordine finto, passare il dominio e tornare al sito vecchio.
