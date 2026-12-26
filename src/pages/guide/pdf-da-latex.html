@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Tesi in LaTeX: A4, fronte e retro, PDF per la stampa | Volta la carta{% endblock %}
 {% block descrizione %}Le impostazioni LaTeX per stampare e rilegare la tesi: carta A4, twoside, spazio per la rilegatura, capitoli a destra, PDF da Overleaf.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("PDF da LaTeX", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da LaTeX</span></nav>
+    <h1>Il PDF da LaTeX</h1>
+    <p class="apertura__sotto">LaTeX produce già un PDF. Vanno solo controllati carta, margini e pagina d'inizio dei capitoli.</p>
+  </div>
+  {{ disegno("pdf") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da LaTeX</span></nav>
-  <h1>Il PDF da LaTeX</h1>
-  <p class="apertura__sotto">LaTeX produce già un PDF. Vanno solo controllati carta, margini e pagina d'inizio dei capitoli.</p>
 
   <h2>Fronte e retro</h2>
   <pre tabindex="0" role="region" aria-label="Codice LaTeX"><code>\documentclass[12pt,twoside,openright]

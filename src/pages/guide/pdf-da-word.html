@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Esportare la tesi in PDF da Word, passo per passo | Volta la carta{% endblock %}
 {% block descrizione %}Come salvare la tesi in PDF da Word su Windows e su Mac, quali opzioni guardare e che cosa controllare prima della stampa.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("PDF da Word", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da Word</span></nav>
+    <h1>Il PDF da Word</h1>
+    <p class="apertura__sotto">Salva una copia della tesi in formato PDF, poi riaprila e controllala.</p>
+  </div>
+  {{ disegno("pdf") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">PDF da Word</span></nav>
-  <h1>Il PDF da Word</h1>
-  <p class="apertura__sotto">Salva una copia della tesi in formato PDF, poi riaprila e controllala.</p>
 
   <h2>Su Windows</h2>
   <ol class="guida__passi">

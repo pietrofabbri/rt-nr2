@@ -4,9 +4,14 @@
 {% block titolo %}Contatti e orari | Volta la carta{% endblock %}
 {% block descrizione %}Telefono, email, orari e indirizzo di Volta la carta, tesi e legatoria in via Voltapaletto a Ferrara.{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Contatti</h1>
+    <p class="apertura__sotto">Se la laurea è vicina, telefona: facciamo prima.</p>
+  </div>
+  {{ disegno("busta") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Contatti</h1>
-  <p class="apertura__sotto">Se la laurea è vicina, telefona: facciamo prima.</p>
   <ul class="riquadri riquadri--disegni">
     <li>{{ disegno("telefono") }}<div><strong>Telefono</strong>{{ rivela("tel", dati.bottega.telefono) }}</div></li>
     <li>{{ disegno("busta") }}<div><strong>Email</strong>{{ rivela("email", dati.bottega.email) }}</div></li>

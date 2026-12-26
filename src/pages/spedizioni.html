@@ -3,18 +3,25 @@
 {% block titolo %}Spedizioni: costi e tempi di consegna della tesi | Volta la carta{% endblock %}
 {% block descrizione %}Spedizione della tesi in tutta Italia a {{ dati.spedizione.prezzo|euro }}, consegna in 24-48 ore lavorative dopo la lavorazione.{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Spedizioni</h1>
+  </div>
+  {{ disegno("corriere") }}
+</div></header>
 <article class="testo">
-  <h1>Spedizioni</h1>
   <ul class="riquadri riquadri--disegni">
     <li>{{ disegno("corriere") }}<div><strong>{{ dati.spedizione.prezzo|euro }}</strong>in tutta Italia con {{ dati.ordini.corriere }}, per ordine</div></li>
     <li>{{ disegno("bottega") }}<div><strong>gratis</strong>ritiro in {{ dati.bottega.indirizzo }}</div></li>
   </ul>
+<section class="fascia banda">
   <h2>Quando arriva</h2>
   <ol class="fasi fasi--filo">
     <li>{{ disegno("pdf") }}<strong>Ordini con il PDF</strong> entro le {{ dati.ordini.ora_limite }}:00</li>
     <li>{{ disegno("corriere") }}<strong>Parte</strong> due giorni lavorativi dopo</li>
     <li>{{ disegno("tempo") }}<strong>Arriva</strong> di solito in {{ dati.ordini.consegna_corriere }}; dipende dal corriere</li>
   </ol>
+  </section>
   <details class="domande"><summary><strong>Zone servite con posta raccomandata</strong></summary>
   <p>Il corriere le raggiunge con difficoltà. Se lo preferisci comunque, scrivici: concordiamo il costo.</p>
   <ul class="colonne">

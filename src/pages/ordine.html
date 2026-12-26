@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% from "copia-email.html" import copia_email with context %}
 {% block titolo %}Il tuo ordine | Volta la carta{% endblock %}
 {% block descrizione %}Lo stato del tuo ordine.{% endblock %}
 {% block head %}<meta name="referrer" content="no-referrer">{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1 id="ordine-titolo">Il tuo ordine</h1>
+    <p class="apertura__sotto" id="ordine-stato" role="status">Cerchiamo l'ordine…</p>
+  </div>
+  {{ disegno("tempo") }}
+</div></header>
 <article class="testo" id="ordine" data-api="{{ dati.ordini.api or '' }}">
-  <h1 id="ordine-titolo">Il tuo ordine</h1>
-  <p class="apertura__sotto" id="ordine-stato" role="status">Cerchiamo l'ordine…</p>
   <div id="ordine-dettagli" hidden>
     <p><button type="button" class="bottone" id="ordine-paga" hidden>Vai al pagamento</button></p>
     <div class="avviso" id="ordine-manda" hidden><p>Se non l'hai già fatto, mandaci il PDF scrivendo «Ordine <span id="ordine-manda-numero"></span>» nell'oggetto. Cominciamo quando arriva.</p>{{ copia_email(dati.bottega.email) }}</div>

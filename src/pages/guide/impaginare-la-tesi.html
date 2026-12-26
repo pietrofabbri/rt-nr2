@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Impaginare la tesi: margini, numeri, indice | Volta la carta{% endblock %}
 {% block descrizione %}Come impaginare la tesi da soli: formato A4, margini, ordine delle parti, numeri di pagina e indice automatico, con uno schema.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Impaginare la tesi", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Impaginare la tesi</span></nav>
+    <h1>Impaginare la tesi</h1>
+    <p class="apertura__sotto">Se il tuo corso dà delle regole, segui quelle. Altrimenti questa è una base che funziona.</p>
+  </div>
+  {{ disegno("misure") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Impaginare la tesi</span></nav>
-  <h1>Impaginare la tesi</h1>
-  <p class="apertura__sotto">Se il tuo corso dà delle regole, segui quelle. Altrimenti questa è una base che funziona.</p>
 
   <h2>Le misure</h2>
   <table class="tabella"><tbody>

@@ -4,15 +4,22 @@
 {% block titolo %}Thesis printing and binding in Ferrara, Italy | Volta la carta{% endblock %}
 {% block descrizione %}Hand-bound theses in the centre of Ferrara. Upload your PDF, choose a cover, collect it for free or have it delivered in Italy.{% endblock %}
 {% block contenuto %}
+<header class="cima" lang="en"><div class="cima__in">
+  <div>
+    <h1>Your thesis, bound by hand in Ferrara</h1>
+    <p class="apertura__sotto">Choose the cover, upload your PDF and collect it in our shop in via Voltapaletto 25, or have it delivered anywhere in Italy.</p>
+  </div>
+  {{ disegno("copertine") }}
+</div></header>
 <article class="testo" lang="en">
-  <h1>Your thesis, bound by hand in Ferrara</h1>
-  <p class="apertura__sotto">Choose the cover, upload your PDF and collect it in our shop in via Voltapaletto 25, or have it delivered anywhere in Italy.</p>
+<section class="fascia banda">
   <h2>How it works</h2>
   <ol class="fasi fasi--filo">
     <li>{{ disegno("copertine") }}<strong>Choose the cover</strong> {{ dati.copertine|length }} colours</li>
     <li>{{ disegno("pdf") }}<strong>Upload one PDF</strong> A4, title page first</li>
     <li>{{ disegno("bottega") }}<strong>Collect or receive it</strong> free in the shop, {{ dati.spedizione.prezzo|euro }} by courier</li>
   </ol>
+  </section>
   <h2>Prices</h2>
   <table class="tabella"><tbody>
     <tr><th scope="row">One hardcover copy, 120 pages, colour included</th><td>from {{ (dati.prezzo_min + es120.prezzo)|euro }}</td></tr>

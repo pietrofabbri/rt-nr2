@@ -3,7 +3,7 @@
 {% block titolo %}Chi siamo: legatoria a Ferrara dal {{ dati.bottega.dal }} | Volta la carta{% endblock %}
 {% block descrizione %}Volta la carta è una bottega in via Voltapaletto a Ferrara: rileghiamo a mano tesi, album e libri dal {{ dati.bottega.dal }}.{% endblock %}
 {% block contenuto %}
-<article class="testo testo--largo">
+<header class="cima"><div class="cima__in">
   <div class="affiancati">
     <div>
       <h1>Chi siamo</h1>
@@ -11,13 +11,16 @@
     </div>
     <img src="assets/lavori/album-pavone-700.webp" srcset="assets/lavori/album-pavone-700.webp 700w, assets/lavori/album-pavone-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 460px" alt="Album con dorso in pelle e piatti in carta decorata, rilegato in bottega">
   </div>
+</div></header>
+<article class="testo testo--largo">
   <h2>La nostra strada</h2>
   <ol class="fasi fasi--filo">
     <li>{{ disegno("pdf") }}<strong>Copisteria</strong> abbiamo cominciato così</li>
     <li>{{ disegno("mani") }}<strong>Tesi e album</strong> il mestiere, imparato rilegando</li>
     <li>{{ disegno("prezzo") }}<strong>Musei</strong> segnalibri e cartoline per i loro negozi</li>
-    <li>{{ disegno("libro") }}<strong>Libri</strong> oggi siamo anche <a href="{{ siti[0].url }}" rel="noopener">casa editrice</a></li>
+    <li>{{ disegno("libro") }}<strong>Libri</strong> <span>oggi siamo anche <a href="{{ siti[0].url }}" rel="noopener">casa editrice</a></span></li>
   </ol>
+  <section class="fascia banda">
   <h2>Lavori che ricordiamo volentieri</h2>
   <ul class="ricordi">
     <li>Un messale per Papa Francesco</li>
@@ -27,6 +30,7 @@
     <li>Un album con un tablet dentro</li>
     <li>Tre tesi stampate e rilegate in due ore</li>
   </ul>
+  </section>
   <h2>Vieni a trovarci</h2>
   <p>{{ dati.bottega.indirizzo }}, {{ dati.bottega.orari }}. <a href="rilegatura-tesi-ferrara.html">Come arrivare e ritirare</a>.</p>
 </article>

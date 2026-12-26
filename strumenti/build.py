@@ -187,7 +187,7 @@ AVVISO = "assets/img/avviso-garanzia-legale.png"
 
 def solo_testo(html: str) -> str:
     """Le condizioni in testo semplice, da allegare all'email di conferma: restano al cliente anche se la pagina cambia."""
-    corpo = re.search(r"<article[^>]*>(.*?)</article>", html, re.S).group(1)
+    corpo = re.search(r"<h1[^>]*>.*?</h1>", html, re.S).group(0) + re.search(r"<article[^>]*>(.*?)</article>", html, re.S).group(1)
     corpo = re.sub(r"\s+", " ", corpo)
     corpo = re.sub(r"<li>", "\n- ", re.sub(r"</?(?:h[1-6]|p|ol|ul)[^>]*>", "\n", corpo))
     corpo = unescape(re.sub(r"<[^>]+>", "", corpo))

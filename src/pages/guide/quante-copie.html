@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Quante copie della tesi stampare | Volta la carta{% endblock %}
 {% block descrizione %}Come decidere quante copie della tesi far rilegare: chi la riceve, che cosa chiedere al corso e quanto costa ogni copia in più.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Quante copie", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Quante copie</span></nav>
+    <h1>Quante copie stampare</h1>
+    <p class="apertura__sotto">Dipende dal tuo corso e da chi vuoi ringraziare. Ecco come fare il conto.</p>
+  </div>
+  {{ disegno("copertine") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Quante copie</span></nav>
-  <h1>Quante copie stampare</h1>
-  <p class="apertura__sotto">Dipende dal tuo corso e da chi vuoi ringraziare. Ecco come fare il conto.</p>
 
   <h2>Fai l'elenco</h2>
   <table class="tabella"><tbody>

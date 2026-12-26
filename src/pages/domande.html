@@ -1,18 +1,26 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Domande frequenti su stampa e rilegatura della tesi | Volta la carta{% endblock %}
 {% block descrizione %}Tempi, ritiro, file PDF, copertina, pagamento ed errori: risposte brevi alle domande più frequenti sulla tesi.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ domande_strutturate(domande)|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Domande frequenti</h1>
+  </div>
+  {{ disegno("libro") }}
+</div></header>
 <article class="testo">
-  <h1>Domande frequenti</h1>
+  <div class="gruppi">
   {% for g in domande %}
-  <h2>{{ g.titolo }}</h2>
+  <section><h2>{{ g.titolo }}</h2>
   <div class="domande">
     {% for d in g.domande %}
     <details><summary>{{ d.domanda }}</summary><p>{{ d.risposta }}</p></details>
     {% endfor %}
-  </div>
+  </div></section>
   {% endfor %}
+  </div>
   <p>Non hai trovato la risposta? <a href="contatti.html">Scrivici o chiamaci</a>.</p>
 </article>
 {% endblock %}

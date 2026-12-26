@@ -4,21 +4,28 @@
 {% block titolo %}Rilegatura tesi a Ferrara, ritiro in centro | Volta la carta{% endblock %}
 {% block descrizione %}Stampa e rilegatura della tesi nel centro di Ferrara. Ordini dal sito e ritiri gratis in via Voltapaletto 25, in due giorni lavorativi.{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Rilegatura tesi a Ferrara</h1>
+    <p class="apertura__sotto">Ordini dal sito e la ritiri in bottega, gratis. Una tesi di 120 facciate con copertina rigida costa da {{ (dati.prezzo_rigida + es120.prezzo)|euro }}.</p>
+  </div>
+  {{ disegno("bottega") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Rilegatura tesi a Ferrara</h1>
-  <p class="apertura__sotto">Ordini dal sito e la ritiri in bottega, gratis. Una tesi di 120 facciate con copertina rigida costa da {{ (dati.prezzo_rigida + es120.prezzo)|euro }}.</p>
   <h2>Il ritiro</h2>
   <ul class="riquadri riquadri--disegni">
     <li>{{ disegno("bottega") }}<div><strong>Dove</strong>{{ dati.bottega.indirizzo }}<br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Come arrivare</a></div></li>
     <li>{{ disegno("tempo") }}<div><strong>Quando</strong>due giorni lavorativi dopo, dalle {{ dati.ordini.ritiro_dalle }}:00, se ordini entro le {{ dati.ordini.ora_limite }}:00<br>Orari: {{ dati.bottega.orari }}</div></li>
     <li>{{ disegno("telefono") }}<div><strong>Che cosa porti</strong>l'email che dice che la tesi è pronta, anche sul telefono</div></li>
   </ul>
+<section class="fascia banda">
   <h2 id="delega">Mandi qualcun altro?</h2>
   <ol class="fasi fasi--filo">
     <li>{{ disegno("busta") }}<strong>Gli inoltri l'email</strong> quella che dice che è pronta</li>
     <li>{{ disegno("telefono") }}<strong>La mostra in bottega</strong> dal telefono va bene</li>
     <li>{{ disegno("libro") }}<strong>Prende la tesi</strong> niente moduli né firme</li>
   </ol>
+  </section>
   <h2>Vuoi vedere i colori dal vivo?</h2>
   <p>In bottega c'è il campionario. Se vuoi abbinarla al vestito, portalo o porta una foto.</p>
   <p><a class="bottone" href="configura.html">Crea la tua tesi</a></p>

@@ -7,16 +7,21 @@
 {% block descrizione %}Listino completo: copertina rigida da {{ dati.prezzo_rigida|euro }}, stampa da {{ (dati.stampa|first).prezzo|euro }} a copia, colore senza sovrapprezzo. Spedizione {{ dati.spedizione.prezzo|euro }}, ritiro gratis a Ferrara.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Prezzi", "/prezzi")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Prezzi</h1>
+    <p class="apertura__sotto">Copertina più stampa. Il colore non costa di più.</p>
+  </div>
+  {{ disegno("prezzo") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Prezzi</h1>
   {% if staging %}<p class="avviso"><strong>Da confermare prima del lancio:</strong> listino del Registro VLC del 24/10/2026; va scritto se i prezzi comprendono l'IVA. Nota visibile solo in prova.</p>{% endif %}
-  {% set prime = dati.copertine | selectattr("piu_scelto") | selectattr("disponibile") | list %}
   <div class="somma">
-    <div><span class="pila" aria-hidden="true">{% for c in prime[:4] if c.foto_locale %}<img src="{{ su }}{{ c.foto_locale }}" alt="">{% endfor %}</span>Copertina<strong>da {{ dati.prezzo_min|euro }}</strong></div>
+    <div>{{ disegno("copertine") }}<strong>da {{ dati.prezzo_min|euro }}</strong>la copertina</div>
     <span>+</span>
-    <div><span class="fogli" aria-hidden="true"></span>Stampa, anche a colori<strong>da {{ dati.stampa[0].prezzo|euro }}</strong></div>
+    <div>{{ disegno("pdf") }}<strong>da {{ dati.stampa[0].prezzo|euro }}</strong>la stampa</div>
     <span>=</span>
-    <div class="somma__tot">Una copia<strong>da {{ (dati.prezzo_min + dati.stampa[0].prezzo)|euro }}</strong></div>
+    <div>{{ disegno("libro") }}<strong>da {{ (dati.prezzo_min + dati.stampa[0].prezzo)|euro }}</strong>una copia finita</div>
   </div>
 
   <h2>Quanto costa una copia</h2>
@@ -41,19 +46,22 @@
     <li>{{ disegno("bottega") }}<div><strong>gratis</strong>ritiro in bottega</div></li>
   </ul>
 
+  <section class="fascia banda">
   <h2>Tre esempi</h2>
   {% set p1, p2 = fasce[0][0], fasce[-1][0] %}
   {% set s60, s120, s180 = stampa_per(60)|int, stampa_per(120)|int, stampa_per(180)|int %}
   {% macro conto(titolo, voci, totale) %}
-  <h3>{{ titolo }}</h3>
-  <div class="somma somma--piccola">
-    {% for prezzo, nome in voci %}<div><strong>{{ prezzo }}</strong>{{ nome }}</div><span>{{ "=" if loop.last else "+" }}</span>{% endfor %}
-    <div class="somma__tot"><strong>{{ totale|euro }}</strong>in tutto</div>
-  </div>
+  <li>
+    <h3>{{ titolo }}</h3>
+    <dl>{% for prezzo, nome in voci %}<div><dt>{{ nome }}</dt><dd>{{ prezzo }}</dd></div>{% endfor %}<div class="scontrino__tot"><dt>In tutto</dt><dd>{{ totale|euro }}</dd></div></dl>
+  </li>
   {% endmacro %}
+  <ul class="scontrini">
   {{ conto("Una copia, 60 facciate, la ritiri", [(p1|euro, "copertina"), (s60|euro, "stampa")], p1 + s60) }}
   {{ conto("Due copie, 120 facciate, spedite", [("2 × " ~ p1|euro, "copertine"), ("2 × " ~ s120|euro, "stampa"), (dati.spedizione.prezzo|euro, "corriere")], 2 * (p1 + s120) + dati.spedizione.prezzo) }}
   {{ conto("Tre copie, 180 facciate, con cornice, spedite", [("3 × " ~ p2|euro, "copertine"), ("3 × " ~ s180|euro, "stampa"), ((dati.decoro.prezzo + 2 * dati.decoro.prezzo_altre)|euro, "cornici"), (dati.spedizione.prezzo|euro, "corriere")], 3 * (p2 + s180) + dati.decoro.prezzo + 2 * dati.decoro.prezzo_altre + dati.spedizione.prezzo) }}
+  </ul>
+  </section>
   <p><a class="bottone" href="configura.html">Crea la tua tesi</a></p>
 </article>
 {% endblock %}

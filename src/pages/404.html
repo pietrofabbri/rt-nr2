@@ -1,10 +1,16 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Pagina non trovata | Volta la carta{% endblock %}
 {% block descrizione %}L'indirizzo che cerchi non esiste.{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Abbiamo voltato pagina, ma qui non c'è niente</h1>
+    <p class="apertura__sotto">L'indirizzo è sbagliato, oppure la pagina si è spostata. Cerca qui sotto:</p>
+  </div>
+  {{ disegno("pdf") }}
+</div></header>
 <article class="testo">
-  <h1>Abbiamo voltato pagina, ma qui non c'è niente</h1>
-  <p class="apertura__sotto">L'indirizzo è sbagliato, oppure la pagina si è spostata. Cerca qui sotto:</p>
   <label class="cerca">Che cosa cerchi?<input type="search" id="cerca" autocomplete="off" placeholder="Per esempio: prezzi, Word, ritiro"></label>
   <ul class="elenco" id="cerca-elenco">
     {% for via, nome, parole in [

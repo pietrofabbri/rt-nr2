@@ -4,9 +4,14 @@
 {% block titolo %}Impaginazione della tesi, anche senza stampa | Volta la carta{% endblock %}
 {% block descrizione %}Mandaci il testo della tesi: sistemiamo margini, titoli, indice e numeri di pagina. Anche se poi la stampi da un'altra parte.{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <h1>Impaginiamo noi la tua tesi</h1>
+    <p class="apertura__sotto">Ti restituiamo un file ordinato, pronto da stampare. Anche altrove.</p>
+  </div>
+  {{ disegno("pdf") }}
+</div></header>
 <article class="testo testo--largo">
-  <h1>Impaginiamo noi la tua tesi</h1>
-  <p class="apertura__sotto">Ti restituiamo un file ordinato, pronto da stampare. Anche altrove.</p>
   <table class="tabella tabella--testo">
     <thead><tr><th scope="col">Che cosa facciamo</th><th scope="col">Che cosa resta a te</th></tr></thead>
     <tbody>
@@ -16,6 +21,7 @@
       <tr><td>PDF finale per la stampa</td><td>L'ultimo controllo, prima di consegnare</td></tr>
     </tbody>
   </table>
+<section class="fascia banda">
   <h2>Come funziona</h2>
   <ol class="fasi fasi--filo">
     <li>{{ disegno("busta") }}<strong>Ci scrivi</strong> quante pagine e per quando</li>
@@ -23,6 +29,7 @@
     <li>{{ disegno("libro") }}<strong>Impaginiamo</strong> e ti mandiamo una prova</li>
     <li>{{ disegno("telefono") }}<strong>Ci dai l'ok</strong> solo allora è definitivo</li>
   </ol>
+  </section>
   <p class="nota">Sistemiamo la forma, non i contenuti. Con il tuo ok confermi che la tesi è corretta e rispetta le regole del corso: di errori nel testo o di regole che non ci hai mandato non possiamo rispondere.</p>
   {% call modulo("Chiedi un preventivo", "Impaginazione della tesi", "Buongiorno, vorrei far impaginare la mia tesi.") %}
   <label>Quante pagine, più o meno<input type="text" data-etichetta="Pagine" maxlength="40" required></label>

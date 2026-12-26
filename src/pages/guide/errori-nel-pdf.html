@@ -1,12 +1,18 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Errori frequenti nel PDF della tesi | Volta la carta{% endblock %}
 {% block descrizione %}Immagini sgranate, pagine bianche, A3, password: gli errori che troviamo più spesso nei PDF delle tesi e come correggerli.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Errori nel PDF", percorso)])|tojson }}</script>{% endblock %}
 {% block contenuto %}
+<header class="cima"><div class="cima__in">
+  <div>
+    <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Errori nel PDF</span></nav>
+    <h1>Gli errori che troviamo più spesso</h1>
+    <p class="apertura__sotto">Cinque minuti di controllo prima di mandare il file evitano una ristampa.</p>
+  </div>
+  {{ disegno("pdf") }}
+</div></header>
 <article class="testo">
-  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Errori nel PDF</span></nav>
-  <h1>Gli errori che troviamo più spesso</h1>
-  <p class="apertura__sotto">Cinque minuti di controllo prima di mandare il file evitano una ristampa.</p>
 
   <table class="tabella tabella--testo">
     <thead><tr><th scope="col">Che cosa succede</th><th scope="col">Come si corregge</th></tr></thead>
