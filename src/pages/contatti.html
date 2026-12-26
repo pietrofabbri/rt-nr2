@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% from "modulo.html" import modulo with context %}
 {% block titolo %}Contatti e orari | Volta la carta{% endblock %}
 {% block descrizione %}Telefono, email, orari e indirizzo di Volta la carta, tesi e legatoria in via Voltapaletto a Ferrara.{% endblock %}
@@ -6,13 +7,12 @@
 <article class="testo testo--largo">
   <h1>Contatti</h1>
   <p class="apertura__sotto">Se la laurea è vicina, telefona: facciamo prima.</p>
-  <table class="tabella tabella--testo"><tbody>
-    <tr><th scope="row">Telefono</th><td>{{ rivela("tel", dati.bottega.telefono) }}</td></tr>
-    <tr><th scope="row">Email</th><td>{{ rivela("email", dati.bottega.email) }}</td></tr>
-    <tr><th scope="row">Orari</th><td>{{ dati.bottega.orari }}. La bottega è aperta al pubblico.</td></tr>
-    <tr><th scope="row">Indirizzo</th><td>{{ dati.bottega.indirizzo }}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Apri la mappa</a></td></tr>
-    <tr><th scope="row">P.IVA</th><td>{{ dati.bottega.piva }}</td></tr>
-  </tbody></table>
+  <ul class="riquadri riquadri--disegni">
+    <li>{{ disegno("telefono") }}<div><strong>Telefono</strong>{{ rivela("tel", dati.bottega.telefono) }}</div></li>
+    <li>{{ disegno("busta") }}<div><strong>Email</strong>{{ rivela("email", dati.bottega.email) }}</div></li>
+    <li>{{ disegno("bottega") }}<div><strong>Bottega</strong>{{ dati.bottega.indirizzo }}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Apri la mappa</a></div></li>
+    <li>{{ disegno("tempo") }}<div><strong>Orari</strong>{{ dati.bottega.orari }}</div></li>
+  </ul>
   {% call modulo("Scrivici", "Domanda dal sito", "Buongiorno,") %}
   <label>Di che cosa si tratta
     <select data-etichetta="Argomento"><option>Un dubbio sul file della tesi</option><option>Tempi e consegna</option><option>Un preventivo oltre {{ (dati.stampa|last).a }} facciate</option><option>Un ordine già fatto</option><option>Un lavoro di legatoria</option><option>Altro</option></select></label>

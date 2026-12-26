@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Legatoria a Ferrara: album, libri firme e quaderni a mano | Volta la carta{% endblock %}
 {% block descrizione %}Album, libri firme, quaderni, bomboniere e copie uniche rilegati a mano a Ferrara, in via Voltapaletto, dal {{ dati.bottega.dal }}.{% endblock %}
 {% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Legatoria", "/legatoria/")])|tojson }}</script>{% endblock %}
@@ -6,16 +7,16 @@
 <div class="legatoria">
 <article class="testo testo--largo">
   <h1>Legatoria su misura</h1>
-  <p class="apertura__sotto">Qui non c'è niente di già pronto: ogni pezzo lo facciamo per te, a mano, dopo che l'hai scelto. Anche uno solo.</p>
+  <p class="apertura__sotto">Niente di già pronto: ogni pezzo lo facciamo per te. Anche uno solo.</p>
   <h2>Che cosa scegli tu</h2>
-  <ul class="riquadri">
-    <li><strong>La misura</strong>Da 4 × 6 cm a 50 × 70 cm.</li>
-    <li><strong>La carta</strong>Nepalese, fiorentina, d'Amalfi, Fabriano, riciclata.</li>
-    <li><strong>Il dorso</strong>Tela, seta, pelle o similpelle.</li>
-    <li><strong>La scritta</strong>Oro, argento, oro rosa o bronzo.</li>
+  <ul class="riquadri riquadri--disegni">
+    <li>{{ disegno("misure") }}<div><strong>La misura</strong>da 4 × 6 a 50 × 70 cm</div></li>
+    <li><span class="tondo" style="background-image: url('{{ su }}assets/lavori/carta-fiorentina-700.webp')"></span><div><strong>La carta</strong>nepalese, fiorentina, d'Amalfi, Fabriano, riciclata</div></li>
+    <li><span class="tondo" style="background-image: url('{{ su }}assets/img/copertine/{{ (dati.copertine|selectattr("finitura", "equalto", "Telato")|first).codice }}.webp')"></span><div><strong>Il dorso</strong>tela, seta, pelle o similpelle</div></li>
+    <li><span class="tondo" style="background-image: url('{{ su }}assets/img/libro/foil-oro.webp')"></span><div><strong>La scritta</strong>oro, argento, oro rosa o bronzo</div></li>
   </ul>
   <h2>Che cosa facciamo</h2>
-  <ul class="lavori">
+  <ul class="lavori lavori--stampe">
   {% for l in legatoria.lavori %}
     <li><a href="{{ l.slug }}.html">
       <img src="{{ su }}assets/lavori/{{ l.foto }}-700.webp" alt="{{ l.alt }}" loading="lazy">
@@ -24,11 +25,11 @@
   {% endfor %}
   </ul>
   <h2>Come si ordina</h2>
-  <ol class="fasi">
-    <li><strong>Ci scrivi</strong> Che cosa ti serve e per quando.</li>
-    <li><strong>Scegli i materiali</strong> In bottega o dalle foto che ti mandiamo.</li>
-    <li><strong>Ti diciamo il prezzo</strong> Cominciamo solo con il tuo ok.</li>
-    <li><strong>Lo ritiri o te lo spediamo</strong></li>
+  <ol class="fasi fasi--filo">
+    <li>{{ disegno("busta") }}<strong>Ci scrivi</strong> che cosa e per quando</li>
+    <li>{{ disegno("copertine") }}<strong>Scegli i materiali</strong> in bottega o dalle foto</li>
+    <li>{{ disegno("prezzo") }}<strong>Ti diciamo il prezzo</strong> si comincia con il tuo ok</li>
+    <li>{{ disegno("bottega") }}<strong>Lo ritiri</strong> o te lo spediamo</li>
   </ol>
 </article>
 </div>

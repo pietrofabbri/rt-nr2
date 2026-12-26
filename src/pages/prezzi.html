@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% set max = (dati.stampa|last).a %}
 {% set fasce = dati.finiture | groupby("prezzo") %}
 {% macro stampa_per(n) %}{{ (dati.stampa | selectattr("da", "le", n) | selectattr("a", "ge", n) | first).prezzo }}{% endmacro %}
@@ -33,11 +34,11 @@
   <p>Copertine da {% for prezzo, gruppo in fasce %}{{ prezzo|euro }}: {% for f in gruppo %}<a href="copertine/{{ f.slug }}.html">{{ f.nome|lower }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if not loop.last %}; da {% endif %}{% endfor %}. Oltre {{ max }} facciate <a href="contatti.html">chiedi un preventivo</a>.</p>
 
   <h2>Se vuoi aggiungere</h2>
-  <ul class="riquadri">
-    <li><strong>{{ dati.decoro.prezzo|euro }}</strong>Cornice decorativa. Dalla seconda copia {{ dati.decoro.prezzo_altre|euro }}.</li>
-    <li><strong>{{ dati.abbinamento.prezzo_hex|euro }} a copia</strong>Il <a href="configura.html#abbina">colore esatto del vestito</a>.</li>
-    <li><strong>{{ dati.spedizione.prezzo|euro }}</strong>Corriere {{ dati.ordini.corriere }}, per ordine.</li>
-    <li><strong>gratis</strong>Ritiro in bottega a Ferrara.</li>
+  <ul class="riquadri riquadri--disegni">
+    <li>{{ disegno("cornice") }}<div><strong>{{ dati.decoro.prezzo|euro }}</strong>cornice decorativa; dalla seconda copia {{ dati.decoro.prezzo_altre|euro }}</div></li>
+    <li>{{ disegno("vestito") }}<div><strong>{{ dati.abbinamento.prezzo_hex|euro }} a copia</strong><a href="configura.html#abbina">colore esatto del vestito</a></div></li>
+    <li>{{ disegno("corriere") }}<div><strong>{{ dati.spedizione.prezzo|euro }}</strong>corriere, per ordine</div></li>
+    <li>{{ disegno("bottega") }}<div><strong>gratis</strong>ritiro in bottega</div></li>
   </ul>
 
   <h2>Tre esempi</h2>

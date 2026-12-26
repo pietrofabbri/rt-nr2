@@ -1,0 +1,36 @@
+{# Disegni a mano per gli schemi: prima le macchie di colore, un po' fuori registro, poi il tratto. Il filtro «mano», in base.html, fa tremare le linee. #}
+{% macro disegno(nome) %}
+<svg class="disegno" viewBox="0 0 120 92" aria-hidden="true" focusable="false"><g filter="url(#mano)">
+{% if nome == "copertine" %}
+<g transform="rotate(-16 40 80)"><path class="m1" d="M22 18h34v56H22z"/><path class="t" d="M19 15h34v56H19zM25 15v56"/></g>
+<g transform="rotate(-2 58 80)"><path class="m2" d="M44 14h34v56H44z"/><path class="t" d="M41 11h34v56H41zM47 11v56"/></g>
+<g transform="rotate(13 74 80)"><path class="m3" d="M67 15h34v56H67z"/><path class="t" d="M64 12h34v56H64zM70 12v56M77 28h14M79 34h10"/></g>
+{% elif nome == "pdf" %}
+<path class="m4" d="M24 20h52v64H24z"/><path class="t" d="M20 14h40l14 14v52H20zM60 14v14h14M29 38h34M29 47h34M29 56h34M29 65h20"/>
+<path class="m2" d="M86 34l18 20H94v20H82V54H72z"/><path class="t" d="M84 30l18 20H92v20H79V50H68z"/>
+{% elif nome == "mani" %}
+<path class="m1" d="M30 26l52-8 8 48-52 8z"/><path class="t" d="M26 23l52-8 8 48-52 8zM33 22l8 47"/>
+<path class="t t--filo" d="M34 30c-14 2-14 9-1 9s15 9 2 10-13 9 1 9 15 8 2 10"/><path class="t" d="M102 12L70 48M104 10a4 4 0 1 1-6 5"/><path class="t t--filo" d="M103 11c12 8 8 26-4 30s-4 20 8 22"/>
+{% elif nome == "bottega" %}
+<path class="m3" d="M24 40h78v44H24z"/><path class="m2" d="M18 20h86l6 20H14z"/><path class="t" d="M20 40v42h78V40M16 17h86l7 21H10zM33 17l-5 21M50 17l-2 21M68 17l1 21M85 17l5 21"/><path class="m4" d="M72 52h18v30H72z"/><path class="t" d="M70 82V50h18v32M83 66v3M28 50h32v20H28zM36 70V56h6v14M46 70V54h6v16"/>
+{% elif nome == "corriere" %}
+<path class="m4" d="M14 28h52v40H14z"/><path class="m2" d="M68 40h24l12 14v14H68z"/><path class="t" d="M10 24h54v42H10zM64 37h24l13 15v14H64zM72 44h14l7 9H72zM28 24v14l5-3 5 3V24"/><circle class="b" cx="28" cy="69" r="8"/><circle class="b" cx="84" cy="69" r="8"/>
+{% elif nome == "busta" %}
+<path class="m4" d="M20 26h84v52H20z"/><path class="t" d="M16 21h84v52H16zM16 21l42 32 42-32M16 73l30-29M100 73L70 44"/><path class="m1" d="M58 46c-5-7-15-2-9 6l9 9 9-9c6-8-4-13-9-6z"/>
+{% elif nome == "misure" %}
+<path class="m3" d="M42 12h50v66H42z"/><path class="t" d="M39 9h50v66H39zM46 9v66"/><path class="m1" d="M17 64h12v14H17z"/><path class="t" d="M15 62h12v14H15zM98 10v64M94 10h8M94 74h8"/>
+{% elif nome == "prezzo" %}
+<path class="m2" d="M30 34L62 12l36 6 6 36-36 30z"/><path class="t" d="M26 32L58 10l36 5 6 36-34 30z"/><circle class="b" cx="84" cy="27" r="4"/><path class="t t--filo" d="M86 25c12-14 22-8 20 6"/><path class="t" d="M72 42c-10-7-20 1-19 10s12 13 20 5M46 46h16M47 53h14"/>
+{% elif nome == "cornice" %}
+<path class="m1" d="M36 10h50v70H36z"/><path class="t" d="M33 7h50v70H33zM40 7v70"/><path class="t t--oro" d="M46 14h30v56H46zM46 22c6 0 8-2 8-8M76 22c-6 0-8-2-8-8M46 62c6 0 8 2 8 8M76 62c-6 0-8 2-8 8"/>
+{% elif nome == "vestito" %}
+<path class="m5" d="M46 14h26l-4 22 22 44H30l20-44z"/><path class="t" d="M43 10l6 6 8 4 8-4 6-6-3 24 21 44H25l21-44zM46 34h22M46 48l-6 26M68 48l6 26"/>
+{% elif nome == "tempo" %}
+<path class="m2" d="M24 24h74v54H24z"/><path class="t" d="M20 19h74v54H20zM20 34h74M36 12v13M57 12v13M78 12v13"/><path class="t" d="M31 44h8M53 44h8M31 58h8"/><path class="t t--segno" d="M70 54l8 9 20-26"/>
+{% elif nome == "telefono" %}
+<path class="m3" d="M40 10h40v70H40z"/><path class="t" d="M37 7h40v70H37zM52 13h10M54 70h6M44 28h26M44 37h26M44 46h15"/><path class="t t--segno" d="M56 57l5 5 10-12"/>
+{% elif nome == "libro" %}
+<path class="m4" d="M14 24c18-8 34-6 46 4 12-10 28-12 46-4v50c-18-8-34-6-46 4-12-10-28-12-46-4z"/><path class="t" d="M12 20c18-8 34-6 46 4 12-10 28-12 46-4v50c-18-8-34-6-46 4-12-10-28-12-46-4zM58 24v50M22 32c10-3 18-2 27 3M22 42c10-3 18-2 27 3M67 35c9-5 17-6 27-3M67 45c9-5 17-6 27-3"/>
+{% endif %}
+</g></svg>
+{% endmacro %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Chi siamo: legatoria a Ferrara dal {{ dati.bottega.dal }} | Volta la carta{% endblock %}
 {% block descrizione %}Volta la carta è una bottega in via Voltapaletto a Ferrara: rileghiamo a mano tesi, album e libri dal {{ dati.bottega.dal }}.{% endblock %}
 {% block contenuto %}
@@ -7,28 +8,26 @@
     <div>
       <h1>Chi siamo</h1>
       <p class="apertura__sotto">Noi della bottega siamo in via Voltapaletto, nel centro di Ferrara, dal {{ dati.bottega.dal }}.</p>
-      <p>Abbiamo cominciato come copisteria. Rilegando tesi e album abbiamo imparato il mestiere, e per anni abbiamo fatto anche segnalibri e cartoline per i negozi dei musei.</p>
-      <p>Dalle dispense per i professori siamo passati ai libri: oggi siamo anche <a href="{{ siti[0].url }}" rel="noopener">casa editrice</a>.</p>
     </div>
     <img src="assets/lavori/album-pavone-700.webp" srcset="assets/lavori/album-pavone-700.webp 700w, assets/lavori/album-pavone-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 460px" alt="Album con dorso in pelle e piatti in carta decorata, rilegato in bottega">
   </div>
-  <h2>Due lavori che ricordiamo volentieri</h2>
-  <p>Un messale per Papa Francesco, e un volume che un ente ha donato al Presidente della Repubblica Sergio Mattarella.</p>
-  <h2>Lavori insoliti</h2>
-  <ul>
-    <li>Una Costituzione di 4 × 6 cm, rilegata come bomboniera di laurea.</li>
-    <li>Una tesi con i piatti in carbonio, incisa in bottega.</li>
-    <li>Un album con un tablet alloggiato all'interno.</li>
-    <li>Tre copie di una tesi stampate e rilegate in due ore, per chi era rimasto senza a ridosso della laurea.</li>
-  </ul>
-  <h2>Come lavoriamo sulla tua tesi</h2>
-  <ul>
-    <li>La copertina è fatta a mano, in bottega. La scritta è stampata a caldo.</li>
-    <li>Guardiamo il file prima di stampare e la tesi prima di consegnarla.</li>
-    <li>Seguiamo le date di laurea: chi si laurea prima passa prima.</li>
-    <li>Se sbagliamo noi, la rifacciamo gratis.</li>
+  <h2>La nostra strada</h2>
+  <ol class="fasi fasi--filo">
+    <li>{{ disegno("pdf") }}<strong>Copisteria</strong> abbiamo cominciato così</li>
+    <li>{{ disegno("mani") }}<strong>Tesi e album</strong> il mestiere, imparato rilegando</li>
+    <li>{{ disegno("prezzo") }}<strong>Musei</strong> segnalibri e cartoline per i loro negozi</li>
+    <li>{{ disegno("libro") }}<strong>Libri</strong> oggi siamo anche <a href="{{ siti[0].url }}" rel="noopener">casa editrice</a></li>
+  </ol>
+  <h2>Lavori che ricordiamo volentieri</h2>
+  <ul class="ricordi">
+    <li>Un messale per Papa Francesco</li>
+    <li>Un volume donato da un ente al Presidente della Repubblica Sergio Mattarella</li>
+    <li>Una Costituzione di 4 × 6 cm, bomboniera di laurea</li>
+    <li>Una tesi con i piatti in carbonio, incisa in bottega</li>
+    <li>Un album con un tablet dentro</li>
+    <li>Tre tesi stampate e rilegate in due ore</li>
   </ul>
   <h2>Vieni a trovarci</h2>
-  <p>La bottega è aperta al pubblico: {{ dati.bottega.indirizzo }}, {{ dati.bottega.orari }}. <a href="rilegatura-tesi-ferrara.html">Come arrivare e ritirare</a>.</p>
+  <p>{{ dati.bottega.indirizzo }}, {{ dati.bottega.orari }}. <a href="rilegatura-tesi-ferrara.html">Come arrivare e ritirare</a>.</p>
 </article>
 {% endblock %}
