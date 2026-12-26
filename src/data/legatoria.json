@@ -5,7 +5,7 @@
    "slug": "libri-firme-e-album",
    "nome": "Libri firme e album",
    "foto": "album-pavone",
-   "alt": "Album con dorso in pelle e piatti in carta pavone",
+   "alt": "Album con dorso in pelle e piatti in carta decorata",
    "testo": "Per matrimoni, nascite, feste, mostre e cerimonie. Li rileghiamo a mano nella misura che ti serve.",
    "voci": [
     "Album fotografici in carta decorata, con una finestra o un decoro in copertina",
@@ -50,7 +50,8 @@
    "voci": [
     "Rilegature in pelle, seta o tela",
     "Titoli a caldo in oro, oro rosa, argento o bronzo",
-    "Una copia sola, oppure poche decine"
+    "Una copia sola, oppure poche decine",
+    "Formati insoliti: da un libretto di 4 × 6 cm a un volume di 50 × 70 cm"
    ],
    "scelte": "testo o file, formato, materiale, scritta, numero di copie"
   },

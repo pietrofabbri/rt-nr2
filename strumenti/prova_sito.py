@@ -153,11 +153,12 @@ def main() -> int:
         for campo in ("titolo", "descrizione"):
             valori = [p.titolo if campo == "titolo" else p.meta["description"] for p in visibili.values()]
             verifica(len(valori) == len(set(valori)), f"{campo}: valori ripetuti")
+        verifica("@pec.it" not in (prod / "assets/catalogo.json").read_text(encoding="utf-8"), "catalogo pubblico: PEC in chiaro")
         for rel, p in pagine.items():
             nota = "da confermare prima del lancio|foto provvisorie|versione di prova"
             verifica(not re.search(nota, (prod / rel).read_text(encoding="utf-8"), re.I), f"{rel}: nota interna visibile in produzione")
             verifica(p.h1 == 1, f"{rel}: {p.h1} h1")
-            verifica(not re.search(r"0532 ?208932|info@rilegaretesi", (prod / rel).read_text(encoding="utf-8")), f"{rel}: recapito in chiaro")
+            verifica(not re.search(r"0532 ?208932|info@rilegaretesi|@pec\.it", (prod / rel).read_text(encoding="utf-8")), f"{rel}: recapito in chiaro")
             if rel in nascoste:
                 verifica("noindex" in p.meta.get("robots", "") and not p.canonical, f"{rel}: va nascosta")
                 continue
