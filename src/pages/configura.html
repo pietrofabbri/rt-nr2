@@ -1,18 +1,23 @@
 {% extends "base.html" %}
 {% from "copertina.html" import copertina with context %}
-{% set cop = dati.copertine | selectattr("codice", "equalto", "CP-030") | first %}
+{% set in_vendita = dati.copertine | selectattr("disponibile") | list %}
+{% set cop = (in_vendita | selectattr("codice", "equalto", "CP-030") | list + in_vendita | selectattr("piu_scelto") | list + in_vendita) | first %}
 {% set corriere = dati.consegna | selectattr("id", "equalto", "corriere") | first %}
 {% from "copia-email.html" import copia_email with context %}
 {% block titolo %}Crea la tua tesi: copertina, stampa e consegna | Volta la carta{% endblock %}
 {% block descrizione %}Carica il PDF: contiamo le facciate e controlliamo il file. Scegli la copertina tra {{ dati.copertine|length }} colori e vedi subito prezzo e data di spedizione.{% endblock %}
 
-{% block head %}<script type="application/ld+json">{{ prodotto("Tesi di laurea stampata e rilegata a mano", "Stampa e rilegatura a mano della tesi di laurea con copertina rigida. Prezzo di una copia, copertina e stampa, da " ~ (dati.stampa|first).da ~ " a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", "/configura", dati.finiture|map(attribute="prezzo")|list)|tojson }}</script>{% endblock %}
+{% block head %}<script type="application/ld+json">{{ prodotto("Tesi di laurea stampata e rilegata a mano", "Stampa e rilegatura a mano della tesi di laurea. Prezzo di una copia, copertina e stampa, da " ~ (dati.stampa|first).da ~ " a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", "/configura", dati.finiture|map(attribute="prezzo")|list)|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <div class="configura">
   <aside class="configura__anteprima">
     <div class="configura__fisso">
       {{ copertina(cop, id="libro-conf") }}
-      <p class="leggibilita" id="leggibilita" hidden></p>
+      <div class="lettura" id="lettura" data-punti="4">
+        <span class="lettura__scala" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <p aria-live="polite">Lettura <strong id="lettura-punti">4 su 4</strong>: <span id="lettura-testo"></span></p>
+        <button type="button" class="collegamento" id="lettura-meglio" hidden></button>
+      </div>
       <button type="button" class="bottone bottone--secondario" id="carica-qui">Carica il PDF e vedi il tuo frontespizio</button>
       <div class="conto" aria-live="polite">
         <dl>
@@ -71,22 +76,25 @@
       <input type="hidden" id="hex-scritta" value="">
       <input type="hidden" id="hex-copertina-nome" value="">
       <input type="hidden" id="hex-scritta-nome" value="">
-      <details class="abbina" id="abbina">
-        <summary><span class="abbina__nome">Trova i colori del tuo vestito</span> <span class="abbina__prezzo">da una foto, gratis</span></summary>
+      <details class="abbina" id="abbina" open>
+        <summary><span class="abbina__nome">Parti dal tuo vestito</span> <span class="abbina__prezzo">gratis, basta una foto</span></summary>
         <div class="abbina__corpo">
-          {% include "abbina-spiegazione.html" %}
-          <p>Va bene una foto da qualsiasi negozio online o dal telefono. Basta il vestito, il viso non serve.</p>
-          <div class="abbina__fonti">
-            <label class="caricamento caricamento--piccolo abbina__fonte">
-              <input type="file" id="abbina-foto" accept="image/*">
-              <span class="abbina__titolo">Screenshot o foto</span>
-              <span class="caricamento__testo"><strong>Scegli il file</strong> o trascinalo qui</span>
-            </label>
-            <div class="abbina__fonte">
-              <p class="abbina__titolo">Oppure copia e incolla</p>
-              <p class="abbina__spiega">Sul negozio: tasto destro sulla foto, <em>Copia immagine</em>. Da telefono: tieni premuto sulla foto, <em>Copia</em>.</p>
-              <div class="abbina__incolla" id="abbina-incolla" contenteditable="true" role="textbox" aria-label="Incolla qui la foto del vestito" spellcheck="false" data-testo="Clic qui e incolla (Ctrl+V)"></div>
+          <div class="abbina__avvio">
+            {% include "abbina-spiegazione.html" %}
+            <div class="abbina__fonti">
+              <label class="caricamento caricamento--piccolo abbina__fonte">
+                <input type="file" id="abbina-foto" accept="image/*">
+                <span class="caricamento__testo"><strong>Carica la foto del vestito</strong></span>
+                <span class="caricamento__nota">anche presa da un negozio online; il viso non serve</span>
+              </label>
+              <div class="abbina__incolla" id="abbina-incolla" contenteditable="true" role="textbox" aria-label="Incolla qui la foto del vestito" spellcheck="false" data-testo="oppure copia l'immagine e incollala qui (Ctrl+V)"></div>
             </div>
+          </div>
+          <div class="vestiti" role="group" aria-label="Prova con un vestito di esempio">
+            <p>Non hai la foto? Tocca il vestito più simile:</p>
+            {% for nome, colore, giacca in [("rosso", "#A3122A", 0), ("rosa cipria", "#E7C3BE", 0), ("verde smeraldo", "#137A4F", 0), ("azzurro", "#7DB3E0", 0), ("blu", "#1E2A4A", 1), ("grigio", "#8E9295", 1), ("nero", "#1A1A1C", 1)] %}
+            <button type="button" class="vestito" data-vestito="{{ colore }}" aria-label="{{ "Abito" if giacca else "Vestito" }} {{ nome }}"><svg viewBox="0 0 60 84" aria-hidden="true" style="--v: {{ colore }}">{% if giacca %}<path d="M18 8l12 12L42 8l12 7-3 62H9L6 15z"/><path class="vestito__luce" d="M24 11l6 9 6-9-6-3z"/><path class="vestito__tratto" d="M18 8l12 26L42 8M30 34v42M34 46v.1M34 56v.1"/>{% else %}<path d="M20 5l4 6 6 4 6-4 4-6 4 2-3 25 15 46H4l15-46-3-25z"/><path class="vestito__tratto" d="M19 32h22M24 42l-6 32M36 42l6 32M30 42v32"/>{% endif %}</svg></button>
+            {% endfor %}
           </div>
           <p class="abbina__messaggio" id="abbina-messaggio" aria-live="polite"></p>
           <div class="abbina__lavoro" id="abbina-lavoro" hidden>
@@ -99,6 +107,7 @@
               <div class="abbina__palette" id="abbina-palette" role="group" aria-label="Colori trovati nel vestito"></div>
             </div>
           </div>
+          <div id="abbina-dopo" hidden>
           <p class="abbina__spiega abbina__istruzione">Scegli se il colore va sulla copertina o sulla scritta, poi tocca un colore del vestito o un punto della foto.</p>
           <div class="abbina__caselle" role="radiogroup" aria-label="Dove usare il colore">
             <label class="abbina__casella">
@@ -141,6 +150,7 @@
               <button type="button" class="bottone bottone--piccolo" id="abbina-hex-scegli">Scegli il colore esatto</button>
             </div>
           </div>
+          </div>
         </div>
       </details>
       <div class="filtri" id="filtri">
@@ -148,7 +158,7 @@
           <button type="button" class="filtro" data-finitura="__scelti" aria-pressed="true">I più scelti</button>
           <button type="button" class="filtro" data-finitura="" aria-pressed="false">Tutti</button>
           {% for f in dati.finiture if f.copertine %}
-          <button type="button" class="filtro filtro--foto" data-finitura="{{ f.nome }}" aria-pressed="false"><img src="{{ su }}assets/img/copertine/{{ f.copertine[f.copertine|length // 2] }}.webp" alt="" width="28" height="28" loading="lazy">{{ f.nome }}</button>
+          <button type="button" class="filtro filtro--foto" data-finitura="{{ f.nome }}" aria-pressed="false">{% if f.campione.foto_locale %}<img src="{{ su }}{{ f.campione.foto_locale }}" alt="" width="28" height="28" loading="lazy">{% endif %}{{ f.nome }}</button>
           {% endfor %}
         </div>
         <div class="filtri__gruppo" role="group" aria-label="Colore">
@@ -163,7 +173,7 @@
         {% for c in dati.copertine if c.disponibile %}
         <label class="tessera" data-finitura="{{ c.finitura }}" data-famiglia="{{ c.famiglia }}"{% if c.piu_scelto %} data-scelto{% else %} hidden{% endif %}>
           <input type="radio" name="copertina" value="{{ c.codice }}"{% if c.codice == cop.codice %} checked{% endif %}>
-          <span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="" loading="lazy" width="310" height="440"></span>
+          <span class="tessera__campione" style="--cop: {{ c.colore }}">{% if c.foto_locale or c.foto %}<img src="{{ (su ~ c.foto_locale) if c.foto_locale else c.foto }}" alt="" loading="lazy" width="310" height="440">{% endif %}</span>
           <span class="tessera__nome">{{ c.nome }}</span>
           <span class="tessera__prezzo">{{ c.prezzo|euro }}</span>
         </label>
@@ -182,6 +192,7 @@
           <input type="radio" name="testo" value="{{ t.nome }}" data-colore="{{ t.colore }}" data-lamina="{{ t.nome|lower|replace(' ', '-') }}"{% if loop.first %} checked{% endif %}>
           <img class="foil" src="{{ su }}assets/img/libro/foil-{{ t.nome|lower|replace(' ', '-') }}.webp" alt="" width="120" height="60">
           <span class="scelta__nome">{{ t.nome }}</span>
+          <span class="scelta__nota" data-lettura></span>
         </label>
         {% endfor %}
       </div>

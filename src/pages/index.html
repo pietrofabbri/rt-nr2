@@ -26,15 +26,24 @@
   </ol>
 </section>
 
+<section class="sezione vestito-riga">
+  <div class="vestito-riga__disegno">{% include "abbina-spiegazione.html" %}</div>
+  <div>
+    <h2>Parti dal tuo vestito</h2>
+    <p>Carica la foto dell'abito di laurea: troviamo la copertina e la scritta che gli stanno bene.</p>
+    <p><a class="bottone" href="configura.html#abbina">Prova con il tuo vestito</a></p>
+  </div>
+</section>
+
 <div class="fascia">
 <section class="sezione">
   <h2>Le copertine più scelte</h2>
   <ul class="copertine">
     {% for c in dati.copertine if c.piu_scelto and c.disponibile %}
-    <li><a href="configura.html?copertina={{ c.codice }}"><span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ su }}{{ c.foto_locale }}" alt="" loading="lazy" width="310" height="440"></span><span>{{ c.nome }}</span></a></li>
+    <li><a href="configura.html?copertina={{ c.codice }}"><span class="tessera__campione" style="--cop: {{ c.colore }}">{% if c.foto_locale %}<img src="{{ su }}{{ c.foto_locale }}" alt="" loading="lazy" width="310" height="440">{% endif %}</span><span>{{ c.nome }}</span></a></li>
     {% endfor %}
   </ul>
-  <p class="avanti"><a href="copertine/index.html">Tutte le {{ dati.copertine|length }} copertine</a> <a href="configura.html#abbina">Abbinala al tuo vestito</a></p>
+  <p class="avanti"><a href="copertine/index.html">Tutte le {{ dati.copertine|length }} copertine</a></p>
 </section>
 </div>
 

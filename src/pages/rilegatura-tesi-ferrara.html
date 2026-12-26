@@ -6,7 +6,7 @@
 {% block contenuto %}
 <article class="testo testo--largo">
   <h1>Rilegatura tesi a Ferrara</h1>
-  <p class="apertura__sotto">Ordini dal sito e la ritiri in bottega, gratis. Una tesi di 120 facciate con copertina rigida costa da {{ (dati.prezzo_min + es120.prezzo)|euro }}.</p>
+  <p class="apertura__sotto">Ordini dal sito e la ritiri in bottega, gratis. Una tesi di 120 facciate con copertina rigida costa da {{ (dati.prezzo_rigida + es120.prezzo)|euro }}.</p>
   <h2>Il ritiro</h2>
   <ul class="riquadri riquadri--disegni">
     <li>{{ disegno("bottega") }}<div><strong>Dove</strong>{{ dati.bottega.indirizzo }}<br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Come arrivare</a></div></li>

@@ -12,6 +12,16 @@ const testo = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u00
 const riga = (v, max) => testo(typeof v === "string" ? v.replace(/\s+/g, " ") : v, max);
 const esige = (ok, messaggio, campo) => { if (!ok) throw new Errore(422, messaggio, campo); };
 
+// Il pannello aggiunge e toglie materiali: si ordinano solo quelli non nascosti e con un prezzo.
+const inVendita = (f) => Boolean(f) && !f.nascosta && typeof f.prezzo === "number";
+const materiale = (dati, nome) => { const f = dati.finiture.find((x) => x.nome === nome); return inVendita(f) ? f : null; };
+const tipo = (f) => f.tipo ?? "rigida";
+// Il colore esatto si stampa sul materiale base; se è stato tolto, sulla prima copertina rigida che resta (come in strumenti/build.py).
+const baseEsatta = (dati) => {
+  const conColori = dati.finiture.filter((f) => inVendita(f) && dati.copertine.some((c) => c.finitura === f.nome && c.disponibile));
+  return conColori.find((f) => f.nome === dati.abbinamento.finitura_base_hex) ?? conColori.find((f) => tipo(f) === "rigida") ?? conColori[0];
+};
+
 export function configurazione(dati, c) {
   esige(c && typeof c === "object", "Manca la configurazione della tesi.");
   // Senza PDF la stampa ha un prezzo fisso e le facciate non si conoscono: il file arriva per email dopo il pagamento.
@@ -35,9 +45,9 @@ export function configurazione(dati, c) {
   let copertina, scritta;
   if (c.copertina_esatta) {
     esige(typeof c.copertina_esatta === "string" && esadecimale.test(c.copertina_esatta), "Il colore della copertina non è valido.", "copertina");
-    copertina = { esatta: c.copertina_esatta.toUpperCase(), nome: "Colore esatto " + c.copertina_esatta.toUpperCase(), finitura: dati.abbinamento.finitura_base_hex };
+    copertina = { esatta: c.copertina_esatta.toUpperCase(), nome: "Colore esatto " + c.copertina_esatta.toUpperCase(), finitura: baseEsatta(dati).nome };
   } else {
-    const trovata = dati.copertine.find((x) => x.codice === c.copertina && x.disponibile);
+    const trovata = dati.copertine.find((x) => x.codice === c.copertina && x.disponibile && materiale(dati, x.finitura));
     esige(trovata, "Questa copertina non è disponibile.", "copertina");
     copertina = { codice: trovata.codice, nome: trovata.nome, finitura: trovata.finitura };
   }
@@ -49,7 +59,7 @@ export function configurazione(dati, c) {
     esige(trovata, "Scegli il colore della scritta.", "scritta");
     scritta = { nome: trovata.nome };
   }
-  return { tipologia: tipologia.id, copertina, scritta, decoro: c.decoro === true, note: testo(c.note, 500),
+  return { tipologia: materiale(dati, copertina.finitura).tipo ?? tipologia.id, copertina, scritta, decoro: c.decoro === true, note: testo(c.note, 500),
     ...(senzaPdf ? { senza_pdf: true } : {}), facciate, lati: c.lati, copie, consegna: consegna.id, laurea: c.laurea || null };
 }
 
