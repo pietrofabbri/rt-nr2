@@ -52,8 +52,17 @@ async function percorso(nome, opzioni, corriere) {
 
   await g.goto(p.base + "/acquisto-tesi/"); // vecchio indirizzo del sito WordPress
   assert.equal(new URL(g.url()).pathname, "/configura");
-  // Senza PDF si può vedere il prezzo, ma non ordinare
-  await g.fill("#facciate", "120");
+  // Prima del PDF si vede il prezzo di partenza; le facciate non si scrivono a mano
+  assert.match(await g.locator("#conto-totale").textContent(), /^da 42/);
+  assert.equal(await g.locator("#facciate").isVisible(), false);
+  await g.click("#ordina");
+  assert.match(await g.locator(parte(3)).innerText(), /serve il PDF/);
+  // Senza PDF la stampa ha un prezzo fisso e non si promettono date
+  await g.locator('label:has(input[value="dopo"])').click();
+  assert.match(await g.locator("#conto-totale").textContent(), /^58/); // 29 + 20 + 9
+  assert.match(await g.locator("#conto-data").textContent(), /dopo il PDF/);
+  assert.equal(await g.locator(parte(3)).isVisible(), false);
+  await largo("senza PDF"); await foto("4-senza-pdf");
   await g.locator('[data-copie="1"]').click();
   if (!corriere) await g.locator('label:has(input[value="ritiro"])').click(); // il clic di una persona, a pagina ferma
   assert.equal(await g.locator("#indirizzo-consegna").isVisible(), corriere);
@@ -71,16 +80,11 @@ async function percorso(nome, opzioni, corriere) {
   assert.equal(await g.locator('[data-tappa="4"] [aria-invalid="true"]').count(), 0, "il campo corretto non resta rosso");
   assert.equal(await g.locator(parte(4)).isVisible(), false, "il messaggio sparisce con l'errore");
   await largo("consegna"); await foto("5-consegna");
-  await g.click("#ordina");
-  assert.match(await g.locator(parte(3)).innerText(), /serve il PDF/);
-  // Con il PDF: facciate contate da sole; se si ritoccano a mano, non si passa
+  // Con il PDF: facciate contate da sole e frontespizio sul libro
   await g.setInputFiles("#pdf", await creaPdf(`${nome}.pdf`, 34));
   await g.waitForFunction(() => document.getElementById("facciate").value === "34");
-  await g.fill("#facciate", "20");
-  await g.click("#ordina");
-  assert.match(await g.locator(parte(3)).innerText(), /34 facciate, ma qui ce ne sono 20/);
-  await g.fill("#facciate", "34");
-  assert.equal(await g.locator(parte(3)).isVisible(), false, "corretto il numero, il messaggio sparisce");
+  assert.equal(await g.locator('input[name="file"][value="pdf"]').isChecked(), true, "scelto un file, si torna alla strada con il PDF");
+  assert.equal(await g.locator("#libro-conf .libro__frontespizio").evaluate((e) => !e.hidden && /^url\("data:/.test(e.style.maskImage)), true, "frontespizio sul libro");
   await g.locator('[data-vai="5"]').click();
   await largo("riepilogo"); await foto("6-riepilogo");
   // Fattura incompleta

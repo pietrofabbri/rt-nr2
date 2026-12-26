@@ -237,7 +237,7 @@ function perCliente(o) {
   return {
     numero: o.numero, stato: o.stato, nome_stato: STATI[o.stato], percorso: percorso(o), totale_centesimi: o.totale_centesimi,
     creato: o.creato, consegna: o.consegna, tracking: o.stato === "spedito" || o.stato === "consegnato" ? o.tracking : null,
-    tesi: { copertina: c.copertina.nome, scritta: c.scritta.nome, facciate: c.facciate, lati: c.lati, copie: c.copie, decoro: c.decoro },
+    tesi: { copertina: c.copertina.nome, scritta: c.scritta.nome, facciate: c.facciate, senza_pdf: Boolean(c.senza_pdf), lati: c.lati, copie: c.copie, decoro: c.decoro },
     pagamento_fermo: o.stato === "da_pagare" ? o.pagamento_fermo : null,
     pdf: o.pdf_cancellato ? "cancellato" : o.pdf_caricato ? "ricevuto" : "manca",
     pdf_si_cancella: o.pdf_caricato && !o.pdf_cancellato ? new Date(+new Date(o.pdf_caricato) + GIORNI_PDF * GIORNO).toISOString() : null,

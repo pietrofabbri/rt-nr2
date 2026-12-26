@@ -13,6 +13,8 @@
 /contattaci /contatti 301
 /contattaci/ /contatti 301
 
+/legatoria/articoli-pronti /legatoria/segnalibri-e-biglietti 301
+
 # /termini-e-condizioni/ e /privacy/ li aggiunge strumenti/build.py quando le pagine legali sono approvate.
 # Da verificare sul sito vecchio: carrello, cassa e area personale di WooCommerce verso /configura.
 # /wp-content/uploads/… nessun reindirizzamento: prima si copiano le foto nel progetto.

@@ -2,7 +2,7 @@
 // Intanto aggiorna l'anteprima, il prezzo e la data.
 (function () {
   var form = document.getElementById("configuratore");
-  var libro = document.getElementById("libro-conf");
+  var libri = [document.getElementById("libro-conf"), document.getElementById("libro-mini")]; // quello grande e quello nella barra del telefono
   var $ = function (id) { return document.getElementById(id); };
   var dati = null;
   var perCodice = {};
@@ -27,19 +27,17 @@
 
   function preseleziona() {
     var chiesto = new URLSearchParams(location.search), codice = chiesto.get("copertina");
-    ["facciate", "copie"].forEach(function (n) { if (/^\d{1,3}$/.test(chiesto.get(n) || "") && !fileTesi) $(n).value = chiesto.get(n); }); // dal calcolo in home
+    if (/^\d{1,2}$/.test(chiesto.get("copie") || "")) $("copie").value = chiesto.get("copie");
     var input = codice && form.querySelector('input[name="copertina"][value="' + CSS.escape(codice) + '"]');
     if (input) {
       input.checked = true;
-      var griglia = $("griglia");
-      var t = input.closest(".tessera");
-      griglia.scrollTop = t.offsetTop - griglia.offsetTop - 8;
+      mostraScelta();
     }
   }
 
-  // Ricaricando la pagina, o tornando indietro, il browser rimette i testi nei campi: l'anteprima e la fattura li seguono.
+  // Ricaricando la pagina, o tornando indietro, il browser rimette le scelte nei campi: la fattura le segue. Il PDF invece va scelto di nuovo.
   function ritrovaCampi() {
-    form.querySelectorAll("[data-anteprima]").forEach(function (i) { if (i.value) Libro.testo(libro, i.dataset.anteprima, i.value, i.placeholder); });
+    $("facciate").value = "";
     $("campi-fattura").hidden = !$("vuole-fattura").checked;
   }
 
@@ -74,15 +72,15 @@
     var el = form.querySelector('input[name="' + nome + '"]:checked');
     return el || null;
   }
+  function senzaPdf() { return scelto("file").value === "dopo"; }
   function lati() { return $("fronte-retro").checked ? "fronte-retro" : "fronte"; }
 
-  // Quanto si legge la scritta sul colore della copertina; se un altro metallo si legge meglio, lo si dice.
+  // Se la scritta si legge poco sul colore scelto, si dice quale metallo risalta di più.
   function leggibilita(fondo, scritta) {
-    var c = Libro.contrasto(fondo, scritta), p = $("leggibilita"), poco = c < 3;
     var migliore = dati.colori_testo.slice().sort(function (x, y) { return Libro.contrasto(fondo, y.colore) - Libro.contrasto(fondo, x.colore); })[0];
-    p.textContent = "Leggibilità della scritta: " + (c >= 4.5 ? "molto buona." : !poco ? "buona." : "delicata, tono su tono.") +
-      (poco && Libro.contrasto(fondo, migliore.colore) > c * 1.15 ? " Su questo colore risalta di più: " + migliore.nome.toLowerCase() + "." : "");
-    p.classList.toggle("leggibilita--bassa", poco);
+    var c = Libro.contrasto(fondo, scritta), poco = c < 3 && Libro.contrasto(fondo, migliore.colore) > c * 1.15;
+    $("leggibilita").textContent = poco ? "Su questo colore la scritta risalta di più in " + migliore.nome.toLowerCase() + "." : "";
+    $("leggibilita").hidden = !poco;
   }
 
   function prezzoStampa(facciate) {
@@ -98,7 +96,10 @@
     var primo = DateRT.spedizione(dati, new Date());
     var ultimo = DateRT.aggiungiLavorativi(dati, primo, dati.ordini.giorni_massimi_lavorazione);
     var testo, breve, avviso = "";
-    if (consegna === "ritiro") {
+    if (senzaPdf()) { // i giorni partono dal file, che non c'è ancora: nessuna data
+      testo = "I giorni partono quando ci arriva il PDF: entro le " + dati.ordini.ora_limite + ":00 " + (consegna === "ritiro" ? "la ritiri" : "la spediamo") + " 2 giorni lavorativi dopo, altrimenti 3.";
+      breve = (consegna === "ritiro" ? "Ritiro" : "Parte") + " 2 o 3 giorni lavorativi dopo il PDF";
+    } else if (consegna === "ritiro") {
       testo = "La ritiri " + DateRT.fmt(ultimo) + " dalle " + dati.ordini.ritiro_dalle + ":00, in via Voltapaletto 25.";
       breve = "Ritiro " + DateRT.fmt(ultimo);
     } else {
@@ -106,7 +107,7 @@
       breve = "Parte " + DateRT.fmt(ultimo);
     }
     var laurea = $("laurea").value;
-    if (laurea) {
+    if (laurea && !senzaPdf()) {
       var dl = DateRT.iso(new Date(laurea + "T12:00:00"));
       if (dl < DateRT.iso(ultimo) || (consegna === "ritiro" && dl === DateRT.iso(ultimo))) {
         avviso = "La laurea è molto vicina e non possiamo garantire di arrivare in tempo: chiamaci allo 0532 208932 prima di ordinare.";
@@ -161,8 +162,6 @@
     var c = copertinaScelta();
     var hexS = $("hex-scritta").value;
     var foilRadio = scelto("testo");
-    Libro.scritta(libro, hexS || (foilRadio ? foilRadio.dataset.colore : "#C9A24A"));
-    libro.classList.toggle("libro--stampato", !!hexS);
     var decoro = $("decoro").checked;
     leggibilita(c.colore, hexS || (foilRadio ? foilRadio.dataset.colore : "#C9A24A"));
     var facciate = parseInt($("facciate").value, 10);
@@ -171,42 +170,56 @@
     var cons = scelto("consegna");
     var prezzoConsegna = Number(cons.dataset.prezzo);
 
-    Libro.copertina(libro, { colore: c.colore, finitura: Libro.classeFinitura(c.finitura), nome: c.nome, prezzo: Libro.euro(c.prezzo) });
-    Libro.decoro(libro, decoro);
+    libri.forEach(function (l) {
+      Libro.copertina(l, { colore: c.colore, foto: c.hex ? null : Libro.foto(c.codice), nome: c.nome, prezzo: Libro.euro(c.prezzo) });
+      Libro.scritta(l, hexS || (foilRadio ? foilRadio.dataset.colore : "#C9A24A"), hexS || !foilRadio ? null : foilRadio.dataset.lamina);
+      Libro.decoro(l, decoro);
+    });
     $("riga-decoro").hidden = !decoro;
     var prezzoDecoro = decoro ? dati.decoro.prezzo + dati.decoro.prezzo_altre * (copie - 1) : 0;
     $("conto-decoro").textContent = Libro.euro(prezzoDecoro);
     $("riga-abbinamento").hidden = !(c.hex || hexS);
     statoHex(c, hexS, foilRadio);
     $("conto-copertina").textContent = Libro.euro(c.prezzo);
-    $("conto-copie").textContent = copie;
+    $("conto-copie").textContent = "× " + copie;
+    $("riga-copie").hidden = copie === 1;
     $("conto-consegna-nome").textContent = cons.value === "ritiro" ? "Ritiro in bottega" : "Spedizione";
     $("conto-consegna").textContent = prezzoConsegna ? Libro.euro(prezzoConsegna) : "gratis";
     $("indirizzo-consegna").hidden = cons.value !== "corriere";
     aggiornaDate(cons.value);
     mostraEsito();
 
-    if (facciate > 0 && facciate <= max) { $("facciate").removeAttribute("aria-invalid"); erroreTappa(TESI, ""); }
-    var stampa = facciate > 0 ? prezzoStampa(facciate) : null;
+    if (senzaPdf() || (facciate > 0 && facciate <= max)) erroreTappa(TESI, "");
+    var senza = senzaPdf();
+    $("senza-pdf").hidden = !senza;
+    $("con-pdf").hidden = senza;
+    form.querySelectorAll(".tariffe tr").forEach(function (tr) { tr.classList.toggle("tariffe__tua", facciate > 0 && prezzoStampa(facciate) !== null && prezzoStampa(facciate) === prezzoStampa(Number(tr.dataset.da))); });
+    var stampa = senza ? dati.senza_pdf.prezzo : facciate > 0 ? prezzoStampa(facciate) : null;
     var riepilogo = $("riepilogo");
-    if (stampa === null) {
-      ["conto-stampa", "conto-copia", "conto-totale", "barra-totale"].forEach(function (id) { $(id).textContent = "—"; });
+    var pronto = stampa !== null;
+    $("barra-avanti").textContent = pronto ? "Paga" : "Carica il PDF";
+    $("barra-etichetta").textContent = pronto ? "Totale" : "Da";
+    $("conto-facciate").textContent = !senza && facciate > 0 ? ", " + facciate + (facciate === 1 ? " facciata" : " facciate") : "";
+    if (!pronto) { // senza PDF si conosce solo il prezzo di partenza
+      var daQui = Libro.euro((c.prezzo + (c.hex || hexS ? dati.abbinamento.prezzo_hex : 0) + dati.stampa[0].prezzo) * copie + prezzoDecoro + prezzoConsegna);
+      $("conto-stampa").textContent = facciate > max ? "preventivo" : "da " + Libro.euro(dati.stampa[0].prezzo);
+      $("conto-totale").textContent = facciate > max ? "preventivo" : "da " + daQui;
+      $("barra-totale").textContent = facciate > max ? "—" : daQui;
       totaleCentesimi = null;
       riepilogoOrdine();
       riepilogo.textContent = facciate > max
         ? "Oltre " + max + " facciate facciamo un preventivo su misura: scrivici dalla pagina Contatti."
-        : "Carica il PDF o indica il numero di facciate per vedere il totale.";
+        : "Carica il PDF per vedere il totale.";
       return;
     }
     var copia = c.prezzo + (c.hex || hexS ? dati.abbinamento.prezzo_hex : 0) + stampa;
     var totale = copia * copie + prezzoDecoro + prezzoConsegna;
     totaleCentesimi = Math.round(totale * 100);
     $("conto-stampa").textContent = Libro.euro(stampa);
-    $("conto-copia").textContent = Libro.euro(copia);
     $("conto-totale").textContent = Libro.euro(totale);
     $("barra-totale").textContent = Libro.euro(totale);
     riepilogoOrdine();
-    riepilogo.textContent = copie + (copie === 1 ? " copia" : " copie") + " in " + c.nome + (hexS ? " con scritta " + $("hex-scritta-nome").value + " stampata" : "") + ", " + facciate + " facciate, " +
+    riepilogo.textContent = copie + (copie === 1 ? " copia" : " copie") + " in " + c.nome + (hexS ? " con scritta " + $("hex-scritta-nome").value + " stampata" : "") + ", " + (senza ? "PDF da mandare per email" : facciate + " facciate") + ", " +
       (cons.value === "ritiro" ? "ritiro in bottega" : "spedizione compresa") + ": " + Libro.euro(totale) + ".";
   }
 
@@ -267,6 +280,7 @@
 
   function scegliFile(file) {
     if (!file) return;
+    form.querySelector('input[name="file"][value="pdf"]').checked = true;
     var box = $("esito");
     box.hidden = false;
     $("esito-file").textContent = file.name + ": controllo in corso…";
@@ -275,6 +289,9 @@
     $("frontespizio").hidden = false;
     esitoPdf = null;
     fileTesi = file;
+    $("facciate").value = "";
+    libri.forEach(function (l) { Libro.frontespizio(l, null); });
+    if (dati) aggiorna();
     var maxMB = dati && dati.ordini.peso_massimo_pdf_mb;
     if (maxMB && file.size > maxMB * 1048576) { // meglio saperlo subito che dopo aver scritto tutto
       ERRORI_PDF.pesante = "Il PDF pesa più di " + maxMB + " MB e dal sito non si può inviare. Prova a esportarlo con le immagini più leggere, oppure scrivici.";
@@ -292,11 +309,8 @@
         $("esito-file").textContent = file.name + ", " + peso;
         $("facciate").value = e.facciate;
         sfogliaTesi(e);
-        var titolo = form.querySelector('[data-anteprima="titolo"]');
-        if (e.titolo && !titolo.value) {
-          titolo.value = e.titolo;
-          Libro.testo(libro, "titolo", e.titolo, titolo.placeholder);
-        }
+        libri.forEach(function (l) { Libro.frontespizio(l, e.frontespizio); });
+        $("carica-qui").textContent = "Cambia il PDF";
         aggiorna();
       }).catch(function () {
         if (file === fileTesi) pdfNonBuono(file, "illeggibile");
@@ -319,6 +333,7 @@
   }
 
   $("pdf").addEventListener("change", function () { scegliFile(this.files[0]); });
+  $("carica-qui").addEventListener("click", function () { $("pdf").click(); });
   var zona = $("caricamento");
   ["dragenter", "dragover"].forEach(function (t) {
     zona.addEventListener(t, function (e) { e.preventDefault(); zona.classList.add("caricamento--sopra"); });
@@ -332,9 +347,12 @@
   });
 
   // Filtri della griglia
-  function filtra() {
-    var finitura = $("filtro-finitura").value, famiglia = $("filtro-famiglia").value;
+  function attivo(tipo) { return $("filtri").querySelector("[data-" + tipo + '][aria-pressed="true"]').dataset[tipo]; }
+  function filtra(finitura, famiglia) {
     var visibili = 0;
+    $("filtri").querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", "finitura" in b.dataset ? b.dataset.finitura === finitura : b.dataset.famiglia === famiglia);
+    });
     form.querySelectorAll(".tessera").forEach(function (t) {
       var okF = !finitura || (finitura === "__scelti" ? t.hasAttribute("data-scelto") : t.dataset.finitura === finitura);
       var ok = okF && (!famiglia || t.dataset.famiglia === famiglia);
@@ -343,21 +361,23 @@
     });
     $("griglia-vuota").hidden = visibili > 0;
   }
-  $("filtro-finitura").addEventListener("change", filtra);
-  $("filtro-famiglia").addEventListener("change", filtra);
-  $("azzera-filtri").addEventListener("click", function () {
-    $("filtro-finitura").value = $("filtro-famiglia").value = "";
-    filtra();
+  $("filtri").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if ("finitura" in b.dataset) filtra(b.dataset.finitura, attivo("famiglia"));
+    else filtra(b.dataset.famiglia && attivo("finitura") === "__scelti" ? "" : attivo("finitura"), b.dataset.famiglia); // un colore si cerca in tutti i materiali
   });
+  $("azzera-filtri").addEventListener("click", function () { filtra("", ""); });
+  // La copertina scelta altrove (un link, i colori del vestito) deve vedersi anche nella griglia
+  function mostraScelta() {
+    var r = scelto("copertina"), t = r && r.closest(".tessera"), griglia = $("griglia");
+    if (!t) return;
+    if (t.hidden) filtra("", "");
+    griglia.scrollTop = t.offsetTop - griglia.offsetTop - 8;
+  }
 
-  // Scritta e anteprima dei testi
   form.querySelectorAll('input[name="testo"]').forEach(function (r) {
-    r.addEventListener("change", function () { $("hex-scritta").value = ""; Libro.scritta(libro, r.dataset.colore); });
-  });
-  form.querySelectorAll("[data-anteprima]").forEach(function (input) {
-    input.addEventListener("input", function () {
-      Libro.testo(libro, input.dataset.anteprima, input.value, input.placeholder);
-    });
+    r.addEventListener("change", function () { $("hex-scritta").value = ""; });
   });
 
   // Copie
@@ -381,6 +401,7 @@
     r.addEventListener("change", function () {
       ultimoMateriale = r.value;
       togliHex();
+      if (r.closest(".tessera").hidden) mostraScelta();
       try { localStorage.setItem("vlc-ultima-copertina", r.value); } catch (e) { /* memoria del browser spenta: si fa senza */ } // la rivede chi torna in home
     });
   });
@@ -429,7 +450,6 @@
   }
 
   form.addEventListener("input", function (e) {
-    if (e.target.id === "facciate") return;
     if (e.target.getAttribute("aria-invalid") === "true") { erroreTappa(CONSEGNA, ""); errore(""); } // corretto il campo, il messaggio non serve più
     e.target.removeAttribute("aria-invalid");
   });
@@ -438,11 +458,11 @@
     var r = scelto("copertina"), foil = scelto("testo");
     var o = {
       configurazione: {
-        tipologia: scelto("tipologia").value,
+        tipologia: form.elements.tipologia.value,
         copertina: r ? r.value : null, copertina_esatta: $("hex-copertina").value || null,
         scritta: foil ? foil.value : null, scritta_esatta: $("hex-scritta").value || null,
         decoro: $("decoro").checked, note: valore("note"),
-        facciate: parseInt($("facciate").value, 10), lati: lati(),
+        facciate: senzaPdf() ? null : parseInt($("facciate").value, 10), senza_pdf: senzaPdf(), lati: lati(),
         copie: parseInt($("copie").value, 10) || 1, consegna: scelto("consegna").value, laurea: $("laurea").value || null
       },
       cliente: { nome: valore("c-nome"), email: valore("c-email"), telefono: valore("c-telefono") },
@@ -525,7 +545,7 @@
     avanzamento("Prepariamo l'ordine…");
     var creato = inCorso ? Promise.resolve() : chiedi("POST", "/ordini", corpo).then(function (r) { inCorso = { corpo: corpo, file: file, gettone: r.gettone }; });
     creato.then(function () {
-      if (!inCorso.caricato) return inviaPdf(file);
+      if (file && !inCorso.caricato) return inviaPdf(file);
     }).then(function () {
       avanzamento("Apriamo la pagina di pagamento…");
       ricorda(inCorso.gettone);
@@ -560,18 +580,7 @@
       else errore("Gli ordini dal sito non sono ancora attivi: scrivici dalla pagina Contatti o chiamaci allo 0532 208932.");
       return;
     }
-    var file = fileTesi;
-    if (!file || !esitoPdf || esitoPdf.errore) {
-      vai(TESI);
-      erroreTappa(TESI, file && !esitoPdf ? "Stiamo ancora leggendo il PDF: aspetta che il controllo finisca, oppure sceglilo di nuovo." : "Per ordinare serve il PDF della tesi: sceglilo qui sopra.");
-      return;
-    }
-    if (esitoPdf.facciate !== parseInt($("facciate").value, 10)) {
-      vai(TESI);
-      erroreTappa(TESI, "Il tuo PDF ha " + esitoPdf.facciate + " facciate, ma qui ce ne sono " + $("facciate").value + ". Correggi il numero o cambia file.");
-      return;
-    }
-    invia(file);
+    invia(senzaPdf() ? null : fileTesi);
   });
 
   // ---- Le parti della pagina ------------------------------------------------------
@@ -588,11 +597,13 @@
     p.hidden = !testo;
   }
 
+  // Il numero di facciate viene solo dal PDF: senza un PDF letto fino in fondo non si va avanti.
   function facciateValide() {
-    var n = parseInt($("facciate").value, 10), max = dati.stampa[dati.stampa.length - 1].a;
-    var male = !(n > 0) ? "Carica il PDF della tesi oppure scrivi quante facciate ha: serve per il prezzo."
-      : n > max ? "Oltre " + max + " facciate facciamo un preventivo su misura: scrivici dalla pagina Contatti." : "";
-    if (male) $("facciate").setAttribute("aria-invalid", "true"); else $("facciate").removeAttribute("aria-invalid");
+    if (senzaPdf()) { erroreTappa(TESI, ""); return true; }
+    var max = dati.stampa[dati.stampa.length - 1].a;
+    var male = !fileTesi || (esitoPdf && esitoPdf.errore) ? "Per ordinare serve il PDF della tesi: sceglilo qui sotto."
+      : !esitoPdf ? "Stiamo ancora leggendo il PDF: aspetta che il controllo finisca, oppure sceglilo di nuovo."
+      : esitoPdf.facciate > max ? "Oltre " + max + " facciate facciamo un preventivo su misura: scrivici dalla pagina Contatti." : "";
     erroreTappa(TESI, male);
     return !male;
   }
@@ -616,7 +627,7 @@
   }, { rootMargin: "-30% 0px -65% 0px" });
   tappe.forEach(function (t) { guarda.observe(t); });
   form.querySelectorAll(".tappe button").forEach(function (b) { b.addEventListener("click", function () { vai(Number(b.dataset.vai)); }); });
-  $("barra-avanti").addEventListener("click", function () { $("ordina").click(); });
+  $("barra-avanti").addEventListener("click", function () { $(totaleCentesimi === null ? "pdf" : "ordina").click(); });
 
   // Invio dentro un campo passa al campo dopo: si paga solo premendo il pulsante.
   form.addEventListener("keydown", function (e) {
@@ -653,18 +664,15 @@
     var box = $("riepilogo-ordine");
     box.textContent = "";
     var dl = document.createElement("dl");
-    var tip = scelto("tipologia");
-    rigaRiepilogo(dl, "Rilegatura", tip ? tip.closest(".scelta").querySelector(".scelta__nome").textContent : "", COPERTINA);
     var file = fileTesi;
-    rigaRiepilogo(dl, "La tesi", (file ? file.name + ", " : "") + ($("facciate").value ? $("facciate").value + " facciate, " : "facciate da indicare, ") +
+    rigaRiepilogo(dl, "La tesi", (senzaPdf() ? "PDF da mandare per email, " : (file ? file.name + ", " : "") + ($("facciate").value ? $("facciate").value + " facciate, " : "da caricare, ")) +
       (lati() === "fronte-retro" ? "fronte e retro" : "solo fronte"), TESI);
     var c = copertinaScelta();
     rigaRiepilogo(dl, "Copertina", c.nome + (c.hex ? ", stampata nel colore del vestito" : ""), COPERTINA);
     var hexS = $("hex-scritta").value, foilR = scelto("testo");
     rigaRiepilogo(dl, "Scritta", (hexS ? "stampata " + $("hex-scritta-nome").value : (foilR ? foilR.value.toLowerCase() : "oro") + " a caldo") +
       ($("decoro").checked ? ", con cornice decorativa" : ""), SCRITTA);
-    var titolo = form.querySelector('[data-anteprima="titolo"]').value.trim();
-    rigaRiepilogo(dl, "In copertina", titolo ? "«" + titolo + "», dal tuo frontespizio" : "Il frontespizio del tuo PDF", SCRITTA);
+    rigaRiepilogo(dl, "In copertina", "Il frontespizio del tuo PDF", TESI);
     var copie = $("copie").value;
     rigaRiepilogo(dl, "Copie", copie, TESI);
     var cons = scelto("consegna");

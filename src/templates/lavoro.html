@@ -12,12 +12,11 @@
       <h1>{{ lavoro.nome }}</h1>
       <p class="apertura__sotto">{{ lavoro.testo }}</p>
       <ul>{% for v in lavoro.voci %}<li>{{ v }}</li>{% endfor %}</ul>
-      <p><strong>Che cosa ci serve sapere:</strong> {{ lavoro.scelte }}.</p>
+      <p><strong>Su misura, scegli tu:</strong> {{ lavoro.scelte }}.</p>
     </div>
     <img src="{{ su }}assets/lavori/{{ lavoro.foto }}-700.webp" srcset="{{ su }}assets/lavori/{{ lavoro.foto }}-700.webp 700w, {{ su }}assets/lavori/{{ lavoro.foto }}-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 460px" alt="{{ lavoro.alt }}" loading="lazy">
   </div>
-  {% call modulo("Chiedi un prezzo" if not lavoro.pronti else "Chiedi se è disponibile", lavoro.nome ~ ": richiesta", "Buongiorno, vorrei informazioni su: " ~ lavoro.nome|lower ~ ".") %}
-  <p>Scrivi quello che sai già. Ti rispondiamo con prezzo e tempi.</p>
+  {% call modulo("Chiedi un prezzo", lavoro.nome ~ ": richiesta", "Buongiorno, vorrei informazioni su: " ~ lavoro.nome|lower ~ ".") %}
   <label>Che cosa ti serve<textarea rows="3" maxlength="800" data-etichetta="Che cosa mi serve" required></textarea></label>
   <label>Quanti pezzi<input type="text" data-etichetta="Pezzi" maxlength="40"></label>
   <label>Per quando<input type="text" data-etichetta="Per quando" maxlength="60"></label>

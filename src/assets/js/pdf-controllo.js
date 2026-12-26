@@ -39,26 +39,33 @@ async function paginaBianca(pagina, canvas) {
   return scuri / (px.length / 4) < 0.0005;
 }
 
-// Il titolo è di solito la riga con il carattere più grande del frontespizio.
-async function titoloProbabile(pagina) {
-  const testo = await pagina.getTextContent();
-  const righe = new Map();
-  for (const it of testo.items) {
-    const s = (it.str || "").trim();
-    if (!s) continue;
-    const alt = Math.round(Math.abs(it.transform[3]));
-    const y = Math.round(it.transform[5]);
-    const chiave = alt + ":" + y;
-    righe.set(chiave, ((righe.get(chiave) || "") + " " + s).trim());
+// Il frontespizio come maschera: resta quello che è scritto o disegnato, il bianco del foglio diventa trasparente.
+// Sul libro dal vivo ci passa sotto la foto della lamina.
+async function maschera(pagina) {
+  const tela = document.createElement("canvas"), v = pagina.getViewport({ scale: 1 }), vista = pagina.getViewport({ scale: 1000 / v.width });
+  tela.width = Math.round(vista.width);
+  tela.height = Math.round(vista.height);
+  const ctx = tela.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, tela.width, tela.height);
+  await pagina.render({ canvasContext: ctx, viewport: vista }).promise;
+  const img = ctx.getImageData(0, 0, tela.width, tela.height), px = img.data;
+  let x0 = tela.width, x1 = 0, y0 = tela.height, y1 = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const a = px[i + 3] = Math.min(255, (255 - (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11)) * 1.3);
+    if (a < 40) continue;
+    const x = (i / 4) % tela.width, y = Math.floor(i / 4 / tela.width);
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   }
-  let max = 0;
-  for (const k of righe.keys()) max = Math.max(max, Number(k.split(":")[0]));
-  const titolo = [...righe.entries()]
-    .filter(([k]) => Number(k.split(":")[0]) === max)
-    .sort((a, b) => Number(b[0].split(":")[1]) - Number(a[0].split(":")[1]))
-    .map(([, v]) => v)
-    .join(" ");
-  return titolo.length >= 4 && titolo.length <= 160 ? titolo : "";
+  if (x1 <= x0 || y1 <= y0) return ""; // pagina vuota: resta la scritta di esempio
+  ctx.putImageData(img, 0, 0);
+  // Come in bottega, lo scritto si centra nel piatto: via i margini del foglio, dentro quelli della copertina (620 × 880, qui al doppio).
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, spazio = { x: 180, y: 190, w: 950, h: 1390 };
+  const scala = Math.min(spazio.w / w, spazio.h / h, 1.5), piatto = document.createElement("canvas");
+  piatto.width = 1240;
+  piatto.height = 1760;
+  piatto.getContext("2d").drawImage(tela, x0, y0, w, h, spazio.x + (spazio.w - w * scala) / 2, spazio.y + (spazio.h - h * scala) / 2, w * scala, h * scala);
+  return piatto.toDataURL("image/png");
 }
 
 async function analizza(file, avanzamento) {
@@ -73,7 +80,7 @@ async function analizza(file, avanzamento) {
     return { errore: { PasswordException: "protetto", InvalidPDFException: "danneggiato" }[e && e.name] || "illeggibile" };
   }
   const n = doc.numPages;
-  const esito = { facciate: n, nonA4: [], orizzontali: [], bianche: [], bianchiControllati: n <= MAX_CONTROLLO_BIANCHE, titolo: "" };
+  const esito = { facciate: n, nonA4: [], orizzontali: [], bianche: [], bianchiControllati: n <= MAX_CONTROLLO_BIANCHE, frontespizio: "" };
 
   const prima = await doc.getPage(1);
   const v = prima.getViewport({ scale: 1 });
@@ -84,7 +91,7 @@ async function analizza(file, avanzamento) {
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, fronte.width, fronte.height);
   await prima.render({ canvasContext: ctx, viewport: prima.getViewport({ scale: scala }) }).promise;
-  esito.titolo = await titoloProbabile(prima);
+  esito.frontespizio = await maschera(prima);
 
   const tela = document.createElement("canvas");
   for (let i = 1; i <= n; i++) {

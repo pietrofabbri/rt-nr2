@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { cliente, configurazione, partitaIva, prezzo } from "./regole.mjs";
+import { email } from "./email.mjs";
 import { STATI, percorso, prossimi } from "./stati.mjs";
 import { contaFacciate } from "./pdf.mjs";
 import { firma, firmaValida } from "./stripe-firma.mjs";
@@ -187,6 +188,20 @@ test("condizioni di vendita: allegate alla conferma solo quando ci sono", async 
   const t = { ...serviziFinti({ dati }), condizioni: "Condizioni, versione di prova" };
   await pagato(t);
   assert.equal(alCliente(t)[0].allegati[0].testo, "Condizioni, versione di prova");
+});
+
+test("senza PDF: stampa a prezzo fisso, si paga subito e il file si manda per email", async () => {
+  const conf = configurazione(dati, { ...CONF, facciate: 480, senza_pdf: true });
+  assert.deepEqual([conf.senza_pdf, conf.facciate], [true, null]);
+  assert.equal(prezzo(dati, conf).stampa, dati.senza_pdf.prezzo * 100);
+  assert.throws(() => configurazione(dati, { ...CONF, facciate: null }), /facciate/);
+  const s = serviziFinti({ dati });
+  const { stato, dati: o } = await crea(s, { facciate: null, senza_pdf: true, copie: 1, decoro: false }, {}, 2900 + 2000 + 900);
+  assert.equal(stato, 201);
+  assert.equal((await chiama(s, "GET", `/api/ordini/${o.gettone}`)).dati.stato, "da_pagare");
+  assert.equal((await chiama(s, "POST", `/api/ordini/${o.gettone}/pagamento`)).stato, 200);
+  const [ordine] = [await s.archivio.perNumero(o.numero)], testo = email("pagato", ordine, "https://example.com", { dati }).testo;
+  assert.ok(testo.includes(`Ordine ${o.numero}`) && testo.includes("mandaci il PDF") && !testo.includes("null"));
 });
 
 test("il prezzo del browser non conta, e facciate false non passano", async () => {

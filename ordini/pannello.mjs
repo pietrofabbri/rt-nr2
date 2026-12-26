@@ -51,7 +51,7 @@ function nelBrowser() {
     a.append(crea("h3", `Ordine ${o.numero} · ${o.nome_stato} · ${o.laurea ? "laurea " + giorno(o.laurea) : "laurea non indicata"}`));
     for (const e of o.eventi) if (e.tipo === "attenzione") a.append(crea("p", e.nota, "avviso"));
     a.append(crea("p", `${c.copie} × ${c.copertina.nome}${c.copertina.codice ? " (" + c.copertina.codice + ")" : ""}, scritta ${c.scritta.nome}${c.decoro ? ", con cornice" : ""}`));
-    a.append(crea("p", `${c.facciate} facciate, ${c.lati === "fronte" ? "solo fronte" : "fronte e retro"} · ${euro(o.totale_centesimi)}`));
+    a.append(crea("p", `${c.senza_pdf ? "PDF per email" : c.facciate + " facciate"}, ${c.lati === "fronte" ? "solo fronte" : "fronte e retro"} · ${euro(o.totale_centesimi)}`));
     if (c.note) a.append(crea("p", "Richieste: " + c.note));
     a.append(crea("p", chi.nome ? [chi.nome, chi.email, chi.telefono].filter(Boolean).join(" · ") : "Dati del cliente cancellati"));
     a.append(crea("p", i ? `Corriere: ${i.via}, ${i.cap} ${i.citta} (${i.provincia})` : o.consegna === "ritiro" ? "Ritiro in bottega" : "Corriere"));

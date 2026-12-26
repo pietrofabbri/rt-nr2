@@ -180,9 +180,9 @@ def main() -> int:
         citate = {c for c in re.findall(r"copertina=(CP-\d+)", "".join((prod / r).read_text() for r in pagine if r.startswith("copertine/")))}
         verifica(citate == {c["codice"] for c in dati["copertine"] if c["disponibile"]}, "galleria: mancano copertine")
 
-        # Pagina prezzi: ogni somma copertina più stampa del listino, e nessun altro prezzo in tabella
+        # Pagina prezzi: ogni somma copertina più stampa del listino (o prezzo fisso senza PDF), e nessun altro prezzo in tabella
         tabella = re.search(r'<table class="tabella tabella--listino">.*?</table>', (prod / "prezzi.html").read_text(), re.S).group(0)
-        attesi = sorted([p + s for s in stampa for p in {f["prezzo"] for f in dati["finiture"]}])
+        attesi = sorted([p + s for s in [*stampa, dati["senza_pdf"]["prezzo"]] for p in {f["prezzo"] for f in dati["finiture"]}])
         verifica(sorted(map(int, re.findall(r"<strong>(\d+)\s€</strong>", tabella))) == attesi, "prezzi: tabella diversa dal listino")
 
         # Reindirizzamenti: sintassi, destinazione esistente, un salto solo, nessun giro

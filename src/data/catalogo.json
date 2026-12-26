@@ -995,7 +995,10 @@
    "colore": "#A8743F"
   }
  ],
- "decoro": {
+ "senza_pdf": {
+    "prezzo": 20
+  },
+  "decoro": {
   "prezzo": 10, "prezzo_altre": 5
  },
  "spedizione": {

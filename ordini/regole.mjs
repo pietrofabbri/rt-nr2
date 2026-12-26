@@ -14,10 +14,12 @@ const esige = (ok, messaggio, campo) => { if (!ok) throw new Errore(422, messagg
 
 export function configurazione(dati, c) {
   esige(c && typeof c === "object", "Manca la configurazione della tesi.");
-  const facciate = c.facciate, copie = c.copie;
+  // Senza PDF la stampa ha un prezzo fisso e le facciate non si conoscono: il file arriva per email dopo il pagamento.
+  const senzaPdf = c.senza_pdf === true && Boolean(dati.senza_pdf);
+  const facciate = senzaPdf ? null : c.facciate, copie = c.copie;
   const max = dati.stampa.at(-1).a;
-  esige(Number.isInteger(facciate) && facciate >= 1, "Manca il numero di facciate.", "facciate");
-  esige(facciate <= max, `Oltre ${max} facciate facciamo un preventivo su misura.`, "facciate");
+  esige(senzaPdf || Number.isInteger(facciate) && facciate >= 1, "Manca il numero di facciate.", "facciate");
+  esige(senzaPdf || facciate <= max, `Oltre ${max} facciate facciamo un preventivo su misura.`, "facciate");
   esige(Number.isInteger(copie) && copie >= 1 && copie <= MAX_COPIE, `Le copie vanno da 1 a ${MAX_COPIE}.`, "copie");
   esige(["fronte", "fronte-retro"].includes(c.lati), "Scegli solo fronte o fronte e retro.", "lati");
   const tipologia = dati.tipologie.find((t) => t.id === c.tipologia && t.attiva);
@@ -48,14 +50,14 @@ export function configurazione(dati, c) {
     scritta = { nome: trovata.nome };
   }
   return { tipologia: tipologia.id, copertina, scritta, decoro: c.decoro === true, note: testo(c.note, 500),
-    facciate, lati: c.lati, copie, consegna: consegna.id, laurea: c.laurea || null };
+    ...(senzaPdf ? { senza_pdf: true } : {}), facciate, lati: c.lati, copie, consegna: consegna.id, laurea: c.laurea || null };
 }
 
 // Prezzi in centesimi, per non sommare numeri con la virgola.
 export function prezzo(dati, conf) {
   const cent = (euro) => Math.round(euro * 100);
   const copertina = cent(dati.finiture.find((f) => f.nome === conf.copertina.finitura).prezzo);
-  const stampa = cent(dati.stampa.find((s) => conf.facciate >= s.da && conf.facciate <= s.a).prezzo);
+  const stampa = conf.senza_pdf ? cent(dati.senza_pdf.prezzo) : cent(dati.stampa.find((s) => conf.facciate >= s.da && conf.facciate <= s.a).prezzo);
   // La cornice costa di più sulla prima copia: qui è la somma di tutto l'ordine.
   const decoro = conf.decoro ? cent(dati.decoro.prezzo) + cent(dati.decoro.prezzo_altre) * (conf.copie - 1) : 0;
   const esatto = conf.copertina.esatta || conf.scritta.esatta ? cent(dati.abbinamento.prezzo_hex) : 0;

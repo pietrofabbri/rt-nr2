@@ -53,11 +53,13 @@
     $("ordine-tracking").textContent = o.tracking ? "Codice per seguire il pacco: " + o.tracking : "";
     $("ordine-riepilogo").textContent = "";
     riga("Copertina", o.tesi.copertina + ", scritta " + o.tesi.scritta.toLowerCase() + (o.tesi.decoro ? ", con cornice" : ""));
-    riga("Tesi", o.tesi.facciate + " facciate, " + (o.tesi.lati === "fronte" ? "solo fronte" : "fronte e retro"));
+    riga("Tesi", (o.tesi.senza_pdf ? "PDF da mandare per email" : o.tesi.facciate + " facciate") + ", " + (o.tesi.lati === "fronte" ? "solo fronte" : "fronte e retro"));
     riga("Copie", o.tesi.copie);
     riga("Consegna", o.consegna === "ritiro" ? "Ritiro in bottega" : "Corriere");
     riga("Ordinata il", data(o.creato));
     riga("Totale", (o.totale_centesimi / 100).toLocaleString("it-IT", { minimumFractionDigits: o.totale_centesimi % 100 ? 2 : 0 }) + " €");
+    $("ordine-manda").hidden = !(o.tesi.senza_pdf && o.stato === "pagato");
+    $("ordine-manda-numero").textContent = o.numero;
     $("ordine-pdf").textContent = cancellato ? "Il tuo PDF è stato cancellato dai nostri archivi."
       : o.pdf_si_cancella ? "Il tuo PDF si cancella da solo il " + data(o.pdf_si_cancella) + "." : "";
     // La conferma del pagamento può arrivare dopo il ritorno su questa pagina: si guarda spesso per circa due minuti, poi ogni mezzo minuto.
