@@ -2,7 +2,7 @@
 
 <!-- Generato da strumenti/indici.py: le modifiche qui dentro vengono sovrascritte. -->
 
-22 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
+23 documenti. Una riga per file: `percorso · titolo · stato · sintesi`.
 Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 
 ## (radice)
@@ -27,6 +27,7 @@ Per cercare: `grep -i "parola" INDICE.md`, poi apri solo i file trovati.
 - docs/decisioni/0010-dominio-temporaneo-su-cloudflare-pages.md · Dominio temporaneo su Cloudflare Pages · accettato · Il sito delle tesi si prova anche su voltalacarta-tesi.pages.dev, pubblicato dall'Action insieme a GitHub Pages.
 - docs/decisioni/0011-sito-delle-tesi-secondo-le-scelte-di-vittoria.md · Sito delle tesi secondo le scelte di Vittoria · accettato · Nome Volta la carta, ordine in una pagina sola, inchiostro e oro, legatoria e pagine Unife; cornice a 10 euro la prima copia e 5 le altre.
 - docs/decisioni/0012-configuratore-con-il-libro-vero-ordine-senza-pdf-aspetto-cal.md · Configuratore con il libro vero, ordine senza PDF, aspetto caldo · proposto · Libro dal vivo con le foto dei materiali e il frontespizio del PDF; senza PDF la stampa costa 20 euro; pronta due giorni lavorativi dopo; bianco, pagl
+- docs/decisioni/0013-foto-grande-in-apertura-e-aspetto-da-bottega.md · Foto grande in apertura e aspetto da bottega · proposto · Foto grande stabile in apertura, configuratore solo nella sua pagina; carta strappata, filo da cucire, disegni a mano e stampe al posto di riquadri e
 - docs/decisioni/README.md · Decisioni del progetto · attivo · Una decisione = un file numerato, creato con python3 strumenti/nuova-decisione.py "Titolo".
 - docs/flusso-ordine.md · Flusso d'ordine: come funziona · proposto · Il percorso dall'invio del PDF alla consegna: stati, regole, guasti previsti, prove. Pronto e provato in locale; mancano i conti e le scelte in fondo.
 - docs/guida-lancio.md · Guida al lancio, passo per passo · proposto · Per Pietro: aprire i conti, mettere le chiavi, pubblicare la prova, fare un ordine finto, passare il dominio e tornare al sito vecchio.
