@@ -1,28 +1,33 @@
-/* Volta la carta, tesi e legatoria · foglio di stile unico (decisione 0012): fondo bianco con fasce paglia, amaranto, foto dei materiali; un solo carattere, Alegreya Sans, come la casa editrice. */
+/* Volta la carta, tesi e legatoria · foglio di stile unico (decisione 0013): foto grande, carta strappata, filo da cucire e disegni a mano. Titoli in Averia Serif Libre, testo in Alegreya Sans, note in Caveat. */
 
 @font-face { font-family: "Libre Caslon Display"; src: url("../fonts/caslon.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
+@font-face { font-family: "Averia Serif Libre"; src: url("../fonts/averia-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../fonts/caveat-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 :root {
-  --paper: #FFFFFF;
-  --surface: #F6E9C9;
+  --paper: #FFFEFB;
+  --surface: #FBE3B0;
   --ink: #2B211A;
   --muted: #665648;
-  --line: #DDCDAE;
+  --line: #E0C794;
   --accent: #7B2331;
   --accent-hover: #561620;
   --on-accent: #FFFFFF;
   --amaranto: #7B2331;
   --mark: #FBE3A6;
   --oro: #B9852B;
-  --display: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
+  --display: "Averia Serif Libre", Georgia, serif;
+  --mano: "Caveat", "Segoe Print", cursive;
+  --verde: #24483C;
   --display-weight: 700;
   --display-track: 0;
   --body: "Alegreya Sans", "Gill Sans", "Trebuchet MS", sans-serif;
-  --radius: 0px;
-  --radius-lg: 0px;
+  --radius: 10px 13px 9px 14px / 13px 9px 14px 10px;
+  --radius-lg: 22px 30px 20px 34px / 28px 20px 32px 22px;
   --h1: clamp(2.3rem, 1.8rem + 2.2vw, 3.7rem);
   --h2: clamp(1.7rem, 1.45rem + .9vw, 2.2rem);
   color-scheme: light;
@@ -66,7 +71,7 @@ p { margin: 0 0 1em; }
 .staging p { margin: 0; }
 
 /* Testata */
-.testata { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--ink); background: var(--paper); }
+.testata { position: sticky; top: 0; z-index: 20; background: var(--paper); box-shadow: 0 2px 10px rgba(70,35,15,.14); }
 .testata__in { max-width: 1160px; margin: 0 auto; padding: 1rem 20px; display: flex; align-items: center; gap: 2rem; }
 .testata__in { flex-wrap: wrap; row-gap: .5rem; } /* con il testo ingrandito si va a capo invece di uscire dallo schermo */
 .marchio { text-decoration: none; display: flex; flex-direction: column; line-height: 1.1; }
@@ -94,9 +99,6 @@ p { margin: 0 0 1em; }
 }
 .collegamento--piccolo { font-size: 1.01rem; }
 
-.campioni { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
-.campione { width: 2.7rem; height: 3.6rem; padding: 0; border: 0; background: var(--cop) center / cover; cursor: pointer; box-shadow: inset 5px 0 5px -3px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3); }
-.campione[aria-checked="true"] { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* Copertina dal vivo: un libro vero (guscio.webp ha solo ombra e pagine), rivestito con la foto del materiale.
    Le misure sono quelle della foto, 1200 × 1316; --k la rimpicciolisce. Le due matrici posano piatto e retro sul libro. */
@@ -148,7 +150,7 @@ p { margin: 0 0 1em; }
 .domande details p { color: var(--muted); }
 
 /* Piede */
-.piede { background: #4A141E; color: #F6E9C9; font-size: 1.06rem; }
+.piede { background: var(--verde); color: #F3E8CF; font-size: 1.06rem; }
 .piede__in { max-width: 1160px; margin: 0 auto; padding: 2.5rem 20px 3rem; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2rem; }
 .piede__marchio { font-weight: 700; font-size: 1.25rem; color: #fff; margin-bottom: .4rem; }
 .piede__titolo { margin: 0 0 .3rem; color: #fff; font-weight: 700; }
@@ -253,7 +255,6 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #B3261E;
   .menu-tel nav a { display: block; padding: .75rem 1.1rem; color: var(--ink); text-decoration: none; }
   .menu-tel nav a[aria-current="page"] { font-weight: 700; }
   .testata__in { justify-content: space-between; }
-  .apertura { grid-template-columns: 1fr; }
   .passi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bottega, .prezzi { grid-template-columns: 1fr; }
   .configura { grid-template-columns: 1fr; }
@@ -263,7 +264,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #B3261E;
   .piede__in { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .testata__in, .apertura, .sezione, .configura, .testo, .piede__in { padding-left: 16px; padding-right: 16px; }
+  .testata__in, .sezione, .configura, .testo, .piede__in { padding-left: 16px; padding-right: 16px; }
   .passi { grid-template-columns: 1fr; }
   .campi { grid-template-columns: 1fr; }
   .marchio__nome { font-size: 1.35rem; }
@@ -518,11 +519,13 @@ input[type="date"] { font: inherit; color: var(--ink); background: var(--paper);
 .finiture, .galleria { list-style: none; padding: 0 !important; display: grid; gap: .75rem; }
 .finiture { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0 0 2rem; }
 .finiture li, .galleria li { margin: 0; }
-.finiture a { display: flex; flex-direction: column; height: 100%; gap: .2rem; background: var(--surface); border-radius: var(--radius-lg); padding: 1.25rem; text-decoration: none; }
+.finiture a { display: flex; flex-direction: column; height: 100%; gap: .2rem; padding: .5rem 0; text-decoration: none; }
 .finiture a:hover strong, .galleria a:hover .galleria__nome { text-decoration: underline; text-underline-offset: .2em; }
 .finiture strong { font-family: var(--display); font-size: 1.3rem; letter-spacing: -.02em; }
-.finiture__campioni { display: flex; height: 3.2rem; border-radius: var(--radius); overflow: hidden; margin-bottom: .6rem; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-.finiture__campioni span { flex: 1; background: var(--cop) center / cover; }
+.finiture__campioni { display: flex; height: 6.6rem; padding: .3rem 2.6rem .5rem .2rem; margin-bottom: .4rem; }
+.finiture__campioni span { flex: 1; margin-right: -2.4rem; max-width: 4.7rem; background: var(--cop) center / cover; border-radius: 3px 7px 7px 3px; box-shadow: -2px 1px 5px rgba(43,33,26,.4), inset 5px 0 5px -3px rgba(0,0,0,.4); }
+.finiture__campioni span:nth-child(odd) { transform: rotate(-3deg); }
+.finiture__campioni span:nth-child(even) { transform: rotate(2deg) translateY(3px); }
 .finiture__nota, .finitura__nota, .galleria__scelto { color: var(--muted); font-size: 1.01rem; }
 .briciole { font-size: 1.01rem; margin-bottom: 1rem; color: var(--muted); }
 .finitura { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
@@ -569,14 +572,8 @@ a:hover, a:focus-visible, .bottone:hover, .rivela:hover { text-decoration: under
 main p a, main li a, main td a, main dd a { text-underline-offset: .2em; }
 .rivela { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px dashed currentColor; padding: .1rem 0; cursor: pointer; min-height: 1.6rem; }
 
-/* Apertura: a sinistra prezzo, tempi e consegna; a destra la copertina da provare */
-.apertura { max-width: 1160px; margin: 0 auto; padding: clamp(1.75rem, 4vw, 3.25rem) 20px clamp(2rem, 4vw, 3.25rem); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-.apertura h1 { max-width: 14ch; margin-bottom: 1rem; }
+/* Apertura delle pagine */
 .apertura__sotto { font-size: 1.15rem; color: var(--muted); max-width: 40rem; margin: 0 0 1.5rem; }
-.apertura__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 0; }
-.ultima { margin: 1rem 0 0; font-size: 1.06rem; }
-.prova { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
-.prova__titolo { margin: 0; font-size: 1.06rem; font-weight: 700; }
 .nota { font-size: 1.01rem; color: var(--muted); max-width: 46rem; }
 
 /* Passaggi in riga, motivi, calcolo del prezzo */
@@ -586,8 +583,6 @@ main p a, main li a, main td a, main dd a { text-underline-offset: .2em; }
 .fasi li::before { content: counter(fase); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-bottom: .6rem; background: var(--accent); color: #fff; font-weight: 700; font-size: 1.4rem; border-radius: 50%; }
 
 /* Fasce a tutta larghezza */
-.fascia { background: var(--surface); }
-.fascia--carta { border-top: 22px solid var(--surface); border-image: url("../lavori/carta-pavone.webp") 60 round; border-width: 22px 0 0; }
 
 /* Conti disegnati: riquadri con in mezzo più e uguale */
 .somma { display: flex; flex-wrap: wrap; align-items: stretch; gap: .6rem .8rem; margin: 0 0 1.5rem; }
@@ -611,7 +606,7 @@ main p a, main li a, main td a, main dd a { text-underline-offset: .2em; }
 .copertine a:hover span:last-child, .copertine a:focus-visible span:last-child { text-decoration: underline; text-underline-offset: .2em; }
 @media (max-width: 900px) { .copertine { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .barra-totale .libro { flex: none; }
-@media (max-width: 480px) { .copertine { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .copertine { grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr)); gap: 1rem .8rem; font-size: 1.05rem; } }
 
 .tabella caption { text-align: left; font-weight: 700; padding-bottom: .4rem; }
 .voto strong { font-size: 1.6rem; }
@@ -675,10 +670,7 @@ input[type="search"] { font: inherit; padding: .6rem .75rem; border: 1px solid v
   .barra-crea { display: block; position: sticky; bottom: 0; z-index: 5; padding: .6rem 16px; background: var(--paper); border-top: 1px solid var(--ink); }
   .barra-crea .bottone { width: 100%; }
   html:has(.barra-crea) { scroll-padding-bottom: 5.5rem; }
-  .apertura, .affiancati, .spiega { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 560px) {
-  .apertura { padding-left: 16px; padding-right: 16px; }
+  .affiancati, .spiega { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Schermi stretti e testo ingrandito */
@@ -731,7 +723,6 @@ html:has(.tappe) { scroll-padding-top: calc(var(--testata, 6rem) + 4.4rem); } /*
   .promessa__apri { margin-left: auto; }
 }
 
-/* Foto grande al posto del configuratore */
 .barra-totale { flex-wrap: wrap; }
 .barra-totale .bottone { min-width: 0; }
 .somma > div { min-width: 0; }
@@ -742,3 +733,117 @@ html:has(.tappe) { scroll-padding-top: calc(var(--testata, 6rem) + 4.4rem); } /*
 .dati { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1.25rem; margin: 1.25rem 0; }
 .dati dt { color: var(--muted); }
 .dati dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Foto grande in apertura */
+.copertina-sito { position: relative; display: grid; min-height: min(82vh, 46rem); overflow: hidden; background: #3A1D12; color: #FFF8EC; }
+.copertina-sito picture, .copertina-sito__testo { grid-area: 1 / 1; }
+.copertina-sito picture { position: absolute; inset: 0; }
+.copertina-sito img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+.copertina-sito picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(38,16,8,.86), rgba(38,16,8,.5) 45%, rgba(38,16,8,0) 80%); }
+.copertina-sito__testo { position: relative; align-self: end; width: 100%; max-width: 1160px; margin: 0 auto; padding: 2rem 20px clamp(3.5rem, 7vw, 5rem); }
+.copertina-sito h1 { max-width: 15ch; font-size: clamp(2.6rem, 1.9rem + 3.4vw, 5rem); margin-bottom: 1.5rem; }
+.copertina-sito p { margin: 0; }
+.copertina-sito__nota { position: absolute; right: 1rem; top: .8rem; max-width: 60vw; padding: .1rem .6rem; background: rgba(38,16,8,.78); border-radius: var(--radius); font-size: .95rem; text-align: right; }
+.copertina-sito::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: var(--paper); }
+
+/* Carta strappata: il bordo delle fasce e della foto */
+.copertina-sito::after, .fascia::before, .fascia::after, .piede::before { -webkit-mask: url("../img/strappo.svg") 0 0 / 1200px 18px repeat-x; mask: url("../img/strappo.svg") 0 0 / 1200px 18px repeat-x; }
+.fascia, .piede { position: relative; background: var(--fondo); }
+.fascia { --fondo: var(--surface); margin: 20px 0 18px; }
+.fascia--verde { --fondo: var(--verde); color: #FBF3DF; margin-bottom: -18px; padding-bottom: 18px; } /* il piede le strappa sopra */
+.fascia--verde::after { display: none; }
+.piede { --fondo: #1A372E; margin-top: 18px; }
+.fascia::before, .fascia::after, .piede::before { content: ""; position: absolute; left: 0; right: 0; height: 18px; background: var(--fondo); }
+.fascia::before, .piede::before { bottom: calc(100% - 1px); }
+.fascia::after { top: calc(100% - 1px); transform: scaleY(-1); }
+
+/* Bottoni come etichette di pelle cucite */
+.bottone { border-radius: var(--radius); outline: 1.5px dashed rgba(255,246,230,.7); outline-offset: -6px; box-shadow: 0 2px 0 #4A141E, 0 4px 9px rgba(70,20,20,.28); padding: .95rem min(1.7rem, 8vw); }
+.bottone--piccolo { padding: .7rem 1.2rem; }
+.bottone--grande { font-size: 1.35rem; padding: 1.15rem 2.1rem; }
+.bottone--secondario { outline-color: var(--line); box-shadow: inset 0 0 0 1px var(--line); }
+.bottone:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.copertina-sito .bottone:focus-visible { outline-color: #FFF8EC; }
+
+/* Disegni a mano e filo che unisce i passaggi */
+.disegno { display: block; width: 8.5rem; max-width: 100%; height: auto; overflow: visible; }
+.disegno .t, .disegno .b { fill: none; stroke: #4A2A1E; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.disegno .b { fill: var(--paper); }
+.disegno .t--filo { stroke: #C2482E; stroke-width: 2; }
+.disegno .t--oro { stroke: #F2CE79; stroke-width: 1.8; }
+.disegno .t--segno { stroke: #2F6B4F; stroke-width: 4; }
+.m1 { fill: #A8323B; } .m2 { fill: #E9A23B; } .m3 { fill: #6E9C84; } .m4 { fill: #FFF1CF; } .m5 { fill: #D9798A; }
+.fasi--filo { position: relative; overflow-x: clip; text-align: center; gap: 1.5rem 1rem; margin: 1.5rem 0 2rem; }
+.fasi--filo li { position: relative; }
+.fasi--filo li::before { display: none; }
+.fasi--filo .disegno { margin: 0 auto .7rem; }
+.fasi--filo strong { font-family: var(--display); font-size: 1.3rem; }
+.fasi--filo li:not(:last-child)::after { content: ""; position: absolute; left: calc(50% + 4.6rem); right: calc(-50% + 4.1rem); top: 2.9rem; height: 14px; border-bottom: 3px dashed #C2482E; border-radius: 0 0 60% 60%; }
+@media (max-width: 900px) {
+  .fasi--filo { grid-template-columns: minmax(0, 1fr); text-align: left; gap: 1.1rem; }
+  .fasi--filo li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1.1rem; align-content: center; min-height: 5.2rem; }
+  .fasi--filo .disegno { grid-row: 1 / span 2; width: 6.5rem; margin: 0; }
+  .fasi--filo strong { align-self: end; }
+  .fasi--filo li:not(:last-child)::after { display: none; }
+}
+.riquadri li, .somma > div { border-radius: var(--radius-lg); }
+.riquadri li:nth-child(even), .somma > div:nth-of-type(even):not(.somma__tot) { border-radius: 32px 20px 30px 22px / 20px 32px 22px 28px; }
+.riquadri--disegni { text-align: center; gap: 2rem 1.25rem; margin: 1.5rem 0 2rem; }
+.riquadri--disegni li { background: none; padding: 0; }
+.riquadri--disegni .disegno { margin: 0 auto .5rem; }
+.riquadri--disegni strong { font-family: var(--display); }
+.tondo { display: block; width: 6.6rem; height: 6.6rem; margin: 0 auto .6rem; border-radius: 48% 52% 50% 50% / 52% 48% 53% 47%; background: center / cover; box-shadow: 0 0 0 4px var(--paper), 0 0 0 5.5px #4A2A1E; }
+
+/* Foto come stampe appoggiate sul tavolo */
+.lavori--stampe img, .affiancati img { border: 10px solid #fff; border-radius: 4px; box-shadow: 0 1px 2px rgba(60,30,10,.35), 0 10px 22px rgba(60,30,10,.24); }
+.lavori--stampe li:nth-child(3n+1) img { transform: rotate(-1.6deg); }
+.lavori--stampe li:nth-child(3n+2) img { transform: rotate(1.1deg); }
+.lavori--stampe li:nth-child(3n) img { transform: rotate(-.6deg); }
+.affiancati img { transform: rotate(1.3deg); }
+.lavori--stampe strong { font-family: var(--mano); font-size: 1.75rem; line-height: 1.1; text-align: center; padding-top: .3rem; }
+
+.avanti { display: flex; flex-wrap: wrap; gap: .4rem 2rem; font-weight: 700; font-size: 1.25rem; margin: 1.5rem 0 0; }
+.bottega-riga { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.5rem clamp(1.5rem, 5vw, 4rem); align-items: center; }
+.bottega-riga .disegno { width: 11rem; }
+.fascia--verde .disegno .t { stroke: #FBF3DF; }
+.fascia--verde .nota { color: #DCE5D3; display: block; }
+.fascia--verde :focus-visible { outline-color: #FBF3DF; }
+.bottega-riga h2 { margin-bottom: .5rem; }
+.voto { line-height: 1.25; margin: 0; }
+.voto strong { font-family: var(--display); font-size: 3.2rem; line-height: 1; }
+@media (max-width: 900px) { .bottega-riga { grid-template-columns: minmax(0, 1fr); } }
+.ricordi { list-style: none; padding: 0 !important; margin: 1rem 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.testo--largo > .ricordi { max-width: none; }
+.ricordi li { margin: 0; padding: 1.1rem 1.4rem; background: var(--surface); border-radius: var(--radius-lg); font-family: var(--mano); font-size: 1.6rem; line-height: 1.15; }
+.ricordi li:nth-child(3n+2) { background: #F6CFC0; border-radius: 32px 20px 30px 22px / 20px 32px 22px 28px; }
+.ricordi li:nth-child(3n) { background: #D5E3D2; }
+
+/* Forme morbide nel resto del sito */
+.tessera__campione, .pila img, .campione, .foil { border-radius: 3px 7px 7px 3px; }
+.filtro, .abbina__colore { border-radius: 999px; }
+.filtro--foto img { border-radius: 50%; }
+.modulo, .esempio, .menu-tel nav { border-radius: var(--radius-lg); }
+.abbina { overflow: hidden; }
+.menu a[aria-current="page"] { border-bottom: 3px dashed var(--oro); }
+.leggibilita, input[type="search"], .calendario, .calendario td, .foglietto { border-radius: 8px; }
+.passo__n { font-family: var(--display); }
+.marchio__firma { font-family: var(--mano); font-size: 1.25rem; line-height: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  .copertine .tessera__campione, .lavori--stampe img { transition: transform .2s; }
+  .copertine a:hover .tessera__campione { transform: translateY(-6px) rotate(-1.5deg); }
+  .lavori--stampe a:hover img { transform: none; }
+}
+
+@media (max-width: 900px) {
+  .copertina-sito { min-height: min(62svh, 34rem); }
+  .copertina-sito .bottone { display: none; } /* c'è già quello fisso in basso */
+  .copertina-sito h1 { margin: 0; }
+}
+@media (max-width: 700px) {
+  .riquadri--disegni { text-align: left; gap: 1.2rem; }
+  .riquadri--disegni li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1.1rem; align-items: center; }
+  .riquadri--disegni :is(.disegno, .tondo) { width: 6.5rem; margin: 0; }
+  .riquadri--disegni .tondo { width: 5.4rem; height: 5.4rem; margin: 0 .5rem; }
+  .tabella--listino .pila { display: none; }
+}
+@media (max-width: 350px) { .testata .marchio__nome { font-size: 1.05rem; } .testata__in .bottone { padding: .6rem .5rem; outline-offset: -4px; } }

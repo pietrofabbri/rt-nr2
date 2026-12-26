@@ -1,44 +1,32 @@
 {% extends "base.html" %}
-{% from "copertina.html" import copertina with context %}
-{% set cop = dati.copertine | selectattr("codice", "equalto", "CP-030") | first %}
-{% set scelte = ["CP-030", "CP-073", "CP-072", "CP-056", "CP-010", "CP-084", "CP-034", "CP-017"] %}
+{% from "disegni.html" import disegno %}
 {% block titolo %}Rilegatura tesi a Ferrara, fatta a mano | Volta la carta{% endblock %}
 {% block descrizione %}Stampa e rilegatura a mano della tesi a Ferrara. Scegli tra {{ dati.copertine|length }} copertine, carica il PDF, ritirala gratis in bottega o ricevila a casa.{% endblock %}
 
 {% block contenuto %}
-<div class="fascia">
-<section class="apertura">
-  <div class="apertura__testo">
+<section class="copertina-sito">
+  <picture>
+    <source media="(max-width: 700px)" srcset="assets/img/apertura-tel.webp">
+    <img src="assets/img/apertura-2200.webp" srcset="assets/img/apertura-1200.webp 1200w, assets/img/apertura-2200.webp 2200w" sizes="100vw" width="2200" height="1232" alt="Mani che stendono un foglio di cuoio sul banco da lavoro" fetchpriority="high">
+  </picture>
+  <div class="copertina-sito__testo">
     <h1>La tua tesi, rilegata a mano a Ferrara</h1>
-    <p class="apertura__sotto">Scegli la copertina e mandaci il PDF: la stampiamo e la rileghiamo in bottega, in via Voltapaletto.</p>
-    <p class="apertura__azioni"><a class="bottone bottone--grande" href="configura.html">Crea la tua tesi</a></p>
-    <p class="ultima" id="ultima" hidden>L'ultima copertina che hai guardato: <a id="ultima-link" href="configura.html"></a></p>
+    <p><a class="bottone bottone--grande" href="configura.html">Crea la tua tesi</a></p>
   </div>
-  <div class="prova">
-    {{ copertina(cop, id="libro-home") }}
-    <div class="campioni" role="radiogroup" aria-label="Prova una copertina">
-      {% for codice in scelte %}
-        {% set c = dati.copertine | selectattr("codice", "equalto", codice) | first %}
-        <button type="button" class="campione" role="radio" aria-checked="{{ 'true' if codice == cop.codice else 'false' }}"
-          data-codice="{{ c.codice }}" data-nome="{{ c.nome }}" data-colore="{{ c.colore }}" data-prezzo="{{ c.prezzo|euro }}"
-          style="--cop: {{ c.colore }}; background-image: url('{{ su }}{{ c.foto_locale }}')" aria-label="{{ c.nome }}"></button>
-      {% endfor %}
-    </div>
-    <a class="collegamento" id="vai-configura" href="configura.html?copertina={{ cop.codice }}">Usa questa copertina</a>
-  </div>
+  {% if staging %}<p class="copertina-sito__nota">Foto provvisoria, da una raccolta libera: qui andrà una foto della bottega</p>{% endif %}
 </section>
-</div>
 
 <section class="sezione" id="come-funziona">
   <h2>Come funziona</h2>
-  <ol class="fasi">
-    <li><strong>Scegli la copertina</strong> {{ dati.copertine|length }} colori, scritta in oro, argento, oro rosa o bronzo.</li>
-    <li><strong>Mandaci il PDF</strong> Subito o anche dopo aver ordinato.</li>
-    <li><strong>La facciamo noi</strong> A mano. Se sbagliamo, la rifacciamo gratis.</li>
-    <li><strong>La ritiri o la ricevi</strong> Ritiro gratis in bottega, corriere {{ dati.spedizione.prezzo|euro }}.</li>
+  <ol class="fasi fasi--filo">
+    <li>{{ disegno("copertine") }}<strong>Scegli la copertina</strong> {{ dati.copertine|length }} colori</li>
+    <li>{{ disegno("pdf") }}<strong>Mandi il PDF</strong> subito o dopo l'ordine</li>
+    <li>{{ disegno("mani") }}<strong>La facciamo a mano</strong> se sbagliamo noi, la rifacciamo gratis</li>
+    <li>{{ disegno("bottega") }}<strong>La ritiri o la ricevi</strong> gratis, o {{ dati.spedizione.prezzo|euro }} col corriere</li>
   </ol>
 </section>
 
+<div class="fascia">
 <section class="sezione">
   <h2>Le copertine più scelte</h2>
   <ul class="copertine">
@@ -46,27 +34,29 @@
     <li><a href="configura.html?copertina={{ c.codice }}"><span class="tessera__campione" style="--cop: {{ c.colore }}"><img src="{{ su }}{{ c.foto_locale }}" alt="" loading="lazy" width="310" height="440"></span><span>{{ c.nome }}</span></a></li>
     {% endfor %}
   </ul>
-  <p><a href="copertine/index.html">Tutte le {{ dati.copertine|length }} copertine</a>. Vuoi il colore del tuo vestito? <a href="configura.html#abbina">Carica una foto</a>.</p>
-</section>
-
-<div class="fascia fascia--carta">
-<section class="sezione">
-  <h2>Facciamo anche album, quaderni e libri firme, su misura</h2>
-  <ul class="lavori">
-    {% for l in legatoria.lavori[:3] %}
-    <li><a href="legatoria/{{ l.slug }}.html"><img src="assets/lavori/{{ l.foto }}-700.webp" srcset="assets/lavori/{{ l.foto }}-700.webp 700w, assets/lavori/{{ l.foto }}-1400.webp 1400w" sizes="(max-width: 700px) 92vw, 360px" alt="{{ l.alt }}" loading="lazy"><strong>{{ l.nome }}</strong></a></li>
-    {% endfor %}
-  </ul>
-  <p><a href="legatoria/index.html">La legatoria</a></p>
+  <p class="avanti"><a href="copertine/index.html">Tutte le {{ dati.copertine|length }} copertine</a> <a href="configura.html#abbina">Abbinala al tuo vestito</a></p>
 </section>
 </div>
 
 <section class="sezione">
-  <h2>Vieni in bottega</h2>
-  <p>{{ dati.bottega.indirizzo }}. {{ dati.bottega.orari }}. <a href="rilegatura-tesi-ferrara.html">Come arrivare e ritirare</a>.</p>
-  <p class="voto"><strong>{{ dati.recensioni.media }}</strong> su 5 è il voto medio su {{ dati.recensioni.fonte }}. <span class="nota">Non controlliamo chi scrive le recensioni.</span></p>
-  <p>Hai un dubbio? <a href="domande.html">Domande frequenti</a>.</p>
+  <h2>Anche album, quaderni e libri firme</h2>
+  <ul class="lavori lavori--stampe">
+    {% for l in legatoria.lavori[:3] %}
+    <li><a href="legatoria/{{ l.slug }}.html"><img src="assets/lavori/{{ l.foto }}-700.webp" srcset="assets/lavori/{{ l.foto }}-700.webp 700w, assets/lavori/{{ l.foto }}-1400.webp 1400w" sizes="(max-width: 700px) 92vw, 360px" alt="{{ l.alt }}" loading="lazy"><strong>{{ l.nome }}</strong></a></li>
+    {% endfor %}
+  </ul>
+  <p class="avanti"><a href="legatoria/index.html">Tutto su misura: la legatoria</a></p>
 </section>
-{% endblock %}
 
-{% block script %}<script src="assets/js/libro.js" defer></script><script src="assets/js/home.js" defer></script>{% endblock %}
+<div class="fascia fascia--verde">
+<section class="sezione bottega-riga">
+  {{ disegno("bottega") }}
+  <div>
+    <h2>Vieni in bottega</h2>
+    <p>{{ dati.bottega.indirizzo }}<br>{{ dati.bottega.orari }}</p>
+    <p class="avanti"><a href="rilegatura-tesi-ferrara.html">Come arrivare</a> <a href="domande.html">Domande frequenti</a></p>
+  </div>
+  <p class="voto"><strong>{{ dati.recensioni.media }}</strong> su 5<br>voto medio su {{ dati.recensioni.fonte }}<span class="nota">Non controlliamo chi scrive le recensioni.</span></p>
+</section>
+</div>
+{% endblock %}
