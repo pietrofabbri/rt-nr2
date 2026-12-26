@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set f = dati.stampa | selectattr("da", "le", luogo.facciate) | selectattr("a", "ge", luogo.facciate) | first %}
+{% set titolo_guida = {"guide/pdf-da-latex": "PDF da LaTeX", "guide/pdf-da-word": "PDF da Word", "guide/fronte-retro": "fronte e retro", "guide/errori-nel-pdf": "errori frequenti nel PDF"}[luogo.guida] %}
+{% block titolo %}{% if luogo.sede %}Stampa e rilegatura tesi a {{ luogo.nome }}, sede Unife{% else %}Rilegatura tesi {{ luogo.nome }}, Unife{% endif %} | Volta la carta{% endblock %}
+{% block descrizione %}{% if luogo.sede %}Tesi di {{ luogo.corso }} a {{ luogo.nome }}: la ordini dal sito e la ricevi a casa, oppure la ritiri a Ferrara.{% else %}{{ luogo.nome }}: come preparare e rilegare la tesi. {{ luogo.facciate }} facciate da {{ (dati.prezzo_min + f.prezzo)|euro }}, ritiro gratis a Ferrara.{% endif %}{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Tesi Unife", "/tesi-unife/"), (luogo.nome, percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Tesi Unife</a> <span aria-hidden="true">›</span> <span aria-current="page">{{ luogo.nome }}</span></nav>
+  <h1>{% if luogo.sede %}La tesi per chi studia a {{ luogo.nome }}{% else %}La tesi {{ luogo.di }}{% endif %}</h1>
+  <p class="apertura__sotto">{% if luogo.sede %}La ordini dal sito e arriva a casa con {{ dati.ordini.corriere }}, a {{ dati.spedizione.prezzo|euro }} per ordine.{% else %}La stampiamo e la rileghiamo in via Voltapaletto, nel centro di Ferrara. Il ritiro è gratis.{% endif %}</p>
+  <h2>Un consiglio per il tuo file</h2>
+  <p>{{ luogo.nota }}</p>
+  <p>Leggi la guida: <a href="../{{ luogo.guida }}.html">{{ titolo_guida }}</a>.</p>
+  <h2>Quanto costa</h2>
+  <table class="tabella"><tbody>
+    <tr><th scope="row">Una copia di {{ luogo.facciate }} facciate, copertina rigida</th><td>da {{ (dati.prezzo_min + f.prezzo)|euro }}</td></tr>
+    <tr><th scope="row">Pagine a colori</th><td>nessun costo in più</td></tr>
+    <tr><th scope="row">{% if luogo.sede %}Spedizione, per ordine{% else %}Ritiro in bottega{% endif %}</th><td>{% if luogo.sede %}{{ dati.spedizione.prezzo|euro }}{% else %}gratis{% endif %}</td></tr>
+  </tbody></table>
+  <p><a href="../prezzi.html">Tutti i prezzi</a></p>
+  <h2>Il frontespizio</h2>
+  <p>L'Università di Ferrara mette a disposizione un modello. Nella guida <a href="../guide/frontespizio-unife.html">Il frontespizio Unife</a> trovi le voci e il collegamento al documento ufficiale.</p>
+  <p><a class="bottone" href="../configura.html">Crea la tua tesi</a></p>
+  <p class="nota">Volta la carta è una legatoria privata e non fa parte dell'Università di Ferrara. Per scadenze e regole vale quello che dice il tuo corso.</p>
+</article>
+{% endblock %}

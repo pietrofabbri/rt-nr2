@@ -2,7 +2,7 @@
 {% from "copertina.html" import copertina %}
 {% set cop = dati.copertine | selectattr("codice", "equalto", "CP-030") | first %}
 {% set corriere = dati.consegna | selectattr("id", "equalto", "corriere") | first %}
-{% block titolo %}Configura la tua tesi: copertina, stampa e consegna | rilegaretesi{% endblock %}
+{% block titolo %}Crea la tua tesi: copertina, stampa e consegna | Volta la carta{% endblock %}
 {% block descrizione %}Carica il PDF: contiamo le facciate e controlliamo il file. Scegli la copertina tra {{ dati.copertine|length }} colori e vedi subito prezzo e data di spedizione.{% endblock %}
 
 {% block head %}<script type="application/ld+json">{{ prodotto("Tesi di laurea stampata e rilegata a mano", "Stampa e rilegatura a mano della tesi di laurea con copertina rigida. Prezzo di una copia, copertina e stampa, da " ~ (dati.stampa|first).da ~ " a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", "/configura", dati.finiture|map(attribute="prezzo")|list)|tojson }}</script>{% endblock %}
@@ -11,14 +11,15 @@
   <aside class="configura__anteprima">
     <div class="configura__fisso">
       {{ copertina(cop, id="libro-conf", grande=true) }}
+      <p class="leggibilita" id="leggibilita"></p>
       <div class="conto" aria-live="polite">
         <dl>
           <div><dt>Copertina</dt><dd id="conto-copertina">{{ cop.prezzo|euro }}</dd></div>
-          <div id="riga-decoro" hidden><dt>Decoro</dt><dd>{{ dati.decoro.prezzo|euro }}</dd></div>
           <div id="riga-abbinamento" hidden><dt>Colore esatto</dt><dd>{{ dati.abbinamento.prezzo_hex|euro }}</dd></div>
           <div><dt>Stampa</dt><dd id="conto-stampa">—</dd></div>
           <div class="conto__copia"><dt>Una copia</dt><dd id="conto-copia">—</dd></div>
           <div><dt>Copie</dt><dd id="conto-copie">1</dd></div>
+          <div id="riga-decoro" hidden><dt>Cornice</dt><dd id="conto-decoro">{{ dati.decoro.prezzo|euro }}</dd></div>
           <div><dt id="conto-consegna-nome">Spedizione</dt><dd id="conto-consegna">{{ corriere.prezzo|euro }}</dd></div>
         </dl>
         <p class="conto__totale"><span>Totale</span> <strong id="conto-totale">—</strong></p>
@@ -28,20 +29,20 @@
   </aside>
 
   <form class="configura__passi" id="configuratore" novalidate>
-    <h1>Configura la tua tesi</h1>
+    <h1>Crea la tua tesi</h1>
+    <p class="passo__aiuto">È tutto in questa pagina, dalla copertina al pagamento. Il totale si aggiorna a ogni scelta.</p>
     <p class="avviso" id="chiusi" role="status" hidden></p>
     <p class="avviso" id="riprendi" role="status" hidden>Il tuo ordine <span id="riprendi-numero"></span> è pronto e il PDF è già arrivato: manca solo il pagamento di <span id="riprendi-totale"></span>. <a id="riprendi-link" href="ordine.html">Riprendi l'ordine</a></p>
-    <nav class="tappe" aria-label="Passi dell'ordine"><ol>
-      <li><button type="button" data-vai="1" aria-current="step"><span>1</span> La tesi</button></li>
-      <li><button type="button" data-vai="2"><span>2</span> Copertina</button></li>
-      <li><button type="button" data-vai="3"><span>3</span> Scritta</button></li>
-      <li><button type="button" data-vai="4"><span>4</span> Stampa</button></li>
-      <li><button type="button" data-vai="5"><span>5</span> Consegna</button></li>
-      <li><button type="button" data-vai="6"><span>6</span> Riepilogo</button></li>
+    <nav class="tappe" aria-label="Parti dell'ordine"><ol>
+      <li><button type="button" data-vai="1" aria-current="step">Copertina</button></li>
+      <li><button type="button" data-vai="2">Scritta</button></li>
+      <li><button type="button" data-vai="3">Tesi e copie</button></li>
+      <li><button type="button" data-vai="4">Consegna</button></li>
+      <li><button type="button" data-vai="5">Pagamento</button></li>
     </ol></nav>
 
     <section class="tappa" data-tappa="1" aria-labelledby="tappa-1">
-      <h2 class="tappa__titolo" id="tappa-1"><span class="tappa__n">1 di 6</span> La tesi</h2>
+      <h2 class="tappa__titolo" id="tappa-1">Copertina</h2>
     <fieldset class="passo">
       <legend>Tipo di rilegatura</legend>
       <div class="scelte scelte--tipo">
@@ -49,45 +50,12 @@
         <label class="scelta{% if not t.attiva %} scelta--spenta{% endif %}">
           <input type="radio" name="tipologia" value="{{ t.id }}"{% if loop.first %} checked{% endif %}{% if not t.attiva %} disabled{% endif %}>
           <span class="scelta__nome">{{ t.nome }}</span>
-          <span class="scelta__nota">{% if t.attiva %}da {{ dati.prezzo_min|euro }} a copia{% else %}In arrivo sul nuovo sito{% endif %}</span>
+          <span class="scelta__nota">{% if t.attiva %}da {{ dati.prezzo_min|euro }} a copia{% else %}In arrivo{% endif %}</span>
         </label>
         {% endfor %}
       </div>
     </fieldset>
 
-    <fieldset class="passo">
-      <legend>Il PDF della tesi</legend>
-      <p class="passo__aiuto">Scegli il file: contiamo le facciate e controlliamo che sia pronto per la stampa. Il file resta sul tuo dispositivo finché non confermi l'ordine.</p>
-      <label class="caricamento" id="caricamento">
-        <input type="file" id="pdf" accept="application/pdf,.pdf">
-        <span class="caricamento__testo"><strong>Scegli il PDF</strong> o trascinalo qui</span>
-        <span class="caricamento__nota">Un solo file, frontespizio compreso</span>
-      </label>
-      <div class="esito" id="esito" hidden aria-live="polite">
-        <canvas class="esito__frontespizio" id="frontespizio" width="120" height="170" aria-label="Il frontespizio del tuo PDF"></canvas>
-        <div>
-          <p class="esito__file" id="esito-file"></p>
-          <ul class="esito__controlli" id="esito-controlli"></ul>
-        </div>
-      </div>
-      <div class="sfoglia-box" id="sfoglia-box" hidden>
-        <p class="sfoglia__titolo"><strong>Sfoglia la tua tesi</strong> <span id="sfoglia-stato"></span></p>
-        <div class="sfoglia" id="sfoglia" tabindex="0" aria-label="Le pagine della tua tesi"></div>
-        <p class="sfoglia__legenda"><span class="sfoglia__chiave sfoglia__chiave--colori"></span> pagina a colori, stesso prezzo del bianco e nero <span class="sfoglia__chiave sfoglia__chiave--bianca"></span> pagina bianca</p>
-      </div>
-      <div class="campi campi--stampa">
-        <label>Facciate del PDF
-          <input type="number" id="facciate" inputmode="numeric" min="1" max="{{ (dati.stampa|last).a }}" placeholder="Es. 120" aria-describedby="facciate-aiuto">
-          <span class="campo__aiuto" id="facciate-aiuto">Si compila da sola quando scegli il PDF. Non hai ancora la versione finale? Scrivi il numero a mano. Oltre {{ (dati.stampa|last).a }} facciate scrivici per un preventivo.</span>
-        </label>
-      </div>
-    </fieldset>
-      <div class="tappa__nav">
-        <button type="button" class="bottone" data-avanti>Avanti: Copertina</button>
-      </div>
-    </section>
-    <section class="tappa" data-tappa="2" aria-labelledby="tappa-2" hidden>
-      <h2 class="tappa__titolo" id="tappa-2"><span class="tappa__n">2 di 6</span> Copertina</h2>
     <fieldset class="passo">
       <legend class="nascosto">Copertina</legend>
       <p class="passo__aiuto">Avorio e bordeaux sono i più scelti. Molti abbinano il colore al vestito della laurea. Per vedere i colori dal vivo, il campionario è in bottega.</p>
@@ -103,7 +71,8 @@
       <details class="abbina" id="abbina">
         <summary><span class="abbina__nome">Trova i colori del tuo vestito</span> <span class="abbina__prezzo">gratis; il colore esatto costa {{ dati.abbinamento.prezzo_hex|euro }} in più a copia</span></summary>
         <div class="abbina__corpo">
-          <p>Carica uno screenshot o una foto del vestito, da qualsiasi negozio online o dal telefono. Troviamo i colori del capo e li puoi usare per la copertina e per la scritta. Basta il vestito, il viso non serve.</p>
+          {% include "abbina-spiegazione.html" %}
+          <p>Va bene una foto da qualsiasi negozio online o dal telefono. Basta il vestito, il viso non serve.</p>
           <div class="abbina__fonti">
             <label class="caricamento caricamento--piccolo abbina__fonte">
               <input type="file" id="abbina-foto" accept="image/*">
@@ -172,13 +141,13 @@
         </div>
       </details>
       <div class="filtri">
-        <div class="filtri__gruppo" role="group" aria-label="Finitura">
-          <button type="button" class="filtro" data-filtro="finitura" data-valore="" aria-pressed="true">Tutte</button>
-          <button type="button" class="filtro" data-filtro="finitura" data-valore="__scelti" aria-pressed="false">I più scelti</button>
-          {% for f in dati.finiture %}
-          <button type="button" class="filtro" data-filtro="finitura" data-valore="{{ f.nome }}" aria-pressed="false">{{ f.nome }}</button>
-          {% endfor %}
-        </div>
+        <label class="filtri__colore">Materiale
+          <select id="filtro-finitura">
+            <option value="">Tutti i materiali</option>
+            <option value="__scelti">I più scelti</option>
+            {% for f in dati.finiture %}<option>{{ f.nome }}</option>{% endfor %}
+          </select>
+        </label>
         <label class="filtri__colore">Colore
           <select id="filtro-famiglia">
             <option value="">Tutti i colori</option>
@@ -198,13 +167,9 @@
       </div>
       <p class="vuoto" id="griglia-vuota" hidden>Nessuna copertina con questi filtri. <button type="button" class="collegamento" id="azzera-filtri">Mostra tutte</button></p>
     </fieldset>
-      <div class="tappa__nav">
-        <button type="button" class="bottone bottone--secondario" data-indietro>Indietro</button>
-        <button type="button" class="bottone" data-avanti>Avanti: Scritta</button>
-      </div>
     </section>
-    <section class="tappa" data-tappa="3" aria-labelledby="tappa-3" hidden>
-      <h2 class="tappa__titolo" id="tappa-3"><span class="tappa__n">3 di 6</span> Scritta</h2>
+    <section class="tappa" data-tappa="2" aria-labelledby="tappa-2">
+      <h2 class="tappa__titolo" id="tappa-2">Scritta</h2>
     <fieldset class="passo">
       <legend>Scritta e decoro</legend>
       <div class="scelte scelte--foil">
@@ -218,7 +183,7 @@
       </div>
       <label class="interruttore">
         <input type="checkbox" name="decoro" id="decoro">
-        <span>Aggiungi la cornice decorativa (+ {{ dati.decoro.prezzo|euro }})</span>
+        <span>Aggiungi la cornice decorativa: {{ dati.decoro.prezzo|euro }} sulla prima copia, {{ dati.decoro.prezzo_altre|euro }} su ognuna delle altre</span>
       </label>
       <label class="campo-note">Richieste per la copertina <span class="campo__aiuto">facoltativo</span>
         <textarea id="note" rows="2" maxlength="500" placeholder="Per esempio: lo stemma dell'università, un carattere diverso per la scritta"></textarea>
@@ -235,21 +200,44 @@
         <label>Anno accademico<input type="text" data-anteprima="anno" placeholder="Anno accademico 2025/2026" maxlength="40"></label>
       </div>
     </fieldset>
-      <div class="tappa__nav">
-        <button type="button" class="bottone bottone--secondario" data-indietro>Indietro</button>
-        <button type="button" class="bottone" data-avanti>Avanti: Stampa</button>
-      </div>
     </section>
-    <section class="tappa" data-tappa="4" aria-labelledby="tappa-4" hidden>
-      <h2 class="tappa__titolo" id="tappa-4"><span class="tappa__n">4 di 6</span> Stampa</h2>
+    <section class="tappa" data-tappa="3" aria-labelledby="tappa-3">
+      <h2 class="tappa__titolo" id="tappa-3">Tesi e copie</h2>
     <fieldset class="passo">
-      <legend class="nascosto">Stampa</legend>
-      <p class="passo__aiuto">A colori o in bianco e nero, il prezzo è lo stesso.</p>
-      <div class="campi campi--stampa">
-        <div class="scelte scelte--due" role="radiogroup" aria-label="Tipo di stampa">
-          <label class="scelta"><input type="radio" name="lati" value="fronte" checked><span class="scelta__nome">Solo fronte</span></label>
-          <label class="scelta"><input type="radio" name="lati" value="fronte-retro"><span class="scelta__nome">Fronte e retro</span></label>
+      <legend>Il PDF della tesi</legend>
+      <p class="passo__aiuto">Scegli il file: contiamo le facciate e controlliamo che sia pronto per la stampa. Il file resta sul tuo dispositivo finché non confermi l'ordine.</p>
+      <label class="caricamento" id="caricamento">
+        <input type="file" id="pdf" accept="application/pdf,.pdf">
+        <span class="caricamento__testo"><strong>Scegli il PDF</strong> o trascinalo qui</span>
+        <span class="caricamento__nota">Un solo file, frontespizio compreso</span>
+      </label>
+      <div class="esito" id="esito" hidden aria-live="polite">
+        <canvas class="esito__frontespizio" id="frontespizio" width="120" height="170" aria-label="Il frontespizio del tuo PDF"></canvas>
+        <div>
+          <p class="esito__file" id="esito-file"></p>
+          <ul class="esito__controlli" id="esito-controlli"></ul>
         </div>
+      </div>
+      <div class="sfoglia-box" id="sfoglia-box" hidden>
+        <p class="sfoglia__titolo"><strong>Sfoglia la tua tesi</strong> <span id="sfoglia-stato"></span></p>
+        <div class="sfoglia" id="sfoglia" tabindex="0" aria-label="Le pagine della tua tesi"></div>
+        <p class="sfoglia__legenda"><span class="sfoglia__chiave sfoglia__chiave--colori"></span> pagina a colori, stesso prezzo del bianco e nero <span class="sfoglia__chiave sfoglia__chiave--bianca"></span> pagina bianca</p>
+      </div>
+      <div class="campi campi--stampa">
+        <label>Facciate del PDF
+          <input type="number" id="facciate" inputmode="numeric" min="1" max="{{ (dati.stampa|last).a }}" placeholder="Es. 120" aria-describedby="facciate-aiuto">
+          <span class="campo__aiuto" id="facciate-aiuto">Si compila da sola quando scegli il PDF. Non hai ancora la versione finale? Scrivi il numero a mano. Oltre {{ (dati.stampa|last).a }} facciate scrivici per un preventivo.</span>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset class="passo">
+      <legend>Stampa e copie</legend>
+      <p class="passo__aiuto">A colori o in bianco e nero, solo fronte o fronte e retro: il prezzo è lo stesso.</p>
+      <label class="interruttore">
+        <input type="checkbox" id="fronte-retro">
+        <span>Stampa fronte e retro (altrimenti stampiamo solo sul fronte)</span>
+      </label>
+      <div class="campi campi--stampa">
         <label>Copie
           <span class="contatore">
             <button type="button" data-copie="-1" aria-label="Una copia in meno">−</button>
@@ -258,14 +246,11 @@
           </span>
         </label>
       </div>
+      <p class="campo__aiuto">Non sai quante? Leggi <a href="guide/quante-copie.html" target="_blank" rel="noopener">quante copie servono</a>.</p>
     </fieldset>
-      <div class="tappa__nav">
-        <button type="button" class="bottone bottone--secondario" data-indietro>Indietro</button>
-        <button type="button" class="bottone" data-avanti>Avanti: Consegna</button>
-      </div>
     </section>
-    <section class="tappa" data-tappa="5" aria-labelledby="tappa-5" hidden>
-      <h2 class="tappa__titolo" id="tappa-5"><span class="tappa__n">5 di 6</span> Consegna</h2>
+    <section class="tappa" data-tappa="4" aria-labelledby="tappa-4">
+      <h2 class="tappa__titolo" id="tappa-4">Consegna</h2>
     <fieldset class="passo">
       <legend class="nascosto">Consegna</legend>
       <div class="campi campi--stampa">
@@ -305,13 +290,9 @@
       </div>
       <p class="passo__aiuto">Per l'estero scrivici: vedi la pagina <a href="spedizioni.html">Spedizioni</a>.</p>
     </fieldset>
-      <div class="tappa__nav">
-        <button type="button" class="bottone bottone--secondario" data-indietro>Indietro</button>
-        <button type="button" class="bottone" data-avanti>Avanti: Riepilogo</button>
-      </div>
     </section>
-    <section class="tappa" data-tappa="6" aria-labelledby="tappa-6" hidden>
-      <h2 class="tappa__titolo" id="tappa-6"><span class="tappa__n">6 di 6</span> Riepilogo e pagamento</h2>
+    <section class="tappa" data-tappa="5" aria-labelledby="tappa-5">
+      <h2 class="tappa__titolo" id="tappa-5">Riepilogo e pagamento</h2>
       <div class="riepilogo-ordine" id="riepilogo-ordine"></div>
     <fieldset class="passo">
       <legend class="nascosto">Fattura e pagamento</legend>
@@ -333,15 +314,12 @@
       <p class="garanzia">Controlliamo ogni tesi prima di spedirla. Se l'errore è nostro, la rifacciamo gratis.</p>
       {% if staging %}<p class="avviso" id="avviso-staging" hidden>In questa versione di prova gli ordini non sono attivi: niente viene caricato né addebitato.</p>{% endif %}
     </fieldset>
-      <div class="tappa__nav">
-        <button type="button" class="bottone bottone--secondario" data-indietro>Indietro</button>
-      </div>
     </section>
   </form>
 </div>
 <div class="barra-totale">
   <p><span>Totale</span> <strong id="barra-totale">—</strong></p>
-  <button type="button" class="bottone bottone--piccolo" id="barra-avanti">Avanti</button>
+  <button type="button" class="bottone bottone--piccolo" id="barra-avanti">Paga</button>
 </div>
 {% endblock %}
 

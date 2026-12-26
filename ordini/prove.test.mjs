@@ -15,7 +15,7 @@ import { archivioDaCopia } from "./ripristina.mjs";
 const dati = JSON.parse(readFileSync(new URL("../src/data/catalogo.json", import.meta.url), "utf8"));
 const CONF = { tipologia: "rigida", copertina: "CP-030", scritta: "Oro", decoro: true, note: "", facciate: 120, lati: "fronte", copie: 2, consegna: "corriere", laurea: "2027-03-10" };
 const CLIENTE = { nome: "Cliente Prova", email: "cliente@example.com", telefono: "", indirizzo: { via: "Via di Prova 1", cap: "44121", citta: "Ferrara", provincia: "fe" } };
-const TOTALE = 9100; // 2 × (29 + 9 + 3) + 9, il caso della lista pre-lancio
+const TOTALE = 10000; // 2 × (29 + 9) + cornice 10 + 5, più 9 di corriere
 
 function pdf(n, { compresso = false } = {}) {
   const figli = Array.from({ length: n }, (_, i) => `${i + 3} 0 R`).join(" ");
@@ -165,7 +165,7 @@ test("ordine intero con corriere, dall'invio alla consegna", async () => {
   assert.ok(!/Cliente Prova|example\.com|Via di Prova/.test(JSON.stringify(visto)), "lo stato pubblico contiene dati personali");
   const [conferma] = alCliente(s);
   assert.match(conferma.oggetto, /pagamento ricevuto/);
-  for (const c of [`/ordine#${o.gettone}`, "91,00 €", "120 facciate", "Copie: 2", "Via di Prova 1, 44121 Ferrara (FE)"]) assert.ok(conferma.testo.includes(c), c);
+  for (const c of [`/ordine#${o.gettone}`, "100,00 €", "120 facciate", "Copie: 2", "Via di Prova 1, 44121 Ferrara (FE)"]) assert.ok(conferma.testo.includes(c), c);
   const [avviso] = s.posta.a(dati.bottega.email);
   assert.match(avviso.oggetto, /Nuovo ordine/);
   assert.ok(!avviso.testo.includes("Cliente Prova") && !avviso.testo.includes(o.gettone));
@@ -193,7 +193,7 @@ test("il prezzo del browser non conta, e facciate false non passano", async () =
   const s = serviziFinti({ dati });
   assert.equal((await crea(s, {}, {}, 100)).stato, 409);
   assert.equal((await crea(s, {}, {}, String(TOTALE))).stato, 409);
-  const { dati: o } = await crea(s, { facciate: 30 }, {}, 2 * (2900 + 400 + 300) + 900);
+  const { dati: o } = await crea(s, { facciate: 30 }, {}, 2 * (2900 + 400) + 1000 + 500 + 900);
   const r = await manda(s, o, pdf(120));
   assert.equal(r.stato, 422);
   assert.match(r.dati.errore, /120 facciate/);
@@ -297,7 +297,7 @@ test("pagamento: eventi doppi, firme false, importi diversi, pagamenti in ritard
   assert.equal((await conFirma(null)).status, 400);
   const vecchia = await firma(corpo, s.segretoHook, Math.floor(Date.now() / 1000) - 600);
   assert.equal((await conFirma(vecchia)).status, 400, "conferma vecchia riusata");
-  assert.equal((await conFirma(falso.headers.get("Stripe-Signature"), corpo.replace("9100", "9101"))).status, 400, "corpo cambiato");
+  assert.equal((await conFirma(falso.headers.get("Stripe-Signature"), corpo.replace("10000", "10001"))).status, 400, "corpo cambiato");
   assert.equal((await stato(s, o)).stato, "da_pagare");
   await Promise.all([1, 2, 3].map(async () => gestisci(await s.pagamenti.evento(o.sessione), s)));
   assert.equal((await stato(s, o)).stato, "pagato");
@@ -600,7 +600,7 @@ test("foglio degli ordini pagati: mese italiano, formule disinnescate", async ()
   assert.equal((await foglio("2027-01")).length, 2);
   const [testa, riga] = await foglio("2027-02");
   assert.match(testa, /^"Ordine";"Pagato il"/);
-  assert.match(riga, /"01\/02\/2027";"91,00";"9,00"/);
+  assert.match(riga, /"01\/02\/2027";"100,00";"9,00"/);
   assert.ok(riga.includes(`"'=1+1;""x"""`), riga);
   assert.equal((await chiama(s, "GET", "/api/laboratorio/ordini.csv?mese=2027-13", null, LAB)).stato, 422);
 });

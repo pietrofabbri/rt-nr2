@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titolo %}Errori frequenti nel PDF della tesi | Volta la carta{% endblock %}
+{% block descrizione %}Immagini sgranate, pagine bianche, A3, password: gli errori che troviamo più spesso nei PDF delle tesi e come correggerli.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Guide", "/guide/"), ("Errori nel PDF", percorso)])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<article class="testo">
+  <nav class="briciole" aria-label="Percorso"><a href="index.html">Guide</a> <span aria-hidden="true">›</span> <span aria-current="page">Errori nel PDF</span></nav>
+  <h1>Gli errori che troviamo più spesso</h1>
+  <p class="apertura__sotto">Cinque minuti di controllo prima di mandare il file evitano una ristampa.</p>
+
+  <table class="tabella tabella--testo">
+    <thead><tr><th scope="col">Che cosa succede</th><th scope="col">Come si corregge</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Le immagini vengono sgranate</th><td>Inserisci il file originale, non uno screenshot. In Word evita di comprimere le immagini quando salvi.</td></tr>
+    <tr><th scope="row">Ci sono pagine bianche in mezzo</th><td>Se stampi solo fronte, toglile. Se stampi fronte e retro servono a far cominciare i capitoli a destra.</td></tr>
+    <tr><th scope="row">Una pagina è in A3 o in orizzontale</th><td>Le pagine più grandi le riduciamo in A4. Quelle orizzontali le stampiamo ruotate. Controlla che il testo si legga ancora.</td></tr>
+    <tr><th scope="row">Il PDF chiede una password</th><td>Esportalo di nuovo senza protezione: altrimenti non possiamo stamparlo.</td></tr>
+    <tr><th scope="row">L'indice ha i numeri sbagliati</th><td>Aggiorna l'indice prima di esportare. In Word: clic destro sull'indice, Aggiorna campo.</td></tr>
+    <tr><th scope="row">Restano i commenti del relatore</th><td>Accetta o rifiuta le revisioni e cancella i commenti prima di salvare il PDF.</td></tr>
+    <tr><th scope="row">Il frontespizio è un file separato</th><td>Mettilo come prima pagina della tesi: ci serve un solo PDF.</td></tr>
+    </tbody>
+  </table>
+  <p>Quando carichi il PDF, il sito cerca da solo pagine bianche, orizzontali, di un'altra misura e file protetti.</p>
+  <p><a class="bottone" href="../configura.html">Controlla il tuo PDF</a></p>
+</article>
+{% endblock %}

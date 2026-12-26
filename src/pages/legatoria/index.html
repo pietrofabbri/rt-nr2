@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titolo %}Legatoria a Ferrara: album, libri firme e quaderni a mano | Volta la carta{% endblock %}
+{% block descrizione %}Album, libri firme, quaderni, bomboniere e copie uniche rilegati a mano a Ferrara, in via Voltapaletto, dal {{ dati.bottega.dal }}.{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Legatoria", "/legatoria/")])|tojson }}</script>{% endblock %}
+{% block contenuto %}
+<div class="legatoria">
+<article class="testo testo--largo">
+  <h1>La legatoria</h1>
+  <p class="apertura__sotto">Carta, tela e pelle, cucite e incollate a mano in via Voltapaletto dal {{ dati.bottega.dal }}.</p>
+  <ul class="lavori">
+  {% for l in legatoria.lavori %}
+    <li><a href="{{ l.slug }}.html">
+      {% if not l.pronti %}<img src="{{ su }}assets/lavori/{{ l.foto }}-700.webp" alt="{{ l.alt }}" loading="lazy">{% endif %}
+      <strong>{{ l.nome }}</strong>
+      <span>{{ l.testo }}</span>
+    </a></li>
+  {% endfor %}
+  </ul>
+  <h2>Come si fa un lavoro su misura</h2>
+  <ol class="fasi">
+    <li><strong>Ci racconti che cosa ti serve</strong> Bastano una misura indicativa e una data.</li>
+    <li><strong>Scegli carta e colori</strong> In bottega, oppure dalle foto che ti mandiamo.</li>
+    <li><strong>Ti diciamo prezzo e tempi</strong> Cominciamo solo quando ci dai l'ok.</li>
+    <li><strong>Lo ritiri o te lo spediamo</strong></li>
+  </ol>
+  <h2>Le carte e i materiali</h2>
+  <p>Carta nepalese lokta, indiana, tailandese e di gelso; carta d'Amalfi e Fabriano; tela, seta, pelle e similpelle. In bottega si possono toccare.</p>
+  <p>Cerchi la tesi? <a href="../configura.html">Crea la tua tesi</a>.</p>
+</article>
+</div>
+{% endblock %}

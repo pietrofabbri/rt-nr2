@@ -1,0 +1,13 @@
+{
+ "nota": "I siti di Volta la carta, elencati solo nel piè di pagina. Quando un sito passa al suo dominio si cambia «url».",
+ "siti": [
+  {
+   "nome": "Casa editrice",
+   "url": "https://voltalacarta-edizioni.pages.dev/"
+  },
+  {
+   "nome": "Enti e istituzioni",
+   "url": "https://voltalacarta-enti.pages.dev/"
+  }
+ ]
+}

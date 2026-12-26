@@ -5,10 +5,10 @@
 {% set famiglie = [] %}
 {% for fam in dati.famiglie if colori | selectattr("famiglia", "equalto", fam) | list %}{% set _ = famiglie.append(fam) %}{% endfor %}
 {% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
-{% block titolo %}Tesi con copertina {{ finitura.nome|al_femminile }}: {{ colori|length }} colori | rilegaretesi{% endblock %}
+{% block titolo %}Tesi con copertina {{ finitura.nome|al_femminile }}: {{ colori|length }} colori | Volta la carta{% endblock %}
 {% block descrizione %}Copertina rigida per la tesi, finitura {{ finitura.nome|lower }}, in {{ colori|length }} colori. {{ finitura.prezzo|euro }} a copia più la stampa: con 120 facciate {{ (finitura.prezzo + es120.prezzo)|euro }}.{% endblock %}
 {% block head %}
-<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Copertine", "/copertine/"), (finitura.nome, percorso)])|tojson }}</script>
+<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Copertine", "/copertine/"), (finitura.nome, percorso)])|tojson }}</script>
 <script type="application/ld+json">{{ prodotto("Tesi rilegata, copertina " ~ finitura.nome|al_femminile, "Tesi di laurea stampata e rilegata a mano con copertina rigida, finitura " ~ finitura.nome|lower ~ ", in " ~ colori|length ~ " colori. Prezzo di una copia, copertina e stampa, fino a " ~ (dati.stampa|last).a ~ " facciate. Spedizione esclusa.", percorso, [finitura.prezzo])|tojson }}</script>
 {% endblock %}
 {% block contenuto %}

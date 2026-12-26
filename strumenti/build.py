@@ -7,7 +7,8 @@
 
 Pagine in src/pages/**/*.html (template Jinja che estendono src/templates/base.html),
 dati in src/data/catalogo.json, file statici in src/assets/.
-Una pagina per finitura nasce da src/templates/finitura.html.
+Una pagina per finitura nasce da src/templates/finitura.html, una per dipartimento e sede di Unife
+da luogo.html (dati in src/data/unife.json), una per lavoro della legatoria da lavoro.html (legatoria.json).
 
 In produzione gli indirizzi sono senza «.html», perché Cloudflare Pages li serve così
 (https://developers.cloudflare.com/pages/configuration/serving-pages/), e si aggiungono
@@ -17,6 +18,7 @@ canonical e sitemap.xml. Lo staging resta chiuso ai motori di ricerca.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import json
 import os
@@ -26,6 +28,7 @@ from html import unescape
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup, escape
 
 RADICE = Path(__file__).resolve().parent.parent
 SRC = RADICE / "src"
@@ -41,6 +44,17 @@ def euro(valore: float) -> str:
     if float(valore).is_integer():
         return f"{int(valore)}\u00a0€"
     return f"{valore:.2f}".replace(".", ",") + "\u00a0€"
+
+
+def offusca(testo: str) -> str:
+    """Rovescia e codifica in base64: chi legge l'HTML senza eseguire il codice non vede il recapito."""
+    return base64.b64encode(testo[::-1].encode("utf-8")).decode("ascii")
+
+
+def rivela(tipo: str, valore: str, etichetta: str | None = None) -> Markup:
+    """Pulsante che mostra telefono o email al clic (assets/js/contatti.js): nell'HTML non sono mai in chiaro."""
+    testo = etichetta or ("Mostra il telefono" if tipo == "tel" else "Mostra l'email")
+    return Markup(f'<button type="button" class="rivela" data-tipo="{tipo}" data-v="{offusca(valore)}">{escape(testo)}</button>')
 
 
 def slug(nome: str) -> str:
@@ -77,6 +91,7 @@ def senza_estensione(html: str) -> str:
 
 def attivita(dati: dict) -> dict:
     """Scheda della bottega per i motori di ricerca. Solo dati presenti nel catalogo.
+    Telefono ed email non ci sono: sul sito si mostrano solo al clic.
 
     Mancano CAP, giorni di apertura e foto: li deve dare Pietro. Le recensioni non si
     dichiarano qui, perché Google le ammette solo per chi recensisce attività altrui.
@@ -86,11 +101,9 @@ def attivita(dati: dict) -> dict:
         "@context": "https://schema.org",
         "@type": "LocalBusiness",
         "@id": DOMINIO + "/#bottega",
-        "name": "rilegaretesi, Volta la carta",
-        "description": "Stampa e rilegatura artigianale di tesi di laurea a Ferrara, con ritiro in bottega e spedizione in tutta Italia.",
+        "name": "Volta la carta",
+        "description": "Legatoria a Ferrara: stampa e rilegatura a mano di tesi di laurea, album, quaderni e libri, con ritiro in bottega e spedizione in tutta Italia.",
         "url": DOMINIO + "/",
-        "telephone": "+39 " + b["telefono"],
-        "email": b["email"],
         "vatID": "IT" + b["piva"],
         "foundingDate": str(b["dal"]),
         "priceRange": "€€",
@@ -112,7 +125,7 @@ def prodotto(dati: dict, nome: str, descrizione: str, percorso: str, prezzi: lis
         "name": nome,
         "description": descrizione,
         "url": DOMINIO + percorso,
-        "brand": {"@type": "Brand", "name": "rilegaretesi"},
+        "brand": {"@type": "Brand", "name": "Volta la carta"},
         "offers": {
             "@type": "AggregateOffer",
             "priceCurrency": "EUR",
@@ -133,6 +146,23 @@ def briciole(passi: list[tuple[str, str]]) -> dict:
             for i, (nome, percorso) in enumerate(passi, 1)
         ],
     }
+
+
+def domande_strutturate(voci: list[dict]) -> dict:
+    """Le domande frequenti per i motori di ricerca: lo stesso testo che si legge nella pagina."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": d["domanda"], "acceptedAnswer": {"@type": "Answer", "text": unescape(re.sub(r"<[^>]+>", "", str(d["risposta"])))}}
+            for gruppo in voci for d in gruppo["domande"]
+        ],
+    }
+
+
+# Programmi che leggono i siti per addestrare le intelligenze artificiali: si escludono.
+# Quelli che rispondono alle ricerche (per esempio OAI-SearchBot, PerplexityBot) restano ammessi.
+ADDESTRAMENTO = ("GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot", "meta-externalagent", "Bytespider")
 
 
 def reindirizzamenti(legali: bool) -> str:
@@ -198,6 +228,10 @@ def main() -> None:
         f["slug"] = slug(f["nome"])
         f["copertine"] = [c["codice"] for c in attive if c["finitura"] == f["nome"]]
 
+    unife = json.loads((SRC / "data" / "unife.json").read_text(encoding="utf-8"))
+    legatoria = json.loads((SRC / "data" / "legatoria.json").read_text(encoding="utf-8"))
+    siti = json.loads((SRC / "data" / "siti.json").read_text(encoding="utf-8"))
+
     if dist.exists():
         # --uscita svuota la cartella: si accetta solo una cartella già generata da qui, o vuota.
         if any(dist.iterdir()) and not (dist / "robots.txt").exists():
@@ -218,18 +252,34 @@ def main() -> None:
         attivita=lambda: attivita(dati),
         prodotto=lambda *x: prodotto(dati, *x),
         briciole=briciole,
+        domande_strutturate=domande_strutturate,
+        rivela=rivela,
+        offusca=offusca,
+        unife=unife,
+        legatoria=legatoria,
+        siti=siti["siti"],
         legali=legali,
         bozza=not approvate,
     )
-    # Il catalogo per il browser resta quello di prima, senza i campi aggiunti per le pagine.
-    pubblico = {**dati, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
+    # Il catalogo per il browser resta quello di prima, senza i campi aggiunti per le pagine e senza i recapiti.
+    pubblico = {**{k: v for k, v in dati.items() if k != "bottega"}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
     (dist / "assets" / "catalogo.json").write_text(json.dumps(pubblico, ensure_ascii=False), encoding="utf-8")
+
+    # Le risposte alle domande frequenti usano i dati del catalogo: si compilano come le pagine.
+    domande = json.loads((SRC / "data" / "domande.json").read_text(encoding="utf-8"))["gruppi"]
+    for gruppo in domande:
+        for d in gruppo["domande"]:
+            d["risposta"] = Markup(env.from_string(d["risposta"]).render(dati=dati))
+    env.globals["domande"] = domande
 
     pagine: list[tuple[str, str, dict]] = [
         (p.relative_to(SRC / "pages").as_posix(), p.relative_to(SRC / "pages").as_posix(), {})
         for p in sorted((SRC / "pages").rglob("*.html"))
     ]
     pagine += [(f"copertine/{f['slug']}.html", "finitura.html", {"finitura": f}) for f in dati["finiture"] if f["copertine"]]
+
+    pagine += [(f"tesi-unife/{x['slug']}.html", "luogo.html", {"luogo": x}) for x in unife["dipartimenti"] + unife["sedi"]]
+    pagine += [(f"legatoria/{x['slug']}.html", "lavoro.html", {"lavoro": x}) for x in legatoria["lavori"]]
 
     if legali:
         avviso = AVVISO if (SRC / AVVISO).is_file() else None
@@ -254,7 +304,9 @@ def main() -> None:
         if approvate and SEGNAPOSTO in html:
             raise SystemExit(f"{rel}: restano parti «{SEGNAPOSTO}…]»: le pagine approvate devono essere complete.")
         if approvate and modello == "condizioni-di-vendita.html":
-            (dist / "condizioni-di-vendita.txt").write_text(solo_testo(html), encoding="utf-8")
+            # Nell'allegato non c'è un pulsante da premere: telefono ed email si leggono per intero.
+            leggibile = env.get_template(modello).render(pagina=rel, dati=dati, staging=False, su=su, percorso=percorso, rivela=lambda tipo, valore, etichetta=None: valore, **extra)
+            (dist / "condizioni-di-vendita.txt").write_text(solo_testo(leggibile), encoding="utf-8")
         if a.produzione:
             html = senza_estensione(html)
         (dist / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -263,7 +315,8 @@ def main() -> None:
             indirizzi.append(DOMINIO + percorso)
 
     if a.produzione:
-        robots = f"User-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n"
+        esclusi = "".join(f"User-agent: {nome}\n" for nome in ADDESTRAMENTO)
+        robots = f"{esclusi}Disallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n"
         voci = "".join(f"  <url><loc>{u}</loc></url>\n" for u in sorted(indirizzi))
         (dist / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -278,6 +331,8 @@ def main() -> None:
     if all(c["foto_locale"] for c in attive):  # foto tutte nostre: il sito vecchio non serve più
         intestazioni = intestazioni.replace(" https://rilegaretesi.it;", ";")
     (dist / "_headers").write_text(intestazioni, encoding="utf-8")
+    shutil.copyfile(SRC / "sw.js", dist / "sw.js")
+    (dist / "llms.txt").write_text(env.get_template("llms.txt").render(dati=dati, dominio=DOMINIO), encoding="utf-8")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Sito generato in {dist} ({len(pagine)} pagine)")
 

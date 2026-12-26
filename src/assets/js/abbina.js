@@ -347,15 +347,8 @@
   }
 
   // ---- Leggibilità della scritta stampata -------------------------------------
-  function luminanza(hex) {
-    var c = hexRgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  }
   // Rapporto di contrasto WCAG: 3 è il minimo per testi grandi come quelli in copertina.
-  function contrasto(a, b) {
-    var x = luminanza(a), y = luminanza(b);
-    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-  }
+  var contrasto = Libro.contrasto;
   var MIN_CONTRASTO = 3;
 
   // Se il colore voluto si legge male sulla copertina: il colore leggibile più vicino tra quelli del vestito,

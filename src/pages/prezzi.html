@@ -2,9 +2,9 @@
 {% set max = (dati.stampa|last).a %}
 {% set fasce = dati.finiture | groupby("prezzo") %}
 {% macro stampa_per(n) %}{{ (dati.stampa | selectattr("da", "le", n) | selectattr("a", "ge", n) | first).prezzo }}{% endmacro %}
-{% block titolo %}Prezzi: quanto costa stampare e rilegare la tesi | rilegaretesi{% endblock %}
+{% block titolo %}Prezzi: quanto costa stampare e rilegare la tesi | Volta la carta{% endblock %}
 {% block descrizione %}Listino completo: copertina rigida da {{ dati.prezzo_min|euro }}, stampa da {{ (dati.stampa|first).prezzo|euro }} a copia, colore senza sovrapprezzo. Spedizione {{ dati.spedizione.prezzo|euro }}, ritiro gratis a Ferrara.{% endblock %}
-{% block head %}<script type="application/ld+json">{{ briciole([("rilegaretesi", "/"), ("Prezzi", "/prezzi")])|tojson }}</script>{% endblock %}
+{% block head %}<script type="application/ld+json">{{ briciole([("Tesi e legatoria", "/"), ("Prezzi", "/prezzi")])|tojson }}</script>{% endblock %}
 {% block contenuto %}
 <article class="testo testo--largo">
   <h1>Prezzi</h1>
@@ -22,7 +22,7 @@
     </tbody>
   </table>
   </div>
-  <p>Oltre {{ max }} facciate facciamo un preventivo: scrivici a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a>.</p>
+  <p>Oltre {{ max }} facciate facciamo un preventivo: scrivici a {{ rivela("email", dati.bottega.email) }}.</p>
   <p>Le facciate sono le pagine del PDF, frontespizio e pagine bianche comprese. Solo fronte o fronte e retro, il prezzo non cambia.</p>
 
   <h2>Le copertine, per prezzo</h2>
@@ -35,7 +35,7 @@
   <h2>Che cosa si può aggiungere</h2>
   <table class="tabella">
     <tbody>
-      <tr><th scope="row">Cornice decorativa in copertina</th><td>+ {{ dati.decoro.prezzo|euro }} a copia</td></tr>
+      <tr><th scope="row">Cornice decorativa in copertina</th><td>{{ dati.decoro.prezzo|euro }} la prima copia, {{ dati.decoro.prezzo_altre|euro }} le altre</td></tr>
       <tr><th scope="row"><a href="configura.html#abbina">Copertina o scritta nel colore esatto del vestito</a></th><td>+ {{ dati.abbinamento.prezzo_hex|euro }} a copia</td></tr>
       <tr><th scope="row">Pagine a colori</th><td>{{ 0|euro }}</td></tr>
       <tr><th scope="row">Spedizione con {{ dati.ordini.corriere }}, per ordine</th><td>{{ dati.spedizione.prezzo|euro }}</td></tr>
@@ -60,10 +60,10 @@
     <section class="prezzi__blocco">
       <h3>Tre copie con cornice, spedite</h3>
       <p>180 facciate, copertina da {{ p2|euro }}, cornice, spedizione.</p>
-      <p class="prezzi-esempi__conto">3 × ({{ p2 }} + {{ s180 }} + {{ dati.decoro.prezzo }}) + {{ dati.spedizione.prezzo }} = <strong>{{ (3 * (p2 + s180 + dati.decoro.prezzo) + dati.spedizione.prezzo)|euro }}</strong></p>
+      <p class="prezzi-esempi__conto">3 × ({{ p2 }} + {{ s180 }}) + {{ dati.decoro.prezzo + 2 * dati.decoro.prezzo_altre }} + {{ dati.spedizione.prezzo }} = <strong>{{ (3 * (p2 + s180) + dati.decoro.prezzo + 2 * dati.decoro.prezzo_altre + dati.spedizione.prezzo)|euro }}</strong></p>
     </section>
   </div>
-  <p>Il configuratore conta le facciate dal tuo PDF e ti mostra il totale prima di pagare.</p>
+  <p>Quando crei la tesi contiamo le facciate dal tuo PDF e vedi il totale prima di pagare.</p>
   <p><a class="bottone" href="configura.html">Calcola il tuo prezzo</a></p>
 </article>
 {% endblock %}

@@ -1,20 +1,26 @@
 {% extends "base.html" %}
 {% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
-{% block titolo %}Rilegatura tesi a Ferrara, ritiro in bottega in via Voltapaletto | rilegaretesi{% endblock %}
-{% block descrizione %}Stampa e rilegatura a mano della tesi di laurea nel centro di Ferrara. Ordini online e ritiri gratis in via Voltapaletto 25, spesso in giornata.{% endblock %}
+{% block titolo %}Rilegatura tesi a Ferrara, ritiro in centro | Volta la carta{% endblock %}
+{% block descrizione %}Stampa e rilegatura della tesi nel centro di Ferrara. Ordini dal sito e ritiri gratis in via Voltapaletto 25, spesso in giornata.{% endblock %}
 {% block contenuto %}
-<article class="testo testo--ferrara">
+<article class="testo testo--largo">
   <h1>Rilegatura tesi a Ferrara</h1>
-  <p class="apertura__sotto">Ordini online, la ritiri in bottega. Gratis.</p>
-  <ul class="numeri numeri--chiari">
-    <li><strong>0 €</strong><span>Ritiro in via Voltapaletto 25</span></li>
-    <li><strong>Oggi</strong><span>Spesso pronta in giornata, se ordini entro le {{ dati.ordini.ora_limite }}</span></li>
-    <li><strong>{{ (dati.prezzo_min + es120.prezzo)|euro }}</strong><span>120 pagine a colori, copertina rigida</span></li>
-  </ul>
-  <p><a class="bottone" href="configura.html">Configura la tesi</a></p>
-  <h2>Tocca i colori dal vivo</h2>
-  <p>In bottega c'è il campionario. Porta anche il vestito.</p>
-  <h2>Dove e quando</h2>
-  <p>{{ dati.bottega.indirizzo }} · {{ dati.bottega.orari }} · <a href="tel:+390532208932">{{ dati.bottega.telefono }}</a><br><a href="https://www.google.com/maps/search/?api=1&amp;query=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Apri in Google Maps</a></p>
+  <p class="apertura__sotto">Ordini dal sito e la ritiri in bottega, gratis. Una tesi di 120 facciate con copertina rigida costa da {{ (dati.prezzo_min + es120.prezzo)|euro }}.</p>
+  <h2>Il ritiro</h2>
+  <table class="tabella tabella--testo"><tbody>
+    <tr><th scope="row">Dove</th><td>Volta la carta, {{ dati.bottega.indirizzo }}<br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Volta+la+carta+Via+Voltapaletto+25+Ferrara" rel="noopener">Indicazioni per arrivare</a></td></tr>
+    <tr><th scope="row">Quando</th><td>{{ dati.bottega.orari }}. Aspetta l'email che dice che la tesi è pronta.</td></tr>
+    <tr><th scope="row">Quanto ci vuole</th><td>Spesso in giornata se ordini entro le {{ dati.ordini.ora_limite }}, al più tardi {{ dati.ordini.giorni_massimi_lavorazione }} giorni lavorativi dopo.</td></tr>
+    <tr><th scope="row">Che cosa portare</th><td>L'email che dice che la tesi è pronta, anche sul telefono.</td></tr>
+  </tbody></table>
+  <h2 id="delega">Mandi qualcun altro?</h2>
+  <ol class="fasi">
+    <li><strong>Inoltra l'email</strong> Quella che dice che la tesi è pronta, a chi viene al posto tuo.</li>
+    <li><strong>La mostra in bottega</strong> Dal telefono va bene: ci serve il numero dell'ordine.</li>
+    <li><strong>Prende la tesi</strong> Non servono moduli né firme.</li>
+  </ol>
+  <h2>Vuoi vedere i colori dal vivo?</h2>
+  <p>In bottega c'è il campionario. Se vuoi abbinarla al vestito, portalo o porta una foto.</p>
+  <p><a class="bottone" href="configura.html">Crea la tua tesi</a></p>
 </article>
 {% endblock %}

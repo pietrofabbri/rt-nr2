@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "modulo.html" import modulo with context %}
+{% block titolo %}Impaginazione della tesi, anche senza stampa | Volta la carta{% endblock %}
+{% block descrizione %}Mandaci il testo della tesi: sistemiamo margini, titoli, indice e numeri di pagina. Anche se poi la stampi da un'altra parte.{% endblock %}
+{% block contenuto %}
+<article class="testo testo--largo">
+  <h1>Impaginiamo noi la tua tesi</h1>
+  <p class="apertura__sotto">Ci mandi il documento e ti restituiamo un file ordinato, pronto da consegnare o da stampare. Anche altrove.</p>
+  <table class="tabella tabella--testo">
+    <thead><tr><th scope="col">Che cosa facciamo</th><th scope="col">Che cosa resta a te</th></tr></thead>
+    <tbody>
+      <tr><td>Margini, titoli e spazi uguali in tutta la tesi</td><td>Il testo, le citazioni e la bibliografia</td></tr>
+      <tr><td>Indice e numeri di pagina</td><td>Le regole del tuo corso: mandacele insieme al file</td></tr>
+      <tr><td>Posizione di immagini e tabelle</td><td>Immagini leggibili e di cui puoi usare i diritti</td></tr>
+      <tr><td>PDF finale per la stampa</td><td>L'ultimo controllo, prima di consegnare</td></tr>
+    </tbody>
+  </table>
+  <h2>Come funziona</h2>
+  <ol class="fasi">
+    <li><strong>Ci scrivi</strong> Dicci quante pagine sono e per quando ti servono.</li>
+    <li><strong>Ti diciamo il prezzo</strong> Dopo aver visto il documento.</li>
+    <li><strong>Impaginiamo e ti mandiamo una prova</strong></li>
+    <li><strong>La controlli e ci dai l'ok</strong> Solo allora il file è definitivo.</li>
+  </ol>
+  <p class="nota">Sistemiamo la forma, non i contenuti. Con il tuo ok confermi che la tesi è corretta e rispetta le regole del corso: di errori nel testo o di regole che non ci hai mandato non possiamo rispondere.</p>
+  {% call modulo("Chiedi un preventivo", "Impaginazione della tesi", "Buongiorno, vorrei far impaginare la mia tesi.") %}
+  <label>Quante pagine, più o meno<input type="text" data-etichetta="Pagine" maxlength="40" required></label>
+  <label>Per quando<input type="text" data-etichetta="Per quando" maxlength="60" required></label>
+  <label>Programma usato<input type="text" data-etichetta="Programma" maxlength="60" placeholder="Word, Google Documenti, LaTeX…"></label>
+  <label>Altro<textarea rows="3" maxlength="800" data-etichetta="Altro"></textarea></label>
+  {% endcall %}
+</article>
+{% endblock %}
+{% block script %}<script src="assets/js/richiesta.js" defer></script>{% endblock %}

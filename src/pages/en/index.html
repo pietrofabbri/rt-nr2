@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set es120 = dati.stampa | selectattr("da", "le", 120) | selectattr("a", "ge", 120) | first %}
+{% block titolo %}Thesis printing and binding in Ferrara, Italy | Volta la carta{% endblock %}
+{% block descrizione %}Hand-bound theses in the centre of Ferrara. Upload your PDF, choose a cover, collect it for free or have it delivered in Italy.{% endblock %}
+{% block contenuto %}
+<article class="testo" lang="en">
+  <h1>Your thesis, bound by hand in Ferrara</h1>
+  <p class="apertura__sotto">Choose the cover, upload your PDF and collect it in our shop in via Voltapaletto 25, or have it delivered anywhere in Italy.</p>
+  <h2>How it works</h2>
+  <ol class="fasi">
+    <li><strong>Choose the cover</strong> {{ dati.copertine|length }} colours, with lettering in gold, rose gold, silver or bronze.</li>
+    <li><strong>Upload one PDF</strong> A4, with the title page first. The site counts the pages for you.</li>
+    <li><strong>Collect or receive it</strong> Free in the shop, {{ dati.spedizione.prezzo|euro }} by courier.</li>
+  </ol>
+  <h2>Prices</h2>
+  <table class="tabella"><tbody>
+    <tr><th scope="row">One hardcover copy, 120 pages, colour included</th><td>from {{ (dati.prezzo_min + es120.prezzo)|euro }}</td></tr>
+    <tr><th scope="row">Pick-up in Ferrara</th><td>free</td></tr>
+    <tr><th scope="row">Courier, per order</th><td>{{ dati.spedizione.prezzo|euro }}</td></tr>
+  </tbody></table>
+  <h2>How long it takes</h2>
+  <p>Orders placed before {{ dati.ordini.ora_limite }}:00 on a working day are often ready the same day, and at the latest {{ dati.ordini.giorni_massimi_lavorazione }} working days later. Delivery then depends on the courier, usually 24-48 working hours.</p>
+  <h2>Questions?</h2>
+  <p>Shop hours: 9-12:30 and 15-18:30. {{ rivela("tel", dati.bottega.telefono, "Show phone number") }} · {{ rivela("email", dati.bottega.email, "Show email") }}</p>
+  <p><a class="bottone" href="../configura.html">Create your thesis</a></p>
+  <p class="nota">The order page is in Italian for now. Write to us if you need help.</p>
+</article>
+{% endblock %}

@@ -48,43 +48,40 @@ async function percorso(nome, opzioni, corriere) {
     const { violations } = await g.evaluate(() => window.axe.run(document, { resultTypes: ["violations"] }));
     assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].html}`), [], `${nome}: accessibilità, ${dove}`);
   };
-  const avanti = () => g.locator(".tappa:not([hidden]) [data-avanti]").click();
+  const parte = (n) => `[data-tappa="${n}"] .tappa__errore`; // 3 tesi e copie, 4 consegna
 
   await g.goto(p.base + "/acquisto-tesi/"); // vecchio indirizzo del sito WordPress
   assert.equal(new URL(g.url()).pathname, "/configura");
   // Senza PDF si può vedere il prezzo, ma non ordinare
   await g.fill("#facciate", "120");
-  await avanti(); await avanti(); await avanti();
-  await g.locator('.tappa:not([hidden]) [data-copie="1"]').click();
-  await avanti();
+  await g.locator('[data-copie="1"]').click();
   if (!corriere) await g.locator('label:has(input[value="ritiro"])').click(); // il clic di una persona, a pagina ferma
   assert.equal(await g.locator("#indirizzo-consegna").isVisible(), corriere);
-  await avanti();
-  assert.match(await g.locator('[data-tappa="5"] .tappa__errore').innerText(), /nome e cognome/);
+  await g.click("#ordina");
+  assert.match(await g.locator(parte(4)).innerText(), /nome e cognome/);
   assert.equal(await g.evaluate(() => document.activeElement.id), "c-nome");
   await foto("5-errore");
   await g.fill("#c-nome", "Cliente di Prova");
   await g.fill("#c-email", "cliente@example.com");
   if (corriere) {
-    await avanti();
-    assert.match(await g.locator('[data-tappa="5"] .tappa__errore').innerText(), /via e numero/);
+    await g.click("#ordina");
+    assert.match(await g.locator(parte(4)).innerText(), /via e numero/);
     await g.fill("#c-via", "Via di Prova 1"); await g.fill("#c-cap", "44121"); await g.fill("#c-citta", "Ferrara"); await g.selectOption("#c-provincia", "FE");
   }
-  assert.equal(await g.locator('[data-tappa="5"] [aria-invalid="true"]').count(), 0, "il campo corretto non resta rosso");
-  assert.equal(await g.locator('[data-tappa="5"] .tappa__errore').isVisible(), false, "il messaggio sparisce con l'errore");
+  assert.equal(await g.locator('[data-tappa="4"] [aria-invalid="true"]').count(), 0, "il campo corretto non resta rosso");
+  assert.equal(await g.locator(parte(4)).isVisible(), false, "il messaggio sparisce con l'errore");
   await largo("consegna"); await foto("5-consegna");
-  await avanti();
   await g.click("#ordina");
-  assert.match(await g.locator('[data-tappa="1"] .tappa__errore').innerText(), /serve il PDF/);
+  assert.match(await g.locator(parte(3)).innerText(), /serve il PDF/);
   // Con il PDF: facciate contate da sole; se si ritoccano a mano, non si passa
   await g.setInputFiles("#pdf", await creaPdf(`${nome}.pdf`, 34));
   await g.waitForFunction(() => document.getElementById("facciate").value === "34");
   await g.fill("#facciate", "20");
-  await g.locator('[data-vai="6"]').click();
   await g.click("#ordina");
-  assert.match(await g.locator('[data-tappa="1"] .tappa__errore').innerText(), /34 facciate, ma qui ce ne sono 20/);
+  assert.match(await g.locator(parte(3)).innerText(), /34 facciate, ma qui ce ne sono 20/);
   await g.fill("#facciate", "34");
-  await g.locator('[data-vai="6"]').click();
+  assert.equal(await g.locator(parte(3)).isVisible(), false, "corretto il numero, il messaggio sparisce");
+  await g.locator('[data-vai="5"]').click();
   await largo("riepilogo"); await foto("6-riepilogo");
   // Fattura incompleta
   await g.check("#vuole-fattura");
@@ -144,14 +141,14 @@ try {
     writeFileSync(via, byte);
     await g.setInputFiles("#pdf", via);
     await g.waitForFunction(() => document.getElementById("facciate").value === "31");
-    await g.locator('[data-vai="4"]').click();
+    await g.locator('[data-vai="3"]').click();
     await g.fill("#copie", "80"); await g.press("#copie", "Tab"); // oltre il massimo: si corregge a vista, non di nascosto
     assert.equal(await g.inputValue("#copie"), "50");
     await g.fill("#copie", "1"); await g.press("#copie", "Tab");
-    await g.locator('[data-vai="5"]').click();
+    await g.locator('[data-vai="4"]').click();
     await g.locator('label:has(input[value="ritiro"])').click();
     await g.fill("#c-nome", "Cliente Pesante"); await g.fill("#c-email", "pesante@example.com");
-    await g.locator('[data-vai="6"]').click();
+    await g.locator('[data-vai="5"]').click();
     // Il percorso si finisce anche con la sola tastiera
     await g.focus("#ordina"); await g.keyboard.press("Enter");
     await g.waitForURL("**/finta/cassa/**");

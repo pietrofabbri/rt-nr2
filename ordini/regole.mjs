@@ -56,11 +56,12 @@ export function prezzo(dati, conf) {
   const cent = (euro) => Math.round(euro * 100);
   const copertina = cent(dati.finiture.find((f) => f.nome === conf.copertina.finitura).prezzo);
   const stampa = cent(dati.stampa.find((s) => conf.facciate >= s.da && conf.facciate <= s.a).prezzo);
-  const decoro = conf.decoro ? cent(dati.decoro.prezzo) : 0;
+  // La cornice costa di più sulla prima copia: qui è la somma di tutto l'ordine.
+  const decoro = conf.decoro ? cent(dati.decoro.prezzo) + cent(dati.decoro.prezzo_altre) * (conf.copie - 1) : 0;
   const esatto = conf.copertina.esatta || conf.scritta.esatta ? cent(dati.abbinamento.prezzo_hex) : 0;
   const consegna = cent(dati.consegna.find((c) => c.id === conf.consegna).prezzo);
-  const copia = copertina + stampa + decoro + esatto;
-  return { copertina, stampa, decoro, esatto, copia, consegna, totale: copia * conf.copie + consegna };
+  const copia = copertina + stampa + esatto;
+  return { copertina, stampa, decoro, esatto, copia, consegna, totale: copia * conf.copie + decoro + consegna };
 }
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;.]{2,}$/;

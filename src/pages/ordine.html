@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block titolo %}Il tuo ordine | rilegaretesi{% endblock %}
+{% block titolo %}Il tuo ordine | Volta la carta{% endblock %}
 {% block descrizione %}Lo stato del tuo ordine.{% endblock %}
 {% block head %}<meta name="referrer" content="no-referrer">{% endblock %}
 {% block contenuto %}
@@ -14,7 +14,7 @@
     <div class="riepilogo-ordine"><dl id="ordine-riepilogo"></dl></div>
     <p class="passo__aiuto" id="ordine-pdf"></p>
   </div>
-  <p>Qualcosa non torna? Chiamaci allo <a href="tel:+390532208932">{{ dati.bottega.telefono }}</a> o scrivi a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a>.</p>
+  <p>Qualcosa non torna? Chiamaci allo {{ rivela("tel", dati.bottega.telefono) }} o scrivi a {{ rivela("email", dati.bottega.email) }}.</p>
 </article>
 {% endblock %}
 {% block script %}<script src="assets/js/ordine.js" defer></script>{% endblock %}

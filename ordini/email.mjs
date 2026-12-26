@@ -17,7 +17,7 @@ export function email(tipo, ordine, link, { dati, condizioni = null } = {}) {
       `abbiamo ricevuto il pagamento e il PDF della tesi.\n\n${riepilogo()}\n\nControlliamo il file prima di stampare. Se qualcosa non va, ti scriviamo.\nSe hai caricato il file sbagliato chiamaci subito: se non è ancora stampato, lo fermiamo.` + (condizioni ? "\n\nIn allegato trovi le condizioni di vendita." : "")],
     spedito: () => [`Ordine ${n}: la tesi è partita`,
       `la tesi è stata affidata al corriere.` + (ordine.tracking ? `\nCodice per seguire il pacco: ${ordine.tracking}` : "")],
-    pronto: () => [`Ordine ${n}: la tesi è pronta`, `la tesi è pronta. Ti aspettiamo in ${b.indirizzo}, orari ${b.orari}.`],
+    pronto: () => [`Ordine ${n}: la tesi è pronta`, `la tesi è pronta. Ti aspettiamo in ${b.indirizzo}, orari ${b.orari}.\n\nMandi un'altra persona? Inoltrale questa email: basta mostrarla in bottega.`],
     annullato: () => [`Ordine ${n}: annullato`,
       `l'ordine è stato annullato. Se non lo hai chiesto tu, o se hai già pagato e hai dubbi sul rimborso, chiamaci.`],
   };

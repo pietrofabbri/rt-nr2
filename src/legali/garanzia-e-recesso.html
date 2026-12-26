@@ -1,11 +1,11 @@
 {% extends "legale.html" %}
-{% block titolo %}Garanzia legale e recesso | rilegaretesi{% endblock %}
+{% block titolo %}Garanzia legale e recesso | Volta la carta{% endblock %}
 {% block descrizione %}Che cosa fare se la tesi ha un difetto, quanto dura la garanzia legale e perché un prodotto su misura non si può restituire per ripensamento.{% endblock %}
 {% block testo %}
   <h1>Garanzia legale e recesso</h1>
 
   <h2>Se la tesi ha un difetto</h2>
-  <p>Scrivici a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a> o chiamaci allo {{ dati.bottega.telefono }}, con il numero dell'ordine e, se puoi, una foto. Se l'errore è nostro la rifacciamo gratis, spedizione compresa. [DA COMPLETARE: confermare «spedizione compresa».]</p>
+  <p>Scrivici a {{ rivela("email", dati.bottega.email) }} o chiamaci allo {{ dati.bottega.telefono }}, con il numero dell'ordine e, se puoi, una foto. Se l'errore è nostro la rifacciamo gratis, spedizione compresa. [DA COMPLETARE: confermare «spedizione compresa».]</p>
   <p>Prima ci avvisi, prima rimediamo: con una laurea in vista conta. Non è però un termine: la garanzia legale vale per i difetti che si manifestano entro due anni dalla consegna.</p>
 
   <h2 id="avviso">Avviso europeo sulla garanzia legale</h2>

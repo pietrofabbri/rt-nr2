@@ -18,6 +18,15 @@ window.Libro = {
     var el = libro.querySelector('[data-campo="' + campo + '"]');
     if (el) el.textContent = valore.trim() || predefinito;
   },
+  // Rapporto di contrasto tra due colori (WCAG): da 3 in su una scritta grande si legge bene.
+  contrasto: function (a, b) {
+    function luce(hex) {
+      var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+      return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+    }
+    var x = luce(a), y = luce(b);
+    return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+  },
   euro: function (n) {
     return (Number.isInteger(n) ? n : n.toFixed(2).replace(".", ",")) + "\u00a0€"; // lo spazio non si spezza
   },

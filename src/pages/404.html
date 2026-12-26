@@ -1,16 +1,23 @@
 {% extends "base.html" %}
-{% block titolo %}Pagina non trovata | rilegaretesi{% endblock %}
+{% block titolo %}Pagina non trovata | Volta la carta{% endblock %}
 {% block descrizione %}L'indirizzo che cerchi non esiste.{% endblock %}
 {% block contenuto %}
 <article class="testo">
-  <h1>Questa pagina non c'è</h1>
-  <p class="apertura__sotto">L'indirizzo è sbagliato, oppure la pagina si è spostata con il nuovo sito.</p>
-  <ul>
-    <li><a href="{{ su }}configura.html">Configura la tesi</a></li>
-    <li><a href="{{ su }}prezzi.html">Prezzi</a></li>
-    <li><a href="{{ su }}copertine/index.html">Le copertine</a></li>
-    <li><a href="{{ su }}domande.html">Domande frequenti</a></li>
+  <h1>Abbiamo voltato pagina, ma qui non c'è niente</h1>
+  <p class="apertura__sotto">L'indirizzo è sbagliato, oppure la pagina si è spostata. Cerca qui sotto:</p>
+  <label class="cerca">Che cosa cerchi?<input type="search" id="cerca" autocomplete="off" placeholder="Per esempio: prezzi, Word, ritiro"></label>
+  <ul class="elenco" id="cerca-elenco">
+    {% for via, nome, parole in [
+      ("configura.html", "Crea la tua tesi", "ordine configura copertina pdf"), ("prezzi.html", "Prezzi", "costo listino quanto"),
+      ("copertine/index.html", "Le copertine", "colori materiali finiture"), ("rilegatura-tesi-ferrara.html", "Ritiro a Ferrara", "bottega orari delega mappa"),
+      ("spedizioni.html", "Spedizioni", "corriere gls consegna tempi"), ("domande.html", "Domande frequenti", "faq aiuto errore fattura"),
+      ("impaginazione.html", "Impaginazione", "word margini indice"), ("guide/index.html", "Guide per il file", "pdf word latex google fronte retro"),
+      ("guide/frontespizio-unife.html", "Il frontespizio Unife", "modello università ferrara"), ("tesi-unife/index.html", "Tesi dell'Università di Ferrara", "dipartimenti sedi rovigo adria"),
+      ("legatoria/index.html", "Legatoria", "album quaderni libri firme bomboniere"), ("chi-siamo.html", "Chi siamo", "storia bottega"), ("contatti.html", "Contatti", "telefono email orari indirizzo")] %}
+    <li data-parole="{{ nome|lower }} {{ parole }}"><a href="{{ su }}{{ via }}">{{ nome }}</a></li>
+    {% endfor %}
   </ul>
-  <p>Non trovi quello che ti serve? Scrivici a <a href="mailto:{{ dati.bottega.email }}">{{ dati.bottega.email }}</a>.</p>
+  <p id="cerca-niente" hidden>Non abbiamo trovato niente. <a href="{{ su }}contatti.html">Chiedilo a noi</a>.</p>
 </article>
 {% endblock %}
+{% block script %}<script src="{{ su }}assets/js/cerca.js" defer></script>{% endblock %}

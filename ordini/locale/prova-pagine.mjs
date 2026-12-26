@@ -74,8 +74,7 @@ try {
   const lette = new Map();
   for (const [h, da] of daAprire) {
     const u = new URL(h);
-    if (u.protocol === "tel:") { if (!/^\+39\d{9,10}$/.test(u.pathname)) male(`${da}: telefono scritto male, ${h}`); continue; }
-    if (u.protocol === "mailto:") { if (!/^[^@\s]+@rilegaretesi\.it$/.test(u.pathname)) male(`${da}: email inattesa, ${h}`); continue; }
+    if (u.protocol === "tel:" || u.protocol === "mailto:") { male(`${da}: recapito in chiaro, ${h}`); continue; } // si mostrano solo al clic
     if (u.origin !== p.base || u.pathname === "/pagina-che-non-esiste") continue; // i siti esterni non si aprono da qui
     const via = u.pathname + u.search;
     if (!lette.has(via)) { const r = await fetch(p.base + via, { redirect: "manual" }); lette.set(via, [r.status, /html/.test(r.headers.get("content-type") || "") ? await r.text() : ""]); }
@@ -118,22 +117,18 @@ try {
     await g.keyboard.press("Enter");
     await finoA('main a[href*="configura"]'); await g.keyboard.press("Enter");
     await g.waitForURL("**/configura*");
+    await finoA('[name="copertina"]'); await g.keyboard.press("ArrowRight");
+    await finoA("#decoro"); await g.keyboard.press("Space");
     await finoA("#pdf");
     const via = join(tmpdir(), `tastiera-${process.pid}.pdf`);
     writeFileSync(via, creaPdf(Array.from({ length: 34 }, () => ({}))));
     await g.setInputFiles("#pdf", via); // la finestra dei file è del sistema
     await g.waitForFunction(() => document.getElementById("facciate").value === "34");
-    await finoA('[data-tappa="1"] [data-avanti]'); await g.keyboard.press("Enter");
-    await finoA('[name="copertina"]'); await g.keyboard.press("ArrowRight");
-    await finoA('[data-tappa="2"] [data-avanti]'); await g.keyboard.press("Space");
-    await finoA("#decoro"); await g.keyboard.press("Space");
-    await finoA('[data-tappa="3"] [data-avanti]'); await g.keyboard.press("Enter");
     await finoA('[data-copie="1"]'); await g.keyboard.press("Enter");
-    await finoA('[data-tappa="4"] [data-avanti]'); await g.keyboard.press("Enter");
     await finoA('[name="consegna"]'); await g.keyboard.press("ArrowDown");
     await finoA("#c-nome"); await g.keyboard.type("Cliente Tastiera");
     await finoA("#c-email"); await g.keyboard.type("tastiera@example.com"); await g.keyboard.press("Enter"); // Invio dentro un campo
-    assert.ok(await g.locator('[data-tappa="6"]').isVisible(), "Invio porta al riepilogo, non al pagamento");
+    assert.ok(/\/configura/.test(g.url()) && await g.evaluate(() => document.activeElement.id !== "c-email"), "Invio passa al campo dopo, non al pagamento");
     await finoA("#ordina"); await g.keyboard.press("Enter");
     await g.waitForURL("**/finta/cassa/**");
     const [o] = await p.servizi.archivio.altri();

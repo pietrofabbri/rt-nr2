@@ -1,0 +1,14 @@
+{# Modulo che prepara un'email: il sito non spedisce nulla da solo. I campi con data-etichetta finiscono nel testo. #}
+{% macro modulo(titolo, oggetto, intro) %}
+<form class="modulo" data-richiesta data-v="{{ offusca(dati.bottega.email) }}" data-oggetto="{{ oggetto }}" data-intro="{{ intro }}">
+  <h2>{{ titolo }}</h2>
+  {{ caller() }}
+  <label>Il tuo nome<input type="text" data-etichetta="Nome" autocomplete="name" maxlength="100" required></label>
+  <button type="submit" class="bottone">Prepara l'email</button>
+  <div class="modulo__pronta" hidden>
+    <p><strong>L'email è pronta, manca solo l'invio.</strong> Scegli come mandarla:</p>
+    <p class="modulo__azioni"><a class="bottone" data-posta href="#">Apri la posta</a> <a class="collegamento" data-gmail href="#" target="_blank" rel="noopener">Apri Gmail</a> <button type="button" class="collegamento" data-copia>Copia il testo</button></p>
+    <pre data-testo></pre>
+  </div>
+</form>
+{% endmacro %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block titolo %}Spedizioni: costi e tempi di consegna della tesi | rilegaretesi{% endblock %}
+{% block titolo %}Spedizioni: costi e tempi di consegna della tesi | Volta la carta{% endblock %}
 {% block descrizione %}Spedizione della tesi in tutta Italia a {{ dati.spedizione.prezzo|euro }}, consegna in 24-48 ore lavorative dopo la lavorazione.{% endblock %}
 {% block contenuto %}
 <article class="testo">
@@ -28,6 +28,6 @@
   </ul>
 
   <h2>Estero</h2>
-  <p>Scrivici a <a href="mailto:info@rilegaretesi.it">info@rilegaretesi.it</a> con l'indirizzo di consegna: ti diciamo costi e tempi.</p>
+  <p>Scrivici a {{ rivela("email", dati.bottega.email) }} con l'indirizzo di consegna: ti diciamo costi e tempi.</p>
 </article>
 {% endblock %}
