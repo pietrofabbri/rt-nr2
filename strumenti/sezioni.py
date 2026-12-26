@@ -1,7 +1,7 @@
 """Sezioni e campi liberi scritti dal pannello. File uguale in vlc-nr2 e in rt-nr2.
 
 Una sezione: {"id", "sito", "pagina": "index.html", "prima": testo dell'h2 davanti a cui va (vuoto: in fondo),
-"titolo", "testo": righe vuote = paragrafi, "foto": [{"file": percorso in assets/, "testo"}], "campi": [{"nome", "valore"}],
+"titolo", "testo": righe vuote = paragrafi, "foto": [{"file": nome in assets/foto/, "testo"}], "campi": [{"nome", "valore"}],
 "scritta" e "vai": pulsante verso una pagina interna, "visibile"}. Tutto è testo semplice: l'HTML si scrive come testo.
 """
 import re
@@ -28,7 +28,7 @@ def _sezione(s: dict, su: str, classe: str) -> str:
     pezzi = [f"<h2>{escape(s['titolo'].strip())}</h2>"] if (s.get("titolo") or "").strip() else []
     pezzi += [f"<p>{escape(p.strip()).replace(chr(10), '<br>')}</p>" for p in re.split(r"\n\s*\n", s.get("testo") or "") if p.strip()]
     foto = [(interno(f.get("file")), escape((f.get("testo") or "").strip())) for f in s.get("foto") or []]
-    foto = "".join(f'<figure><img src="{su}assets/{f}" alt="{t}" loading="lazy">{f"<figcaption>{t}</figcaption>" if t else ""}</figure>' for f, t in foto if f)
+    foto = "".join(f'<figure><img src="{su}assets/foto/{f}" alt="{t}" loading="lazy">{f"<figcaption>{t}</figcaption>" if t else ""}</figure>' for f, t in foto if f)
     pezzi += [f'<div class="libera__foto">{foto}</div>'] if foto else []
     pezzi += [campi_html(s.get("campi"))]
     vai = interno(s.get("vai"))
