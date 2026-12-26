@@ -1030,7 +1030,7 @@
   "corriere": "GLS",
   "consegna_corriere": "24-48 ore lavorative",
   "capacita_giorno": 30,
-  "giorni_massimi_lavorazione": 2,
+  "giorni_massimi_lavorazione": 3,
   "giorni_dati_non_pagati": null,
   "peso_massimo_pdf_mb": 200
  },
@@ -1198,7 +1198,7 @@
  },
  "legali": {
   "approvate": null,
-  "rea": null,
-  "pec": null
+  "rea": "FE 169646",
+  "pec": "voltalacartaferrara@pec.it"
  }
 }

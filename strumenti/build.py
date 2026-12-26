@@ -262,7 +262,7 @@ def main() -> None:
         bozza=not approvate,
     )
     # Il catalogo per il browser resta quello di prima, senza i campi aggiunti per le pagine e senza i recapiti.
-    pubblico = {**{k: v for k, v in dati.items() if k != "bottega"}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
+    pubblico = {**{k: v for k, v in dati.items() if k not in ("bottega", "legali")}, "finiture": [{"nome": f["nome"], "prezzo": f["prezzo"]} for f in dati["finiture"]]}
     (dist / "assets" / "catalogo.json").write_text(json.dumps(pubblico, ensure_ascii=False), encoding="utf-8")
 
     # Le risposte alle domande frequenti usano i dati del catalogo: si compilano come le pagine.

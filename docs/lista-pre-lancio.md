@@ -20,7 +20,7 @@ Lancio previsto: **15 gennaio 2027**. Prove fatte il 24 dicembre 2026 con la ver
 ### I blocchi veri, in ordine
 
 1. **I conti non esistono.** Cloudflare, Stripe e Resend vanno aperti dal titolare. Poi basta seguire la guida, passi 1-6.
-2. **Le pagine legali sono bozze.** Le legge un professionista. Mancano REA, PEC, alcuni tempi e l'avviso europeo ufficiale sulla garanzia.
+2. **Le pagine legali sono bozze.** Le legge un professionista. Mancano alcuni tempi e l'avviso europeo ufficiale sulla garanzia.
 3. **Le foto delle 88 copertine stanno ancora sul sito vecchio.** `python3 strumenti/scarica_foto.py` le copia: va lanciato finché WordPress è acceso.
 4. **Prezzi, IVA e tempi di consegna aspettano una conferma.** Il catalogo è del 24 ottobre. Per le zone servite con raccomandata il sito promette ancora il corriere in 24-48 ore.
 5. **Il ritorno al sito vecchio è scritto ma non provato.** Servono la copia di WordPress e quella dei DNS.
@@ -91,7 +91,7 @@ L'8 gennaio è una proposta: lascia una settimana per l'ordine di prova vero e p
 | Foto del laboratorio | Home nella versione di produzione | **corretto** il riquadro vuoto: in produzione non si vede. La foto manca | Pietro |
 | Anno accademico di esempio | Anteprima della copertina | **da provare**: dice 2025/2026. Va bene per le lauree di inizio 2027? | Pietro |
 | Colori della scritta | Confronto tra le pagine | **corretto** | Claude |
-| Testi su Papa Francesco e Presidente Mattarella | Avere una prova e il consenso a citarli | **da provare** | Titolare |
+| Testi su Papa Francesco e Presidente Mattarella | Avere una prova e il consenso a citarli | **a metà**: per il messale di Papa Francesco c'è il permesso scritto (26 dicembre). Per il Presidente Mattarella manca la conferma | Titolare |
 | «4,8 su Google» | Guardare la scheda Google il giorno del lancio | **da provare**: il numero è scritto a mano e può invecchiare | Pietro |
 | Telefono, email e orari | Chiamare, scrivere, confrontare con la bottega. Mancano i giorni di apertura | **da provare** | Pietro |
 | Pagina di errore 404 | Aprire un indirizzo inventato | **corretto**. Senza, Cloudflare Pages mostra la home per ogni indirizzo sbagliato, come se esistesse ([documentazione](https://developers.cloudflare.com/pages/configuration/serving-pages/)) | Claude |
@@ -168,7 +168,7 @@ Verificati sui moduli normativi interni di Volta la carta, aggiornati tra ottobr
 
 | Che cosa | Come si controlla | Esito al 24/12 | Chi |
 | --- | --- | --- | --- |
-| Dati dell'impresa in ogni pagina | Ragione sociale, sede, partita IVA, REA, contatti, PEC | **a metà**: ci sono tutti tranne REA e PEC. Scritti nel catalogo compaiono da soli | Titolare dà i dati, Claude li inserisce |
+| Dati dell'impresa in ogni pagina | Ragione sociale, sede, partita IVA, REA, contatti, PEC | **ok**: REA e PEC ricevuti il 26 dicembre. La PEC si mostra con un clic | Claude |
 | Condizioni di vendita | Pagina datata, collegata dal piè di pagina e prima del pagamento | **a metà**: bozza in `src/legali/`. Il sito la pubblica solo se approvata e completa | Claude scrive la bozza, avvocato |
 | Recesso | Dire prima dell'acquisto che le tesi sono su misura e quindi escluse (art. 59 Codice del consumo) | **a metà**: bozza pronta, con la riga prima del pagamento | Claude, avvocato |
 | Pulsante di recesso online | Obbligatorio dal 19/06/2026 dove il recesso spetta | **da provare**: chiedere se serve per un sito che vende solo prodotti su misura | Avvocato |
@@ -236,7 +236,7 @@ I comandi sono nella [guida](guida-lancio.md), passo 9.
 
 | Quando | Che cosa |
 | --- | --- |
-| Entro il 31 dicembre | Decisione sulla data. Conti Cloudflare, Stripe e Resend. Foto delle copertine. REA e PEC |
+| Entro il 31 dicembre | Decisione sulla data. Conti Cloudflare, Stripe e Resend. Foto delle copertine |
 | Entro l'8 gennaio | Blocchi 1-5 chiusi e provati con pagamenti finti. Testi legali rivisti. **Si decide: si va o si rinvia** |
 | 11-12 gennaio | Copie di sicurezza provate, DNS salvati e tempo a 300 secondi, prova del ritorno |
 | 13-14 gennaio | Ordine vero dall'inizio alla fine, su telefono. Prove con iPhone e Android |

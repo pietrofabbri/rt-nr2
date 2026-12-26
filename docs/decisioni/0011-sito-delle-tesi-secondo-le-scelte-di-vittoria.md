@@ -25,6 +25,7 @@ Vittoria ha compilato la pagina delle scelte per il sito delle tesi (file del 26
 - **Pagine nuove:** legatoria con cinque lavori, tesi Unife (13 dipartimenti, Rovigo e Adria), quattro guide, impaginazione anche senza stampa, pagina in inglese, ricerca nella pagina «non trovata».
 - **Motori di ricerca:** in produzione si escludono i programmi che addestrano le intelligenze artificiali e si ammettono quelli di ricerca; c'è `llms.txt`.
 - **Anteprima:** ogni richiesta di modifica si vede su `anteprima.voltalacarta-tesi.pages.dev`.
+- **Dati fissi (26 dicembre):** REA e PEC nel catalogo (la PEC solo al clic, mai nel catalogo pubblico); posta su SiteGround; una tesi normale è pronta al più tardi in 3 giorni lavorativi, prima erano 2; carta pavone tolta dai testi; aggiunti i lavori insoliti.
 
 ## Alternative considerate
 
